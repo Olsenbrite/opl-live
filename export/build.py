@@ -37,8 +37,8 @@ def parse(text):
         if 'f20' in r:
             o['f20'] = r['f20']
             o['rh'] = ([int(x) if x else None for x in r['rh'].split(',')] + [None] * 8)[:8]   # oldest week first, last = now
-            d, v = r['ls'].split(',')
-            o['ls'] = [d, num(v)]
+            d, v, *m = r['ls'].split(',')
+            o['ls'] = [d, num(v)] + m[:1]                 # [date, OEE % of target, machines run that day]
         ops.append(o)
     e = datetime.date.fromisoformat(end)
     sun = e - datetime.timedelta(days=(e.weekday() + 1) % 7)   # Sunday weeks, like the report
@@ -47,9 +47,11 @@ def parse(text):
     if teams:                                             # {kind: [{n, oee, tgt, shifts, pct: [season, window 0..4]}]}
         t = {}
         for l in teams:
-            kind, name, oee, tgt, sh, pct = l[1:].split('|')
+            kind, name, oee, tgt, sh, pct, *pva = l[1:].split('|')
             t.setdefault(kind.lower(), []).append({'n': name, 'oee': num(oee), 'tgt': num(tgt), 'shifts': int(float(sh or 0)),
                                                    'pct': [num(oee) / num(tgt) if oee and tgt else None] + [num(x) for x in pct.split(';')]})
+            if pva:                                       # [actual, planned] tonnes per window, season first; None where nothing ran
+                t[kind.lower()][-1]['pva'] = [[num(a, 0), num(p, 0)] if a and p else None for a, p in (x.split(',') if ',' in x else ('', '') for x in pva[0].split(';'))]
         out['teams'] = t
     return out
 
