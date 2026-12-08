@@ -1,0 +1,56 @@
+{
+ "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+ "contentVersion": "1.0.0.0",
+ "triggers": {
+  "Every_hour": {
+   "type": "Recurrence",
+   "recurrence": {
+    "frequency": "Hour",
+    "interval": 1
+   }
+  }
+ },
+ "actions": {
+  "Run_standings_query": {
+   "type": "OpenApiConnection",
+   "runAfter": {},
+   "inputs": {
+    "host": {
+     "connectionName": "shared_powerbi",
+     "operationId": "ExecuteDatasetQuery",
+     "apiId": "/providers/Microsoft.PowerApps/apis/shared_powerbi"
+    },
+    "parameters": {
+     "groupid": "9063b8e9-4f3d-4716-9340-6203522a3c3b",
+     "datasetid": "4be92343-d7ca-406b-962f-b1aadc32f8ee",
+     "specification/query": "// OPL Live feed: the whole standings as one text value, so the same query runs from Power BI Desktop (export.py) and from the Power Automate flow.\n// Line 1: season start | latest scored shift (ISO dates). Then one line per ranked operator, fields split by \"|\", in the order build.py FIELDS lists.\n// Same filters as the Operator Leaderboard page (scored rows only). Numbers use a dot decimal whatever the PC or service locale.\nDEFINE\n    VAR Anchor = CALCULATE( MAX( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() )\n    VAR AnchorWk = Anchor - WEEKDAY( Anchor, 1 ) + 1\n    MEASURE _Measure[Form Letters] =\n        VAR LastDates =\n            TOPN( 5, CALCULATETABLE( VALUES( 'Daily Machine Performance'[DATE] ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) ), 'Daily Machine Performance'[DATE], DESC )\n        RETURN\n            CONCATENATEX(\n                LastDates,\n                VAR r = CALCULATE( DIVIDE( AVERAGE( 'Daily Machine Performance'[MachineOEE] ), AVERAGE( 'Daily Machine Performance'[OEE Target] ) ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) )\n                RETURN SWITCH( TRUE(), ISBLANK( r ), \"-\", r >= 1, \"W\", r >= 0.95, \"D\", \"L\" ),\n                \"\",\n                'Daily Machine Performance'[DATE], ASC\n            )\n    // last 8 Sunday weeks, oldest first, \"shifts,shifts run,OEE % of target\" split by \";\" (empty = no shift that week): the report's HUD Cycle Strip rules,\n    // where a week whose shifts never ran counts as stopped, not as a bad week\n    MEASURE _Measure[Week Strip] =\n        CONCATENATEX(\n            GENERATESERIES( 0, 7 ),\n            VAR w = AnchorWk - 7 * ( 7 - [Value] )\n            VAR sh = CALCULATE( [Shift Rows], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = \"Machine stopped (no shift ran)\" )\n            VAR run = CALCULATE( [Shift Rows], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = \"Machine stopped (no shift ran)\", KEEPFILTERS( 'Daily Machine Performance'[Normalized Counter Reading] > 0 ) )\n            VAR r = CALCULATE( [OEE %Tgt], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() )\n            RETURN IF( NOT ISBLANK( sh ), FORMAT( sh, \"0.#####\", \"en-US\" ) & \",\" & FORMAT( COALESCE( run, 0 ), \"0.#####\", \"en-US\" ) & \",\" & FORMAT( r, \"0.#####\", \"en-US\" ) ),\n            \";\",\n            [Value], ASC\n        )\n    VAR Ops =\n        CALCULATETABLE(\n            FILTER(\n                ADDCOLUMNS(\n                    VALUES( ManningJohn[OPERATOR NAME] ),\n                    \"@rank\", [League Position],\n                    \"@line\",\n                    SUBSTITUTE( ManningJohn[OPERATOR NAME], \"|\", \"/\" )\n                    & \"|\" & FORMAT( [League Position], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Points], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [OEE], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [OEE Target], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Average Uptime], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Uptime Target], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Digital %], \"0.#####\", \"en-US\" )\n                    & \"|\" & SUBSTITUTE( [Machines], \"|\", \"/\" )\n                    & \"|\" & CALCULATE( CONCATENATEX( VALUES( ManningJohn[LINE] ), ManningJohn[LINE], \"/\", ManningJohn[LINE], ASC ) )\n                    & \"|\" & CALCULATE( CONCATENATEX( VALUES( ManningJohn[SHIFT COORDINATOR] ), ManningJohn[SHIFT COORDINATOR], \"/\", ManningJohn[SHIFT COORDINATOR], ASC ) )\n                    & \"|\" & [Form Letters]\n                    & \"|\" & FORMAT( [Scored Shifts], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [OEE %Tgt], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Uptime %Tgt], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Speed % of Rated], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [SBO Done], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [SBO Target], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [SBO %Tgt], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [QBO Done], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [QBO Target], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [QBO %Tgt], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Tag Done], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Tag Target], \"0.#####\", \"en-US\" )\n                    & \"|\" & FORMAT( [Tag %Tgt], \"0.#####\", \"en-US\" )\n                    & \"|\" & [Week Strip]\n                ),\n                NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ) && ManningJohn[OPERATOR NAME] <> \"..\"\n            ),\n            'Daily Machine Performance'[Scored] = TRUE(),\n            Tag_QBO_SBO[Scored] = TRUE()\n        )\nEVALUATE\nROW(\n    \"t\",\n    FORMAT( CALCULATE( MIN( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() ), \"yyyy-MM-dd\" ) & \"|\" & FORMAT( Anchor, \"yyyy-MM-dd\" )\n        & UNICHAR( 10 ) & CONCATENATEX( Ops, [@line], UNICHAR( 10 ), [@rank], ASC, ManningJohn[OPERATOR NAME], ASC )\n)\n"
+    },
+    "authentication": "@parameters('$authentication')"
+   }
+  },
+  "Send_standings_to_GitHub": {
+   "type": "OpenApiConnection",
+   "runAfter": {
+    "Run_standings_query": [
+     "Succeeded"
+    ]
+   },
+   "inputs": {
+    "host": {
+     "connectionName": "shared_github",
+     "operationId": "CreateRepositoryDispatchEvent",
+     "apiId": "/providers/Microsoft.PowerApps/apis/shared_github"
+    },
+    "parameters": {
+     "repositoryOwner": "Olsenbrite",
+     "repositoryName": "opl-live",
+     "body/event_type": "standings",
+     "body/client_payload": {
+      "t": "@{first(body('Run_standings_query')?['firstTableRows'])?['[t]']}"
+     }
+    },
+    "authentication": "@parameters('$authentication')"
+   }
+  }
+ }
+}

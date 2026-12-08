@@ -192,7 +192,7 @@ function syncStars() {   // on new data: when a starred operator's rank or point
 // ---------- league ----------
 // rank inside the current line/shift view: by points as shown (1 dp), then OEE, then name — the league table's own order
 function ranked(ops) {
-  return ops.filter(o => (!line || o.line === line) && (!shift || o.shift === shift))
+  return ops.filter(o => (!line || o.line.split('/').includes(line)) && (!shift || o.shift.split('/').includes(shift)))   // "LINE 4/LINE 6A" = works both: listed under each
     .sort((a, b) => b.pts - a.pts || b.oee - a.oee || a.n.localeCompare(b.n))
     .map((o, i) => ({...o, pos: i + 1}));
 }
@@ -219,7 +219,7 @@ function detail(o) {
 }
 function render() {
   if (!D) return;
-  const uniq = k => [...new Set(D.ops.map(o => o[k]))].sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
+  const uniq = k => [...new Set(D.ops.flatMap(o => o[k].split('/')))].sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
   chips($('lines'), uniq('line'), line, v => line = v, 'ALL LINES');
   chips($('shifts'), uniq('shift'), shift, v => shift = v, 'ALL SHIFTS');
   const q = $('q').value.trim().toLowerCase();
@@ -337,8 +337,8 @@ function renderOp(name, vs) {
   const missing = name && !byName(name);   // a link to someone no longer ranked must not show another person's numbers as theirs
   const a = byName(name) || byName(store.get('opl-last')) || Object.keys(stars).map(byName).find(Boolean) || D.ops[0], b = vs && vs !== a.n ? byName(vs) : null;
   if (!missing) store.set('opl-last', a.n);
-  const opts = (sel, first) => first + [...new Set(D.ops.map(o => o.line))].sort((x, y) => x.localeCompare(y, 'en', {numeric: true})).map(l =>
-    `<optgroup label="${esc(l)}">${D.ops.filter(o => o.line === l).sort((x, y) => x.n.localeCompare(y.n)).map(o => `<option value="${esc(o.n)}"${o.n === sel ? ' selected' : ''}>${esc(o.n)}</option>`).join('')}</optgroup>`).join('');
+  const opts = (sel, first) => first + [...new Set(D.ops.map(o => o.line.split('/')[0]))].sort((x, y) => x.localeCompare(y, 'en', {numeric: true})).map(l =>
+    `<optgroup label="${esc(l)}">${D.ops.filter(o => o.line.split('/')[0] === l).sort((x, y) => x.n.localeCompare(y.n)).map(o => `<option value="${esc(o.n)}"${o.n === sel ? ' selected' : ''}>${esc(o.n)}</option>`).join('')}</optgroup>`).join('');
   $('v-op').innerHTML = `${missing ? `<div class="empty" style="margin-top:12px">${esc(name)} is not in the current standings. Showing ${esc(a.n)} instead.</div>` : ''}
     <div class="plate"><div style="flex:1;min-width:0"><h2>${esc(a.n)}</h2><p>Machine ${esc(a.m)} · ${esc(a.line)} · ${esc(a.shift)} shift</p></div>
       <button class="starbtn" id="opstar" aria-pressed="${!!stars[a.n]}" aria-label="${stars[a.n] ? 'Remove star' : 'Star this operator'}">${starSvg(stars[a.n])}</button></div>
