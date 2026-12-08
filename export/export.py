@@ -12,4 +12,5 @@ if __name__ == '__main__':
     subprocess.run(['powershell', '-NoProfile', '-Command', cmd], check=True, capture_output=True)
     text = next(csv.reader(open(out, encoding='utf-8-sig', newline='')), None) and list(csv.reader(open(out, encoding='utf-8-sig', newline='')))[1][0]
     os.remove(out)                                        # holds names; don't leave it in temp
+    print(len(text), 'characters in the feed (the GitHub dispatch must stay well under 64 KB)')
     build.write(text, os.path.join(HERE, '..', 'site', 'data.json'))

@@ -3,6 +3,7 @@ Usage: python build.py <feed.txt | GitHub event .json> <out data.json>"""
 import json, sys, datetime, os
 
 FIELDS = 'n rank pts oee tgt up upT dig m line shift form shifts oeePct upPct spdPct sboDone sboDue sboPct qboDone qboDue qboPct tagDone tagDue tagPct wk'.split()
+EXTRA = 'per f20 rh ls'.split()                               # date-filter windows, last 20 shifts, weekly rank history, latest shift
 num = lambda v, d=5: round(float(v), d) if v != '' else None
 
 def week(s):                                              # "shifts,run,OEE % of target" -> [5, 5, 1.151]; '' -> None (no shift that week)
@@ -10,29 +11,47 @@ def week(s):                                              # "shifts,run,OEE % of
     sh, run, r = s.split(',')
     return [int(float(sh)), int(float(run)), num(r)]
 
+def window(x):                                            # "pts,oee,shifts" -> [94.1, 1.08, 12]; '' -> None (not ranked in that window)
+    if not x: return None
+    p, o, s = x.split(',')
+    return [num(p, 1), num(o), int(float(s))]
+
 def parse(text):
-    head, *lines = [l for l in text.replace('\r', '').split('\n') if l]
-    start, end, *pstart = head.split('|')                 # period starts (month, 4 weeks, week) arrive with the date-filter feed
+    rows = [l for l in text.replace('\r', '').split('\n') if l]
+    head, lines, teams = rows[0], [l for l in rows[1:] if not l.startswith('#')], [l for l in rows[1:] if l.startswith('#')]
+    start, end, *wins = head.split('|')
     ops = []
     for l in lines:
         f = l.split('|')
-        r = dict(zip(FIELDS + ['per'], f))
-        assert len(f) in (len(FIELDS), len(FIELDS) + 1), 'feed line has the wrong number of fields'
-        ops.append({
+        assert len(f) in (len(FIELDS), len(FIELDS) + 1, len(FIELDS) + len(EXTRA)), 'feed line has the wrong number of fields'
+        r = dict(zip(FIELDS + EXTRA, f))
+        o = {
             'n': r['n'], 'rank': int(float(r['rank'])), 'pts': num(r['pts'], 1), 'oee': num(r['oee']), 'tgt': num(r['tgt']), 'up': num(r['up'], 3), 'upT': num(r['upT'], 3),
             'dig': num(r['dig']), 'm': r['m'], 'line': r['line'], 'shift': r['shift'], 'form': r['form'], 'shifts': int(float(r['shifts'])),
             'oeePct': num(r['oeePct']), 'upPct': num(r['upPct']), 'spdPct': num(r['spdPct']),
             'sbo': [num(r['sboDone'], 0), num(r['sboDue'], 0), num(r['sboPct'])], 'qbo': [num(r['qboDone'], 0), num(r['qboDue'], 0), num(r['qboPct'])],
             'tag': [num(r['tagDone'], 0), num(r['tagDue'], 0), num(r['tagPct'])],
             'wk': (list(map(week, r['wk'].split(';'))) + [None] * 8)[:8],
-        })
-        if 'per' in r:                                    # [[pts, oee % of target, shifts] | None] for month, 4 weeks, week
-            ops[-1]['per'] = [[num(p, 1), num(o), int(float(s))] if x else None for x in r['per'].split(';') for p, o, s in [(x.split(',') + ['', '', '0'])[:3]]]
+        }
+        if 'per' in r: o['per'] = list(map(window, r['per'].split(';')))
+        if 'f20' in r:
+            o['f20'] = r['f20']
+            o['rh'] = ([int(x) if x else None for x in r['rh'].split(',')] + [None] * 8)[:8]   # oldest week first, last = now
+            d, v = r['ls'].split(',')
+            o['ls'] = [d, num(v)]
+        ops.append(o)
     e = datetime.date.fromisoformat(end)
     sun = e - datetime.timedelta(days=(e.weekday() + 1) % 7)   # Sunday weeks, like the report
-    d = {'weeks': [(sun - datetime.timedelta(days=7 * (7 - i))).isoformat() for i in range(8)], 'asOf': end, 'from': start, 'ops': ops}
-    if pstart: d['periods'] = pstart
-    return d
+    out = {'weeks': [(sun - datetime.timedelta(days=7 * (7 - i))).isoformat() for i in range(8)], 'asOf': end, 'from': start, 'ops': ops}
+    if wins: out['periods'] = [w.split(',') if ',' in w else [w, end] for w in wins]      # [start, end] per window
+    if teams:                                             # {kind: [{n, oee, tgt, shifts, pct: [season, window 0..4]}]}
+        t = {}
+        for l in teams:
+            kind, name, oee, tgt, sh, pct = l[1:].split('|')
+            t.setdefault(kind.lower(), []).append({'n': name, 'oee': num(oee), 'tgt': num(tgt), 'shifts': int(float(sh or 0)),
+                                                   'pct': [num(oee) / num(tgt) if oee and tgt else None] + [num(x) for x in pct.split(';')]})
+        out['teams'] = t
+    return out
 
 def check(d):                                             # stop rather than publish a broken league
     ops = d['ops']
@@ -42,14 +61,21 @@ def check(d):                                             # stop rather than pub
     assert len({o['n'] for o in ops}) == len(ops), 'duplicate operator'
     assert sum(any(o['wk']) for o in ops) >= len(ops) * .8, 'weekly strip missing for most operators'
     if 'periods' in d:
-        assert len(d['periods']) == 3 and all(len(o.get('per', [])) == 3 for o in ops), 'period standings incomplete'
+        n = len(d['periods'])
+        assert all(len(o.get('per', [])) == n for o in ops), 'period standings incomplete'
         assert sum(o['per'][1] is not None for o in ops) >= 10, '4-week standings nearly empty'   # month and week may be thin on their first days
+    if 'teams' in d:
+        assert d['teams'].get('all') and len(d['teams'].get('line', [])) >= 2 and len(d['teams'].get('shift', [])) >= 2, 'line or shift totals missing'
+        assert all(o['rh'][-1] == o['rank'] for o in ops if 'rh' in o), 'rank history does not end at the current rank'
     assert d['from'] <= d['asOf'] <= (datetime.date.today() + datetime.timedelta(days=1)).isoformat(), 'dates out of order'
 
 def write(text, out):
     d = parse(text); check(d)
     try: old = json.load(open(out, encoding='utf-8'))
     except (OSError, ValueError): old = {}
+    # daily movement arrows: the ranks of the previous shift-data day, carried until the data moves on again
+    if old.get('asOf') and old['asOf'] < d['asOf']:       # only forward: a stale run (older data) must not become "yesterday" d['prevAsOf'], d['prevRanks'] = old['asOf'], {o['n']: o['rank'] for o in old.get('ops', [])}
+    elif old.get('prevRanks'): d['prevAsOf'], d['prevRanks'] = old['prevAsOf'], old['prevRanks']
     if {k: v for k, v in old.items() if k != 'generated'} == d:
         return print('standings unchanged'), False        # keep the file (and its "updated" time) so nothing is republished
     d['generated'] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')
@@ -60,4 +86,5 @@ def write(text, out):
 if __name__ == '__main__':
     src = open(sys.argv[1], encoding='utf-8').read()
     if sys.argv[1].endswith('.json'): src = json.loads(src)['client_payload']['t']   # GitHub repository_dispatch event
+    print(len(src), 'characters in the feed')
     write(src, sys.argv[2])

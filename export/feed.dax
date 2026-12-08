@@ -1,5 +1,6 @@
 // OPL Live feed: the whole standings as one text value, so the same query runs from Power BI Desktop (export.py) and from the Power Automate flow.
-// Line 1: season start | latest scored shift | month start | 4-week start | week start (ISO dates). Then one line per ranked operator, fields split by "|", in the order build.py FIELDS lists.
+// Line 1: season start | latest scored shift | then "start,end" of each date-filter window (ISO dates).
+// Lines starting "#": line, shift and plant totals (#LINE / #SHIFT / #ALL). Then one line per ranked operator, fields split by "|", in the order build.py FIELDS lists.
 // Same filters as the Operator Leaderboard page (scored rows only). Numbers use a dot decimal whatever the PC or service locale.
 DEFINE
     VAR Anchor = CALCULATE( MAX( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() )
@@ -28,16 +29,53 @@ DEFINE
             ";",
             [Value], ASC
         )
-    // the app's date filter: points, OEE % of target and scored shifts for this month, the last 4 weeks and this Sunday week, each to Anchor,
-    // as "pts,oee,shifts" split by ";" (empty = not ranked in that period: too few shifts); the app ranks them, like a date slicer on the leaderboard
+    // the app's date filter windows: 0 this month, 1 last 4 weeks, 2 this Sunday week (all to Anchor), 3 last full Sunday week, 4 last full month
+    VAR PStart = { ( 0, DATE( YEAR( Anchor ), MONTH( Anchor ), 1 ), Anchor ), ( 1, Anchor - 27, Anchor ), ( 2, AnchorWk, Anchor ), ( 3, AnchorWk - 7, AnchorWk - 1 ), ( 4, EOMONTH( Anchor, -2 ) + 1, EOMONTH( Anchor, -1 ) ) }
+    // per window "pts,oee % of target,shifts" split by ";" (empty = not ranked in that window: too few shifts); the app ranks them, like a date slicer on the leaderboard
     MEASURE _Measure[Period Pack] =
         CONCATENATEX(
-            GENERATESERIES( 0, 2 ),
-            VAR s = SWITCH( [Value], 0, DATE( YEAR( Anchor ), MONTH( Anchor ), 1 ), 1, Anchor - 27, AnchorWk )
-            VAR ok = CALCULATE( NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= Anchor )
-            RETURN IF( ok, CALCULATE( FORMAT( [Points], "0.#####", "en-US" ) & "," & FORMAT( [OEE %Tgt], "0.#####", "en-US" ) & "," & FORMAT( [Scored Shifts], "0.#####", "en-US" ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= Anchor ) ),
+            PStart,
+            VAR s = [Value2]
+            VAR e = [Value3]
+            VAR ok = CALCULATE( NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e )
+            RETURN IF( ok, CALCULATE( FORMAT( [Points], "0.##", "en-US" ) & "," & FORMAT( [OEE %Tgt], "0.####", "en-US" ) & "," & FORMAT( [Scored Shifts], "0.#####", "en-US" ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ) ),
             ";",
+            [Value1], ASC
+        )
+    // the last 20 scored shifts as W/D/L (oldest first), for streaks and the no-loss badge
+    MEASURE _Measure[Form Long] =
+        CONCATENATEX(
+            TOPN( 20, CALCULATETABLE( VALUES( 'Daily Machine Performance'[DATE] ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) ), 'Daily Machine Performance'[DATE], DESC ),
+            VAR r = CALCULATE( DIVIDE( AVERAGE( 'Daily Machine Performance'[MachineOEE] ), AVERAGE( 'Daily Machine Performance'[OEE Target] ) ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) )
+            RETURN SWITCH( TRUE(), ISBLANK( r ), "-", r >= 1, "W", r >= 0.95, "D", "L" ),
+            "",
+            'Daily Machine Performance'[DATE], ASC
+        )
+    // league position at the end of each of the last 8 Sunday weeks (the last one = Anchor), season to date, split by ","; empty = not ranked yet
+    MEASURE _Measure[Rank History] =
+        CONCATENATEX(
+            GENERATESERIES( 0, 7 ),
+            VAR e = MIN( AnchorWk + 6 - 7 * ( 7 - [Value] ), Anchor )
+            RETURN FORMAT( CALCULATE( [League Position], 'date_dim'[Date] <= e ), "0", "en-US" ),
+            ",",
             [Value], ASC
+        )
+    // the operator's latest scored shift: "date,OEE % of target", for the line match report
+    MEASURE _Measure[Last Shift] =
+        VAR d = CALCULATE( MAX( 'Daily Machine Performance'[DATE] ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) )
+        RETURN FORMAT( d, "yyyy-MM-dd" ) & "," & FORMAT( CALCULATE( [OEE %Tgt], 'Daily Machine Performance'[DATE] = d ), "0.#####", "en-US" )
+    // a line, a shift or the whole plant: "OEE|OEE target|scored shifts|OEE % of target per window split by ;" (season first)
+    MEASURE _Measure[Team Pack] =
+        FORMAT( [OEE], "0.#####", "en-US" ) & "|" & FORMAT( [OEE Target], "0.#####", "en-US" ) & "|" & FORMAT( [Scored Shifts], "0.#####", "en-US" ) & "|"
+            & CONCATENATEX( PStart, VAR s = [Value2] VAR e = [Value3] RETURN FORMAT( CALCULATE( [OEE %Tgt], 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ), "0.#####", "en-US" ), ";", [Value1], ASC )
+    VAR Teams =
+        CALCULATETABLE(
+            UNION(
+                SELECTCOLUMNS( FILTER( VALUES( ManningJohn[LINE] ), NOT ISBLANK( [Scored Shifts] ) ), "@t", "#LINE|" & ManningJohn[LINE] & "|" & [Team Pack] ),
+                SELECTCOLUMNS( FILTER( VALUES( ManningJohn[SHIFT COORDINATOR] ), NOT ISBLANK( [Scored Shifts] ) ), "@t", "#SHIFT|" & ManningJohn[SHIFT COORDINATOR] & "|" & [Team Pack] ),
+                ROW( "@t", "#ALL|ALL|" & [Team Pack] )
+            ),
+            'Daily Machine Performance'[Scored] = TRUE()
         )
     VAR Ops =
         CALCULATETABLE(
@@ -73,6 +111,9 @@ DEFINE
                     & "|" & FORMAT( [Tag %Tgt], "0.#####", "en-US" )
                     & "|" & [Week Strip]
                     & "|" & [Period Pack]
+                    & "|" & [Form Long]
+                    & "|" & [Rank History]
+                    & "|" & [Last Shift]
                 ),
                 NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ) && ManningJohn[OPERATOR NAME] <> ".."
             ),
@@ -83,6 +124,7 @@ EVALUATE
 ROW(
     "t",
     FORMAT( CALCULATE( MIN( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() ), "yyyy-MM-dd" ) & "|" & FORMAT( Anchor, "yyyy-MM-dd" )
-        & "|" & FORMAT( DATE( YEAR( Anchor ), MONTH( Anchor ), 1 ), "yyyy-MM-dd" ) & "|" & FORMAT( Anchor - 27, "yyyy-MM-dd" ) & "|" & FORMAT( AnchorWk, "yyyy-MM-dd" )
+        & "|" & CONCATENATEX( PStart, FORMAT( [Value2], "yyyy-MM-dd" ) & "," & FORMAT( [Value3], "yyyy-MM-dd" ), "|", [Value1], ASC )
         & UNICHAR( 10 ) & CONCATENATEX( Ops, [@line], UNICHAR( 10 ), [@rank], ASC, ManningJohn[OPERATOR NAME], ASC )
+        & UNICHAR( 10 ) & CONCATENATEX( Teams, [@t], UNICHAR( 10 ), [@t], ASC )
 )
