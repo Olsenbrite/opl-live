@@ -210,15 +210,14 @@ li.r1 .row{box-shadow:inset 0 1px 0 rgba(255,241,196,.45),inset 0 -1px 0 rgba(22
 .r2 .nm,.r2 .pts{color:#E2E8F0}.r3 .nm,.r3 .pts{color:#F0BC94}
 .card.r1 .rk{color:#080B11}.card.r2 .rk{color:var(--text)}.card.r3 .rk{color:#F0BC94}
 .row,.card{position:relative;overflow:hidden}
-li.r1 .row::after,li.r2 .row::after,li.r3 .row::after,.card.r1::after,.card.r2::after,.card.r3::after{content:"";position:absolute;inset:0;pointer-events:none;
+.card.r1::after,.card.r2::after,.card.r3::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(105deg,transparent 35%,rgba(255,241,196,.16) 50%,transparent 65%);transform:translateX(-100%);animation:foil 6s ease-in-out infinite}
-li.r2 .row::after,li.r3 .row::after,.card.r2::after,.card.r3::after{opacity:.5}
-li.r2 .row::after,.card.r2::after{animation-delay:.25s}li.r3 .row::after,.card.r3::after{animation-delay:.5s}
-li.r1 .row::after{left:38px}
+.card.r2::after,.card.r3::after{opacity:.5}
+.card.r2::after{animation-delay:.25s}.card.r3::after{animation-delay:.5s}
 .r1 .sub,.card.r1 .move{color:#EADFC4}.r1 .mv.up,.card.r1 .up{color:#6EE7B7}.card.r1 .down{color:#FDA4AF}
 @keyframes foil{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 .rk{align-content:center;gap:1px}
-.av{flex:none;width:22px;height:22px;border-radius:50%;fill:#7C8AA0;vertical-align:-5px;margin-right:8px}
+.av,.panel svg.av{display:inline-block;flex:none;width:22px;height:22px;border-radius:50%;fill:#7C8AA0;vertical-align:-5px;margin-right:8px}
 .elite .rk{box-shadow:inset 2px 0 0 var(--gold);color:var(--goldLight)}
 .card.elite{border-color:rgba(224,176,74,.55)}
 .elite .pts{color:var(--goldLight)}
@@ -268,7 +267,9 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .tm.lead::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,241,196,.24) 50%,transparent 65%);transform:translateX(-100%);animation:foil 6s ease-in-out infinite}
 .anim .tm{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
 .score{font-family:var(--hud);font-weight:600;font-size:20px;letter-spacing:.04em}
-.wt{color:var(--win)}.dt{color:var(--draw)}.lt{color:var(--loss)}
+.wt,.dt,.lt{color:var(--text2)}
+.mr>h3{font-size:20px;letter-spacing:.1em;color:var(--text);margin-bottom:12px}
+.mr>h3::after{content:"";display:block;width:32px;height:3px;margin-top:8px;border-radius:2px;background:var(--cyan)}
 .mr .rc{margin:10px 0 6px}
 .mrl a{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:40px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-family:var(--hud);font-size:15px}
 .mrl b{font-weight:600;font-variant-numeric:tabular-nums}
@@ -597,7 +598,7 @@ function render() {
   $('table').innerHTML = top + (rows.length ? head + '<ol aria-label="' + (league ? 'League table' : 'Ranked by ' + mlabel) + '">' + rows.map((o, i) => { const t = tier(o.pos, all.length); return `<li style="--i:${i}" class="${t}${stars[o.n] ? ' mine' : ''}${o.pos > cut ? ' rel' + (o.pos === cut + 1 ? ' relstart' : '') : ''}">
       <button class="row" aria-expanded="${open === o.n}" data-n="${esc(o.n)}">
         <span class="rk">${o.pos}.</span>
-        <span><div class="nm">${esc(o.n)}${stars[o.n] ? '<span class="sr">, starred</span>' : ''}</div><div class="sub">${mv(o)}<span>${esc(o.m)}</span></div></span>
+        <span><div class="nm">${esc(o.n)}${stars[o.n] ? starSvg(1) + '<span class="sr">, starred</span>' : ''}</div><div class="sub">${mv(o)}<span>${esc(o.m)}</span></div></span>
         <span class="pts">${form(o.form)}<span class="pv">${val(o)}</span></span>
       </button>${open === o.n ? detail(o) : ''}</li>` }).join('') + '</ol>'
     : `<div class="empty">No operator matches. ${per < 0 ? 'Clear the search or pick another line.' : 'Too few shifts in this period: try a longer one.'}</div>`);

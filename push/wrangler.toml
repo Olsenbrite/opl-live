@@ -8,7 +8,7 @@ crons = ["*/10 * * * *"]
 # filled in by: npx wrangler kv namespace create SUBS
 [[kv_namespaces]]
 binding = "SUBS"
-id = "SET_ME"
+id = "c0f6d1e1aa1945b39e48862546e305b9"
 
 # secrets (not in this file): VAPID_JWK (the private key as JWK JSON) and VAPID_PUB (the public key, base64url)
 # npx wrangler secret put VAPID_JWK   /   npx wrangler secret put VAPID_PUB
