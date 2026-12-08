@@ -223,6 +223,15 @@ li.r1 .row::after{left:38px}
 .mv{font-family:var(--hud);font-size:12px;font-weight:600;color:var(--muted)}
 .mv.up{color:var(--win)}.mv.down{color:var(--loss)}.mv.new{color:var(--cyan);font-size:10px;letter-spacing:.08em}
 .fire{font-family:var(--hud);font-size:12px;color:#FDBA74}
+/* expanded row: streak and star live here, not on the row */
+.dbadges{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-family:var(--hud);font-size:13px;letter-spacing:.04em;color:var(--text2)}
+.dbadges .star{width:16px;height:16px}
+/* gold, silver and bronze rows: the detail bars match the medal instead of cyan */
+li.r1 .bar div{background:linear-gradient(90deg,#9A6B1F,#F3D488)}
+li.r2 .bar div{background:linear-gradient(90deg,#5B6676,#E2E8F0)}
+li.r3 .bar div{background:linear-gradient(90deg,#7A4A2A,#E0A070)}
+li.r1 .pin,li.r2 .pin,li.r3 .pin{border-color:rgba(243,212,136,.5);color:var(--goldLight)}
+li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:var(--text)}
 /* race panel and hot strip */
 .lbl{font-family:var(--hud);font-weight:600;font-size:12px;letter-spacing:.14em;color:var(--text2);margin:2px 2px 6px}
 .race{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
@@ -230,10 +239,9 @@ li.r1 .row::after{left:38px}
 .rc span,.hc span{display:block;font-family:var(--hud);font-size:11px;letter-spacing:.12em;color:var(--text2)}
 .rc b,.hc b{display:block;margin-top:4px;font-family:var(--hud);font-weight:600;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
 .rc em,.hc em{display:block;margin-top:3px;font-style:normal;font-size:12px;color:var(--text2)}
-.rc.ttl{border-color:rgba(224,176,74,.65);background:linear-gradient(135deg,rgba(243,212,136,.26),rgba(224,176,74,.05))}
-.rc.ttl span,.rc.ttl b{color:var(--goldLight)}
+.race .rc{border-color:transparent;background:var(--s2)}   /* quiet cards: the label colour carries the meaning */
+.rc.ttl span{color:var(--gold)}
 .rc .crown{fill:var(--goldLight);margin-right:6px}
-.rc.rb{border-color:rgba(251,113,133,.5);background:linear-gradient(135deg,rgba(251,113,133,.16),rgba(251,113,133,.03))}
 .rc.rb span{color:var(--loss)}
 .hot{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
 .hot::-webkit-scrollbar{display:none}
@@ -343,9 +351,11 @@ li.r1 .row::after{left:38px}
 .rv-n .w{display:inline-block;white-space:nowrap}
 .rv-n .w span{display:inline-block;animation:letter .5s cubic-bezier(.2,.9,.25,1.3) both}
 @keyframes letter{from{opacity:0;transform:translateY(.5em) scale(.6)}}
-.rv-p{margin-top:12px;font-family:var(--hud);font-size:16px;animation:fade .5s both;animation-delay:var(--d)}
-.rv-p b{font-size:28px;font-weight:600;color:#FFF1C4}
+.rv-p{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font:600 17px/1.3 var(--hud);letter-spacing:.08em;color:var(--goldLight);animation:fade .5s both;animation-delay:var(--d)}
+.rv-p i{font-style:normal;color:var(--muted)}
 .rv-b{display:flex;gap:10px;justify-content:center;margin-top:22px;animation:fade .5s both;animation-delay:var(--d)}
+.rv-b button{border-color:transparent!important;background:rgba(230,237,247,.07)!important;color:var(--text)!important}
+#rv :focus-visible{outline-color:var(--gold)}
 .rv-b a,.rv-b button{min-height:48px;min-width:120px;padding:0 18px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:6px;font-family:var(--hud);font-size:14px;letter-spacing:.12em;color:var(--text2);text-decoration:none}
 .rv-b a{border-color:var(--gold);background:linear-gradient(135deg,rgba(243,212,136,.3),rgba(224,176,74,.08));color:var(--goldLight)}
 /* since-your-last-visit toast */
@@ -376,10 +386,9 @@ li.r1 .row::after{left:38px}
 <main>
   <section id="v-league">
     <div class="chips" id="period" role="group" aria-label="Period"></div>
-    <div class="chips small" id="metric" role="group" aria-label="Rank by"></div>
     <div class="chips" id="lines" role="group" aria-label="Line"></div>
     <div class="chips" id="shifts" role="group" aria-label="Shift"></div>
-    <input id="q" type="search" placeholder="Find an operator or machine" aria-label="Find an operator or machine" autocomplete="off">
+    <div class="chips small" id="metric" role="group" aria-label="Rank by"></div>
     <div class="title"><h2 id="view">ALL LINES</h2><small id="count"></small></div>
     <div id="table"></div>
     <footer>
@@ -482,9 +491,12 @@ const form = f => `<span class="form" aria-label="Last shifts: ${esc(f.split('')
   f.split('').map(c => c === '-' ? '<i class="N"></i>' : `<i class="${c}">${c}</i>`).join('') + '</span>';
 const stat = (label, v, text) => `<div class="stat"><span>${label}</span><div class="bar"><div style="width:${Math.max(0, Math.min(100, (v || 0) * 100))}%"></div></div><b class="${v >= 1 ? 'ok' : ''}">${text}</b></div>`;
 const opHref = (n, vs) => '#op/' + encodeURIComponent(n) + (vs ? '/' + encodeURIComponent(vs) : '');
+const fire = o => { const k = streak(o.f20); return k >= 3 ? `<span class="fire"><span aria-hidden="true">🔥${k}</span><span class="sr">${k} wins in a row</span></span>` : '' };
 function detail(o) {
   const dig = (k, label) => stat(label, o[k][2], `${pct(o[k][2])} · ${o[k][0] ?? 0} sent`);
+  const f = fire(o);
   return `<div class="detail">
+    ${f || stars[o.n] ? `<div class="dbadges">${f}${f ? `<span>${streak(o.f20)} wins in a row</span>` : ''}${stars[o.n] ? starSvg(1) + '<span>Starred</span>' : ''}</div>` : ''}
     ${per < 0 ? '' : `<div class="facts" style="margin-top:4px">${PER[per]}: ${o.pshifts} scored shifts, OEE ${pct(o.tie)} of target. The bars below are the whole season.</div>`}
     ${stat('OEE', o.oeePct, `${pct(o.oee)} / ${pct(o.tgt)}`)}
     ${stat('UPTIME', o.upPct, `${o.up == null ? '--' : o.up.toFixed(1)} h`)}
@@ -507,7 +519,7 @@ function render() {
   chips($('shifts'), uniq('shift'), shift, v => shift = v, 'ALL SHIFTS');
   perChips($('period'));
   $('metric').innerHTML = MET.map(([k, t]) => `<button class="chip" aria-pressed="${k === met}" data-m="${k}">${t}</button>`).join('');
-  const q = $('q').value.trim().toLowerCase(), league = met === 'pts';
+  const q = '', league = met === 'pts';   // the search box was removed; q stays so the rest reads the same
   const all = ranked(D.ops), rows = all.filter(o => !q || o.n.toLowerCase().includes(q) || o.m.toLowerCase().includes(q));
   const cut = league && all.length >= 5 ? Math.floor(all.length * .99) : Infinity;   // relegation zone: positions past the 99th percentile (the league only)
   const pw = per < 0 ? null : [].concat(D.periods[per]), prevOk = D.prevRanks && D.prevAsOf && D.prevAsOf < D.asOf, since = prevOk ? ' since ' + day(D.prevAsOf) : '';   // window [start, end]; older data gave the start only. prev must be older than asOf
@@ -516,7 +528,6 @@ function render() {
   const mv = o => { if (pw || !prevOk || !league) return ''; const p = D.prevRanks[o.n], d = p == null ? 0 : p - o.rank;   // season rank vs the previous shift-data day
     return p == null ? `<span class="mv new"><span aria-hidden="true">NEW</span><span class="sr">new${since}</span></span>`
       : `<span class="mv${d > 0 ? ' up' : d < 0 ? ' down' : ''}"><span aria-hidden="true">${d > 0 ? '▲' + d : d < 0 ? '▼' + -d : '–'}</span><span class="sr">${d > 0 ? 'up ' + d : d < 0 ? 'down ' + -d : 'no change'}${since}</span></span>` };
-  const fire = o => { const k = streak(o.f20); return k >= 3 ? `<span class="fire"><span aria-hidden="true">🔥${k}</span><span class="sr">${k} wins in a row</span></span>` : '' };
   let top = !q && D.periods ? awardsHtml() : '';
   if (rows.length && !q && league) {   // title race, relegation battle and this week's climbers: the league only, hidden while searching
     const L = all[0], gap = all[1] ? L.pts - all[1].pts : 0, R = all[cut], S = all[cut - 1];
@@ -530,11 +541,11 @@ function render() {
   $('table').className = animL ? 'anim' : ''; animL = false;
   const mlabel = MET.find(m => m[0] === met)[1], val = o => league ? `<span${tick(o)}>${o.pts.toFixed(1)}</span><small>PTS</small>`
     : `<span>${pct(mval(o))}</span><small>${['sbo', 'qbo', 'tag'].includes(met) ? `${o[met][0] ?? 0}/${o[met][1] ?? 0} DONE/DUE` : met === 'dig' ? 'DIGITAL' : 'OF TARGET'}</small>`;
-  const head = `<div class="thead" aria-hidden="true"><span>#</span><span>OPERATOR · MACHINE · FORM</span><span>${league ? 'PTS' : mlabel}</span></div>`;
+  const head = `<div class="thead" aria-hidden="true"><span>#</span><span>OPERATOR</span><span>${league ? 'PTS' : mlabel}</span></div>`;
   $('table').innerHTML = top + (rows.length ? head + '<ol aria-label="' + (league ? 'League table' : 'Ranked by ' + mlabel) + '">' + rows.map((o, i) => { const t = tier(o.pos, all.length); return `<li style="--i:${i}" class="${t}${stars[o.n] ? ' mine' : ''}${o.pos > cut ? ' rel' + (o.pos === cut + 1 ? ' relstart' : '') : ''}">
       <button class="row" aria-expanded="${open === o.n}" data-n="${esc(o.n)}">
-        <span class="rk">${o.pos === 1 ? crown : ''}${o.pos}</span>
-        <span><div class="nm">${esc(o.n)}${t === 'elite' ? eliteMark : ''}${stars[o.n] ? starSvg(1) + '<span class="sr">, starred</span>' : ''}</div><div class="sub">${mv(o)}<span>${esc(o.m)}${line ? '' : ' · ' + esc(o.line)}</span>${form(o.form)}${fire(o)}</div></span>
+        <span class="rk">${o.pos}</span>
+        <span><div class="nm">${esc(o.n)}${stars[o.n] ? '<span class="sr">, starred</span>' : ''}</div><div class="sub">${mv(o)}<span>${esc(o.m)}${line ? '' : ' · ' + esc(o.line)}</span>${form(o.form)}</div></span>
         <span class="pts">${val(o)}</span>
       </button>${open === o.n ? detail(o) : ''}</li>` }).join('') + '</ol>'
     : `<div class="empty">No operator matches. ${per < 0 ? 'Clear the search or pick another line.' : 'Too few shifts in this period: try a longer one.'}</div>`);
@@ -570,7 +581,7 @@ function reveal() {   // once per phone per new award; the month wins when both 
   el.id = 'rv'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'rv-t'); el.setAttribute('aria-describedby', 'rv-nm rv-pp'); el.style.setProperty('--d', d);
   el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="rv-c"><img src="trophy.svg" alt=""><p class="rv-t" id="rv-t">${A.t}</p><p class="rv-d">${esc(A.when)}</p>
     <h2 class="rv-n" id="rv-nm"><span aria-hidden="true">${name}</span><span class="sr">${esc(n)}</span></h2>
-    <p class="rv-p" id="rv-pp"><b>${A.p[0].toFixed(1)}</b> pts · ${pct(A.p[1])} OEE of target · ${A.p[2]} shifts</p>
+    <p class="rv-p" id="rv-pp"><span>${A.p[0].toFixed(1)} PTS</span><i aria-hidden="true">·</i><span>${pct(A.p[1])} OEE OF TARGET</span><i aria-hidden="true">·</i><span>${A.p[2]} SHIFTS</span></p>
     <div class="rv-b"><a href="${opHref(n)}">SEE PROFILE</a><button type="button">CLOSE</button></div></div>`;
   document.body.append(el); document.documentElement.style.overflow = 'hidden'; inert(true);
   history.pushState({rv: 1}, '');   // Android Back closes the reveal, not the page
@@ -625,7 +636,6 @@ $('table').onclick = e => {
   const n = CSS.escape((pin || row).dataset[pin ? 'pin' : 'n']);
   $('table').querySelector(pin ? `[data-pin="${n}"]` : `.row[data-n="${n}"]`)?.focus();   // render rebuilt the list: keep keyboard and screen-reader focus
 };
-let qT; $('q').oninput = () => { clearTimeout(qT); qT = setTimeout(render, 120) };   // debounced: each draw rebuilds the whole list
 
 // ---------- starred ----------
 function renderStars(anim) {
@@ -767,21 +777,48 @@ function timeline(a, b) {   // season rank at each of the 8 week ends; #1 at the
 function h2hData(a, b) {   // who wins each category; higher is better, no data loses, equal is a draw
   const C = [['OEE', o => o.oeePct], ['UPTIME', o => o.upPct], ['SPEED', o => o.spdPct], ['SBO', o => o.sbo?.[2]], ['QBO', o => o.qbo?.[2]], ['TAG', o => o.tag?.[2]], ['POINTS', o => o.pts]];
   const rows = C.map(([c, f]) => { const p = f(a), q = f(b), fmt = v => c === 'POINTS' ? (v == null ? '--' : v.toFixed(1)) : pct(v);
-    return {c, x: fmt(p), y: fmt(q), w: p == null ? (q == null ? 0 : 2) : q == null || p > q ? 1 : p < q ? 2 : 0} });
+    return {c, p, q, x: fmt(p), y: fmt(q), w: p == null ? (q == null ? 0 : 2) : q == null || p > q ? 1 : p < q ? 2 : 0} });
   const wa = rows.filter(r => r.w === 1).length, wb = rows.filter(r => r.w === 2).length;
   return {rows, wa, wb, head: wa > wb ? `${a.n} wins ${wa} of ${rows.length}` : wb > wa ? `${b.n} wins ${wb} of ${rows.length}` : `Level: ${wa} each`};
 }
 const HUDF = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif';
-function sharePng(file, title, paint) {   // 1080x1350 PNG: share sheet where files can be shared, else a download
-  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
-  const x = c.getContext('2d'), bgr = x.createRadialGradient(540, 0, 40, 540, 260, 1150);
-  bgr.addColorStop(0, '#1A2632'); bgr.addColorStop(1, '#05070B'); x.fillStyle = bgr; x.fillRect(0, 0, 1080, 1350);
-  const gold = x.createLinearGradient(0, 30, 1080, 1320); gold.addColorStop(0, '#FFF1C4'); gold.addColorStop(.5, '#E0B04A'); gold.addColorStop(1, '#9A6B1F');
-  x.strokeStyle = gold; x.lineWidth = 6; x.strokeRect(30, 30, 1020, 1290);
-  const txt = (s, X, Y, size, col, w = 600, align = 'center', max = 940) => { let z = size; do x.font = `${w} ${z}px ${HUDF}`; while (x.measureText(s).width > max && (z -= 2) > 14); x.fillStyle = col; x.textAlign = align; x.fillText(s, X, Y) };
-  txt(title, 540, 150, 72, gold); x.fillStyle = gold; x.fillRect(440, 180, 200, 4);
-  paint(txt, x);
-  txt('olsenbrite.github.io/opl-live', 540, 1280, 30, '#7C8AA0', 400);
+const trophyImg = new Image(); trophyImg.src = 'trophy.svg';   // loaded ahead so the share card can draw it in the same tap
+function sharePng(file, title, paint) {   // 1080x1350 PNG card: share sheet where files can be shared, else a download
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const lin = (y0, y1, stops) => { const g = x.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g };
+  x.fillStyle = lin(0, H, [[0, '#0C1824'], [.5, '#070B12'], [1, '#04060A']]); x.fillRect(0, 0, W, H);
+  const glow = x.createRadialGradient(W / 2, 90, 0, W / 2, 90, 620); glow.addColorStop(0, 'rgba(224,176,74,.20)'); glow.addColorStop(1, 'rgba(224,176,74,0)');
+  x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(154,168,188,.045)'; x.lineWidth = 2;
+  for (let i = -H; i < W; i += 36) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke() }   // fine diagonal texture
+  const gold = x.createLinearGradient(0, 0, W, 0); gold.addColorStop(0, '#9A6B1F'); gold.addColorStop(.5, '#F3D488'); gold.addColorStop(1, '#9A6B1F');
+  const K = {
+    W, H, gold, lin,
+    font: (size, w = 600) => x.font = `${w} ${size}px ${HUDF}`,
+    // text that shrinks to fit max; ls = letter spacing in px where the browser supports it
+    text(s, X, Y, size, col, {w = 600, align = 'center', max = 960, ls = 0} = {}) {
+      let z = size; if ('letterSpacing' in x) x.letterSpacing = ls + 'px';
+      do K.font(z, w); while (x.measureText(s).width > max && (z -= 2) > 12);
+      x.fillStyle = col; x.textAlign = align; x.textBaseline = 'alphabetic'; x.fillText(s, X, Y); if ('letterSpacing' in x) x.letterSpacing = '0px'; return z;
+    },
+    wrap(s, X, Y, size, col, max, {w = 700, align = 'left', lines = 2, lh = 1.08} = {}) {   // a name over up to two lines, shrinking if it still does not fit
+      let z = size, out;
+      for (;; z -= 2) { K.font(z, w); out = []; let cur = '';
+        for (const word of s.split(' ')) { const t = cur ? cur + ' ' + word : word; if (x.measureText(t).width <= max || !cur) cur = t; else { out.push(cur); cur = word } }
+        out.push(cur); if ((out.length <= lines && out.every(l => x.measureText(l).width <= max)) || z < 24) break }
+      x.fillStyle = col; x.textAlign = align; out.slice(0, lines).forEach((l, i) => x.fillText(l, X, Y + i * z * lh)); return Y + (Math.min(out.length, lines) - 1) * z * lh;
+    },
+    rr(X, Y, w, h, r, fill, stroke, sw = 2) { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); if (fill) { x.fillStyle = fill; x.fill() } if (stroke) { x.strokeStyle = stroke; x.lineWidth = sw; x.stroke() } },
+  };
+  if (trophyImg.complete && trophyImg.naturalWidth) x.drawImage(trophyImg, W / 2 - 34, 52, 68, 98);
+  K.text('OPERATOR PREMIER LEAGUE', W / 2, 196, 26, '#F3D488', {ls: 7});
+  K.text(title, W / 2, 256, 50, '#E6EDF7', {ls: 3});
+  x.fillStyle = gold; x.fillRect(W / 2 - 90, 280, 180, 4);
+  paint(K, x);
+  x.fillStyle = 'rgba(154,168,188,.18)'; x.fillRect(90, 1252, W - 180, 2);
+  K.text('Shift data to ' + date(D.asOf), 90, 1300, 26, '#7C8AA0', {w: 500, align: 'left', max: 520});
+  K.text('olsenbrite.github.io/opl-live', W - 90, 1300, 26, '#E0B04A', {w: 600, align: 'right', max: 420});
   const u = c.toDataURL('image/png'), bin = atob(u.split(',')[1]);   // synchronous, so the tap still counts as the user's gesture for share()
   const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   const f = new File([a], file, {type: 'image/png'});
@@ -866,19 +903,56 @@ function renderOp(name, vs) {
   $('v-op').querySelectorAll('[data-pick]').forEach(el => { const isA = el.dataset.pick === 'a';
     el.onclick = () => openPicker(el, isA ? a.n : b?.n || '', !isA, v => location.replace(isA ? opHref(v, b?.n) : opHref(a.n, v))) });   // replace: one Back returns to the league
   $('share').onclick = () => b
-    ? sharePng('opl-head-to-head.png', 'OPL HEAD TO HEAD', (t, x) => {
-        t(a.n.toUpperCase(), 540, 280, 60, '#22D3EE'); t('VS', 540, 345, 32, '#7C8AA0'); t(b.n.toUpperCase(), 540, 420, 60, '#818CF8');
-        t(`${H.wa} – ${H.wb}`, 540, 570, 130, '#E6EDF7'); t(H.head.toUpperCase(), 540, 640, 40, '#F3D488');
-        H.rows.forEach((r, i) => { const Y = 740 + i * 72; x.fillStyle = '#1F2A3B'; x.fillRect(90, Y + 24, 900, 2);
-          t(r.c, 540, Y, 30, '#9AA8BC'); t(r.x, 100, Y, 46, r.w === 1 ? '#F3D488' : '#7C8AA0', r.w === 1 ? 700 : 500, 'left', 300); t(r.y, 980, Y, 46, r.w === 2 ? '#F3D488' : '#7C8AA0', r.w === 2 ? 700 : 500, 'right', 300) });
+    ? sharePng('opl-head-to-head.png', 'HEAD TO HEAD', (K, x) => {
+        const A = '#22D3EE', B = '#818CF8', L = 300, R = 780, won = H.wa > H.wb ? 1 : H.wb > H.wa ? 2 : 0;
+        K.rr(90, 330, 900, 300, 24, 'rgba(18,25,38,.85)', 'rgba(31,42,59,1)');
+        x.fillStyle = A; x.fillRect(90, 356, 6, 120); x.fillStyle = B; x.fillRect(984, 356, 6, 120);
+        K.wrap(a.n.toUpperCase(), 130, 400, 44, '#E6EDF7', 340);
+        K.wrap(b.n.toUpperCase(), 950, 400, 44, '#E6EDF7', 340, {align: 'right'});
+        K.text(`#${a.rank} · ${a.pts.toFixed(1)} PTS`, 130, 500, 26, A, {align: 'left', max: 340});
+        K.text(`${b.pts.toFixed(1)} PTS · #${b.rank}`, 950, 500, 26, B, {align: 'right', max: 340});
+        K.rr(470, 372, 140, 140, 70, '#05070B', K.gold, 4); K.text('VS', 540, 458, 44, '#F3D488', {ls: 2});
+        K.text(String(H.wa), 430, 600, 64, won === 1 ? '#F3D488' : '#9AA8BC', {align: 'right'});
+        K.text('–', 540, 596, 52, '#7C8AA0'); K.text(String(H.wb), 650, 600, 64, won === 2 ? '#F3D488' : '#9AA8BC', {align: 'left'});
+        K.text(H.head.toUpperCase(), 540, 690, 30, '#F3D488', {ls: 2, max: 900});
+        H.rows.forEach((r, i) => {   // one row per category: label, both values at the edges, bars growing out from the middle
+          const Y = 760 + i * 68, mx = Math.max(r.p ?? 0, r.q ?? 0) || 1, wA = 230 * Math.max(0, r.p ?? 0) / mx, wB = 230 * Math.max(0, r.q ?? 0) / mx;
+          K.text(r.c, 540, Y + 6, 22, '#9AA8BC', {ls: 4});
+          K.rr(520 - 230, Y + 20, 230, 12, 6, 'rgba(31,42,59,.9)'); K.rr(560, Y + 20, 230, 12, 6, 'rgba(31,42,59,.9)');
+          if (wA) K.rr(520 - wA, Y + 20, wA, 12, 6, r.w === 1 ? K.gold : 'rgba(34,211,238,.55)');
+          if (wB) K.rr(560, Y + 20, wB, 12, 6, r.w === 2 ? K.gold : 'rgba(129,140,248,.6)');
+          K.text(r.x, 90, Y + 36, 40, r.w === 1 ? '#F3D488' : '#E6EDF7', {align: 'left', max: 180, w: r.w === 1 ? 700 : 500});
+          K.text(r.y, 990, Y + 36, 40, r.w === 2 ? '#F3D488' : '#E6EDF7', {align: 'right', max: 180, w: r.w === 2 ? 700 : 500});
+        });
       })
-    : sharePng('opl-card.png', 'OPL LIVE', t => {
-        t(a.n.toUpperCase(), 540, 290, 76, g ? '#F3D488' : '#E6EDF7'); t(`MACHINE ${a.m} · ${a.line} · ${a.shift} SHIFT`, 540, 350, 30, '#9AA8BC', 400);
-        t('#' + a.rank, 540, 570, 200, g ? '#E0B04A' : '#22D3EE'); t(`OF ${D.ops.length}${g ? ' · ' + TL[tr] : ''}`, 540, 630, 34, g ? '#F3D488' : '#9AA8BC');
-        t(a.pts.toFixed(1), 540, 800, 150, '#E6EDF7'); t('POINTS', 540, 850, 30, '#9AA8BC');
-        const E = badges(a).filter(x => x[2]);
-        t(E.length ? 'BADGES' : 'NO BADGES YET', 540, 950, 30, '#E0B04A');
-        E.forEach(([nm], i) => t(nm, i % 2 ? 790 : 290, 1020 + (i >> 1) * 56, 40, '#F3D488', 600, 'center', 440));
+    : sharePng('opl-card.png', 'OPERATOR CARD', (K, x) => {
+        const acc = g ? '#F3D488' : '#22D3EE', ring = g ? K.gold : '#22D3EE';
+        // rank medallion
+        x.beginPath(); x.arc(240, 470, 128, 0, 7); x.fillStyle = 'rgba(18,25,38,.9)'; x.fill(); x.lineWidth = 10; x.strokeStyle = ring; x.stroke();
+        K.text('#' + a.rank, 240, 492, 96, acc, {w: 700, max: 220}); K.text(`OF ${D.ops.length}`, 240, 540, 26, '#9AA8BC', {ls: 4});
+        // name and details
+        const ny = K.wrap(a.n.toUpperCase(), 410, 420, 62, g ? '#F3D488' : '#E6EDF7', 590);
+        K.text(`${a.m} · ${a.line}`, 410, ny + 50, 28, '#9AA8BC', {align: 'left', max: 590, w: 500});
+        K.text(`${a.shift} SHIFT`, 410, ny + 88, 28, '#9AA8BC', {align: 'left', max: 590, w: 500});
+        if (g) { const t = TL[tr]; K.font(22); if ('letterSpacing' in x) x.letterSpacing = '3px'; const tw = x.measureText(t).width + 36; if ('letterSpacing' in x) x.letterSpacing = '0px';
+          K.rr(410, ny + 112, tw, 42, 21, 'rgba(224,176,74,.16)', 'rgba(243,212,136,.6)'); K.text(t, 410 + tw / 2, ny + 141, 22, '#F3D488', {ls: 3}) }
+        // points band with the last five shifts
+        K.rr(90, 650, 900, 150, 22, 'rgba(18,25,38,.85)', 'rgba(31,42,59,1)');
+        K.text('POINTS', 130, 700, 24, '#9AA8BC', {align: 'left', ls: 4}); K.text(a.pts.toFixed(1), 128, 778, 84, acc, {align: 'left', w: 700, max: 300});
+        K.text('LAST 5 SHIFTS', 950, 700, 24, '#9AA8BC', {align: 'right', ls: 4});
+        const FC = {W: '#34D399', D: '#FBBF24', L: '#FB7185'};
+        [...a.form].forEach((ch, i) => { const X = 950 - (a.form.length - i) * 66 + 6; K.rr(X, 724, 56, 56, 10, FC[ch] || 'rgba(31,42,59,1)'); if (FC[ch]) K.text(ch, X + 28, 764, 30, '#080B11', {w: 700}) });
+        // six stat tiles, % of target with a bar
+        const S = [['OEE', a.oeePct], ['UPTIME', a.upPct], ['SPEED', a.spdPct], ['SBO', a.sbo?.[2]], ['QBO', a.qbo?.[2]], ['TAG', a.tag?.[2]]];
+        S.forEach(([l, v], i) => { const X = 90 + (i % 3) * 306, Y = 830 + (i / 3 | 0) * 160;
+          K.rr(X, Y, 288, 140, 18, 'rgba(18,25,38,.85)', 'rgba(31,42,59,1)');
+          K.text(l, X + 24, Y + 40, 22, '#9AA8BC', {align: 'left', ls: 4}); K.text(pct(v), X + 24, Y + 96, 50, v >= 1 ? '#F3D488' : '#E6EDF7', {align: 'left', max: 240});
+          K.rr(X + 24, Y + 114, 240, 8, 4, 'rgba(31,42,59,1)'); if (v) K.rr(X + 24, Y + 114, 240 * Math.min(v, 1.25) / 1.25, 8, 4, v >= 1 ? K.gold : 'rgba(34,211,238,.8)') });
+        // earned badges
+        const E = badges(a).filter(b => b[2]).map(b => b[0]).slice(0, 4);
+        let bx = 90; if (E.length) E.forEach(nm => { K.font(22); if ('letterSpacing' in x) x.letterSpacing = '3px'; const tw = x.measureText(nm).width + 40; if ('letterSpacing' in x) x.letterSpacing = '0px';
+          if (bx + tw > 990) return; K.rr(bx, 1172, tw, 48, 24, 'rgba(224,176,74,.14)', 'rgba(243,212,136,.55)'); K.text(nm, bx + tw / 2, 1204, 22, '#F3D488', {ls: 3}); bx += tw + 12 });
+        else K.text('NO BADGES YET', 540, 1204, 22, '#7C8AA0', {ls: 4});
       });
   if (anim) countUp($('v-op'));
   $('opstar').onclick = () => { toggleStar(a.n); renderOp(a.n, b?.n); $('opstar').focus() };
@@ -932,7 +1006,7 @@ perClick($('tperiod'), () => renderTeams(true));
 $('teams').onclick = e => {   // a shift or line row opens the league filtered to it
   const b = e.target.closest('[data-k]'); if (!b) return;
   line = b.dataset.k === 'line' ? b.dataset.v : ''; shift = b.dataset.k === 'shift' ? b.dataset.v : '';
-  open = ''; $('q').value = ''; leagueY = 0; location.hash = '#league';
+  open = ''; leagueY = 0; location.hash = '#league';
 };
 
 // ---------- routing: #league, #teams, #starred, #op/<name>/<compare name> ----------
