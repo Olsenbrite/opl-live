@@ -1,6 +1,8 @@
 name = "opl-push"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true      # https://opl-push.opl-live.workers.dev
+preview_urls = false
 
 [triggers]
 crons = ["*/10 * * * *"]

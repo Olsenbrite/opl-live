@@ -471,7 +471,7 @@ const saveStars = () => { store.set('opl-stars', JSON.stringify(stars)); $('dot'
 function toggleStar(n) { if (stars[n]) delete stars[n]; else { const o = byName(n); stars[n] = {cur: {rank: o.rank, pts: o.pts, asOf: D.asOf}} } saveStars(); pushSync() }
 
 // ---------- alerts: a push when a starred operator's rank moves (push/worker.js sends it, sw.js writes it) ----------
-const PUSH = '';   // the push worker's address once it is deployed; empty = no alerts button
+const PUSH = 'https://opl-push.opl-live.workers.dev';   // the push worker (push/); empty = no alerts button
 const VAPID = 'BLEYNYqAEs4rx8OTIOOcmqCqPf7GuGHHefPsqbwcwPt-tFspFMLuW9YxukrvoQ1oaKxkaodgjQlr2RJAT3a2oQQ';
 const pushable = () => !!PUSH && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushSub = async () => pushable() ? (await navigator.serviceWorker.ready).pushManager.getSubscription() : null;
