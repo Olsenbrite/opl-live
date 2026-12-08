@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OPL Live</title>
+<meta name="description" content="Operator Premier League standings">
+<meta name="theme-color" content="#05070B">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#05070B;--s1:#080B11;--s2:#0D121B;--s3:#121926;--line:#1F2A3B;--text:#E6EDF7;--text2:#9AA8BC;--muted:#7C8AA0;
+  --cyan:#22D3EE;--cyanDeep:#0E7490;--gold:#E0B04A;--goldLight:#F3D488;--win:#34D399;--draw:#FBBF24;--loss:#FB7185;
+  --hud:Bahnschrift,'DIN Alternate','Roboto Condensed',sans-serif-condensed,system-ui,sans-serif;
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-text-size-adjust:100%}
+body{max-width:720px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom));min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.num{font-family:var(--hud);font-variant-numeric:tabular-nums}
+
+header{display:flex;align-items:center;gap:10px;padding:14px 0 10px;border-bottom:1px solid rgba(34,211,238,.35)}
+header img{height:52px;width:auto}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text2)}
+h1{font-family:var(--hud);font-weight:600;font-size:22px;letter-spacing:.04em;line-height:1.1}
+h1::after{content:"";display:block;width:64px;height:2px;margin-top:5px;background:linear-gradient(90deg,var(--goldLight),var(--gold),transparent)}
+#asof{margin-top:6px;font-size:12px;color:#A5F3FC}
+#asof.stale{color:var(--loss)}
+
+
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:var(--s2);font-family:var(--hud);font-size:14px;letter-spacing:.06em;color:var(--text2);white-space:nowrap}
+.chip[aria-pressed=true]{background:#0B2F3A;border-color:var(--cyan);color:var(--text)}
+#q{width:100%;margin-top:10px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--s1);color:var(--text);font:inherit;font-size:16px}
+#q::placeholder{color:var(--muted)}
+
+.title{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px}
+.title h2{font-family:var(--hud);font-weight:600;font-size:18px;letter-spacing:.06em}
+.title small{font-size:12px;color:var(--text2)}
+
+ol{list-style:none;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+li{border-top:1px solid var(--line);background:var(--s2)}
+li:first-child{border-top:0}
+li:nth-child(even){background:#101724}
+li.mine{box-shadow:inset 3px 0 0 var(--cyan)}
+.row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;width:100%;padding:9px 10px 9px 0;text-align:left}
+.rk{font-family:var(--hud);font-size:18px;text-align:center;align-self:stretch;display:grid;place-items:center;color:var(--text2)}
+.r1 .rk{background:var(--gold);color:#080B11}
+.r2 .rk{background:#2A3444;color:var(--text)}
+.r3 .rk{background:#3A2A1E;color:#E0A070}
+.r1{background:linear-gradient(90deg,rgba(224,176,74,.24),rgba(224,176,74,.12))!important}
+.r1 .nm,.r1 .pts{color:var(--goldLight)}
+.nm{font-family:var(--hud);font-weight:600;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.sub{margin-top:3px;font-size:12px;color:var(--text2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pts{font-family:var(--hud);font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
+.pts small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.form{display:inline-flex;gap:2px}
+.form i{width:16px;height:16px;border-radius:3px;font:600 11px/16px var(--hud);font-style:normal;text-align:center;color:#080B11}
+.W{background:var(--win)}.D{background:var(--draw)}.L{background:var(--loss)}
+.form i.N{border:1px solid var(--muted);background:none}
+
+.detail{padding:4px 12px 14px 48px;font-size:13px}
+.stat{display:grid;grid-template-columns:64px 1fr 88px;gap:8px;align-items:center;margin-top:8px}
+.stat span{color:var(--text2);font-size:11px;letter-spacing:.1em}
+.bar{height:8px;border-radius:4px;background:var(--s1);border:1px solid var(--line);overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,var(--cyanDeep),var(--cyan))}
+.stat b{font-family:var(--hud);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.stat b.ok{color:var(--win)}
+.facts{margin-top:10px;color:var(--text2);line-height:1.5}
+.pin{margin-top:10px;min-height:40px;padding:0 14px;border:1px solid var(--cyanDeep);border-radius:4px;color:var(--cyan);font-family:var(--hud);letter-spacing:.06em}
+.empty{padding:28px 12px;text-align:center;color:var(--text2);border:1px solid var(--line);border-radius:6px}
+footer{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.6;text-align:center}
+.key{display:inline-flex;gap:10px;align-items:center}
+html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:rgba(8,11,17,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;max-width:240px;min-height:58px;display:grid;place-items:center;align-content:center;gap:3px;color:var(--text2);text-decoration:none;font-family:var(--hud);font-size:11px;letter-spacing:.12em;position:relative}
+nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav a[aria-current=page]{color:var(--cyan)}
+nav a[aria-current=page]::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:2px;background:var(--cyan)}
+nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.star{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.star.on{fill:var(--gold);stroke:var(--gold)}
+.nm .star{width:14px;height:14px;margin-left:5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pin{margin-top:0}
+.pin.go{background:#0B2F3A;border-color:var(--cyan);color:var(--text)}
+.card{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;padding:12px 12px 12px 0;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:6px;margin-top:8px}
+.card .rk{font-size:20px;color:var(--cyan)}
+.move{margin-top:4px;font-size:12px;color:var(--text2)}
+.move b{font-weight:600}.up{color:var(--win)}.down{color:var(--loss)}
+.plate{display:flex;align-items:flex-start;gap:10px;margin-top:14px}
+.plate h2{flex:1;font-family:var(--hud);font-weight:600;font-size:22px;letter-spacing:.06em;line-height:1.15;text-transform:uppercase;overflow-wrap:anywhere}
+.plate h2::after{content:"";display:block;width:64px;height:2px;margin-top:6px;background:var(--cyan)}
+.plate p{margin-top:6px;font-size:12px;letter-spacing:.08em;color:var(--text2);text-transform:uppercase}
+.starbtn{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:4px;color:var(--text2);padding:0 10px;font-family:var(--hud);font-size:12px;letter-spacing:.08em}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pick label{font-family:var(--hud);font-size:11px;letter-spacing:.12em;color:var(--text2)}
+.pick select{display:block;width:100%;margin-top:4px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--s1);color:var(--text);font:inherit;font-size:16px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-family:var(--hud);font-size:13px;letter-spacing:.04em}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;background:var(--cyan)}
+.legend i.b{background:var(--vs)}
+.panel{margin-top:12px;padding:12px;background:rgba(18,25,38,.6);border:1px solid var(--line);border-radius:10px}
+.panel h3{font-family:var(--hud);font-weight:600;font-size:12px;letter-spacing:.14em;color:var(--text2);margin-bottom:6px}
+.panel svg{display:block;width:100%;height:auto}
+.panel svg text{font-family:var(--hud)}
+.ring{max-width:230px;margin:0 auto}
+:root{--vs:#818CF8}
+.attr{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;min-height:34px}
+.attr span{font-family:var(--hud);font-size:12px;letter-spacing:.08em;color:var(--text2)}
+.trk{position:relative;height:8px;background:var(--line)}
+.trk div{height:100%;background:var(--cyan)}
+.trk::after{content:"";position:absolute;left:80%;top:-6px;width:2px;height:20px;background:var(--text2)}
+.trk em{position:absolute;top:-8px;width:3px;height:24px;margin-left:-1px;background:var(--vs)}
+.attr b{font-family:var(--hud);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.attr b small,.tile small{font-size:.8em;font-weight:600;color:var(--vs)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{padding:10px 12px;background:rgba(18,25,38,.6);border:1px solid var(--line);border-radius:10px}
+.tile span{display:block;font-family:var(--hud);font-size:11px;letter-spacing:.08em;color:var(--text2)}
+.tile b{display:block;margin-top:4px;font-family:var(--hud);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
+.tile b i{font-style:normal;font-size:.7em;color:var(--text2)}
+.tile small{display:block;font-family:var(--hud);font-size:15px}
+.note{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <img src="trophy.svg" alt="" width="36" height="52">
+  <div>
+    <div class="eyebrow">Nutrition · Savoury · Agbara</div>
+    <h1>OPERATOR PREMIER LEAGUE</h1>
+    <div id="asof" role="status">Loading standings…</div>
+  </div>
+</header>
+<main>
+  <section id="v-league">
+    <div class="chips" id="lines" role="group" aria-label="Line"></div>
+    <div class="chips" id="shifts" role="group" aria-label="Shift"></div>
+    <input id="q" type="search" placeholder="Find an operator or machine" aria-label="Find an operator or machine" autocomplete="off">
+    <div class="title"><h2 id="view">ALL LINES</h2><small id="count"></small></div>
+    <div id="table"></div>
+    <footer>
+      <div class="key">Last 5 shifts vs OEE target:
+        <span class="form"><i class="W">W</i></span> met <span class="form"><i class="D">D</i></span> within 5% <span class="form"><i class="L">L</i></span> below</div>
+      <div>Points = 70% OEE vs target + 30% digital (SBO, QBO, Tag)</div>
+      <div id="gen"></div>
+    </footer>
+  </section>
+  <section id="v-starred" hidden>
+    <div class="title"><h2>STARRED</h2><small id="starcount"></small></div>
+    <div id="stars"></div>
+  </section>
+  <section id="v-op" hidden></section>
+</main>
+<nav aria-label="Sections">
+  <a href="#league" data-tab="league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>LEAGUE</a>
+  <a href="#starred" data-tab="starred"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>STARRED<i class="dot" id="dot" hidden><span class="sr">, new movement</span></i></a>
+  <a href="#op" data-tab="op"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 8l3.5 2v4L12 16l-3.5-2v-4z"/></svg>PROFILE</a>
+</nav>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = v => v == null ? '--' : Math.round(v * 100) + '%';
+const date = s => new Date(s + 'T00:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+const store = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} },
+  json(k, d){ try { return JSON.parse(this.get(k)) ?? d } catch { return d } } };
+const starSvg = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>`;
+let D = null, line = '', shift = '', open = '', loaded = 0;
+// starred operators: {name: {cur: {rank, pts, asOf}, prev?: same, unseen?: true}}; prev = the standing before the last change
+let stars = store.json('opl-stars', {});
+{ const me = store.get('opl-me'); if (me) { stars[me] ??= {}; store.set('opl-me', null); store.set('opl-stars', JSON.stringify(stars)) } }   // the earlier "follow me" becomes a star
+const byName = n => D.ops.find(o => o.n === n);
+const saveStars = () => { store.set('opl-stars', JSON.stringify(stars)); $('dot').hidden = !Object.values(stars).some(s => s.unseen) };
+function toggleStar(n) { if (stars[n]) delete stars[n]; else { const o = byName(n); stars[n] = {cur: {rank: o.rank, pts: o.pts, asOf: D.asOf}} } saveStars() }
+function syncStars() {   // on new data: when a starred operator's rank or points moved, keep the old standing to show the change
+  for (const [n, s] of Object.entries(stars)) {
+    const o = byName(n); if (!o) continue;
+    const now = {rank: o.rank, pts: o.pts, asOf: D.asOf};
+    if (!s.cur) s.cur = now;
+    else if (s.cur.rank !== o.rank || s.cur.pts !== o.pts) { s.prev = s.cur; s.cur = now; s.unseen = true }
+  }
+  saveStars();
+}
+
+// ---------- league ----------
+// rank inside the current line/shift view: by points as shown (1 dp), then OEE, then name — the league table's own order
+function ranked(ops) {
+  return ops.filter(o => (!line || o.line === line) && (!shift || o.shift === shift))
+    .sort((a, b) => b.pts - a.pts || b.oee - a.oee || a.n.localeCompare(b.n))
+    .map((o, i) => ({...o, pos: i + 1}));
+}
+function chips(el, values, cur, set, all) {
+  el.innerHTML = [['', all], ...values.map(v => [v, v])].map(([v, t]) =>
+    `<button class="chip" aria-pressed="${v === cur}" data-v="${esc(v)}">${esc(t)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (b) { set(b.dataset.v); render() } };
+}
+const form = f => `<span class="form" aria-label="Last shifts: ${esc(f.split('').join(' '))}">` +
+  f.split('').map(c => c === '-' ? '<i class="N"></i>' : `<i class="${c}">${c}</i>`).join('') + '</span>';
+const stat = (label, v, text) => `<div class="stat"><span>${label}</span><div class="bar"><div style="width:${Math.max(0, Math.min(100, (v || 0) * 100))}%"></div></div><b class="${v >= 1 ? 'ok' : ''}">${text}</b></div>`;
+const opHref = (n, vs) => '#op/' + encodeURIComponent(n) + (vs ? '/' + encodeURIComponent(vs) : '');
+function detail(o) {
+  const dig = (k, label) => stat(label, o[k][2], `${pct(o[k][2])} · ${o[k][0] ?? 0} sent`);
+  return `<div class="detail">
+    ${stat('OEE', o.oeePct, `${pct(o.oee)} / ${pct(o.tgt)}`)}
+    ${stat('UPTIME', o.upPct, `${o.up == null ? '--' : o.up.toFixed(1)} h`)}
+    ${o.spdPct == null ? '' : stat('SPEED', o.spdPct, `${pct(o.spdPct)} rated`)}
+    ${dig('sbo', 'SBO')}${dig('qbo', 'QBO')}${dig('tag', 'TAG')}
+    <div class="facts">#${o.rank} of ${D.ops.length} overall · ${esc(o.line)} · ${esc(o.shift)} shift · ${o.shifts} scored shifts<br>Bars show % of target. Digital bars show months on target.</div>
+    <div class="acts"><a class="pin go" style="display:inline-grid;place-items:center;text-decoration:none" href="${opHref(o.n)}">Full profile &amp; compare ›</a>
+    <button class="pin" data-pin="${esc(o.n)}" aria-pressed="${!!stars[o.n]}">${starSvg(stars[o.n])} ${stars[o.n] ? 'Starred' : 'Star'}</button></div>
+  </div>`;
+}
+function render() {
+  if (!D) return;
+  const uniq = k => [...new Set(D.ops.map(o => o[k]))].sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
+  chips($('lines'), uniq('line'), line, v => line = v, 'ALL LINES');
+  chips($('shifts'), uniq('shift'), shift, v => shift = v, 'ALL SHIFTS');
+  const q = $('q').value.trim().toLowerCase();
+  const all = ranked(D.ops), rows = all.filter(o => !q || o.n.toLowerCase().includes(q) || o.m.toLowerCase().includes(q));
+  $('view').textContent = (line || 'ALL LINES') + (shift ? ' · ' + shift : '');
+  $('count').textContent = rows.length + (rows.length === 1 ? ' operator' : ' operators');
+  $('table').innerHTML = rows.length ? '<ol>' + rows.map(o => `<li class="${o.pos <= 3 ? 'r' + o.pos : ''}${stars[o.n] ? ' mine' : ''}">
+      <button class="row" aria-expanded="${open === o.n}" data-n="${esc(o.n)}">
+        <span class="rk">${o.pos}</span>
+        <span><div class="nm">${esc(o.n)}${stars[o.n] ? starSvg(1) + '<span class="sr">, starred</span>' : ''}</div><div class="sub"><span>${esc(o.m)}${line ? '' : ' · ' + esc(o.line)}</span>${form(o.form)}</div></span>
+        <span class="pts">${o.pts.toFixed(1)}<small>PTS</small></span>
+      </button>${open === o.n ? detail(o) : ''}</li>`).join('') + '</ol>'
+    : '<div class="empty">No operator matches. Clear the search or pick another line.</div>';
+}
+$('table').onclick = e => {
+  const pin = e.target.closest('[data-pin]'), row = e.target.closest('.row');
+  if (pin) toggleStar(pin.dataset.pin);
+  else if (row) open = open === row.dataset.n ? '' : row.dataset.n;
+  else return;
+  render();
+  const n = CSS.escape((pin || row).dataset[pin ? 'pin' : 'n']);
+  $('table').querySelector(pin ? `[data-pin="${n}"]` : `.row[data-n="${n}"]`)?.focus();   // render rebuilt the list: keep keyboard and screen-reader focus
+};
+$('q').oninput = render;
+
+// ---------- starred ----------
+function renderStars() {
+  const list = Object.keys(stars).map(byName).filter(Boolean).sort((a, b) => a.rank - b.rank);
+  const gone = Object.keys(stars).filter(n => !byName(n)).map(n => `<div class="card" style="grid-template-columns:1fr auto;padding-left:12px"><span><div class="nm">${esc(n)}</div><div class="move">Not in the current standings</div></span><button class="pin" data-gone="${esc(n)}">Remove</button></div>`).join('');
+  $('starcount').textContent = list.length ? list.length + ' starred' : '';
+  $('stars').innerHTML = list.length || gone ? list.map(o => {
+    const s = stars[o.n], p = s.prev, dr = p ? p.rank - o.rank : 0, dp = p ? Math.round((o.pts - p.pts) * 10) / 10 : 0;
+    const move = !p ? `No change since you starred (${date(s.cur.asOf)})` :
+      `${dr ? `<b class="${dr > 0 ? 'up' : 'down'}">${dr > 0 ? '▲' : '▼'} ${Math.abs(dr)} place${Math.abs(dr) > 1 ? 's' : ''}</b>` : 'Same rank'} · ` +
+      `<b class="${dp > 0 ? 'up' : dp < 0 ? 'down' : ''}">${dp > 0 ? '+' : ''}${dp.toFixed(1)} pts</b> since ${date(p.asOf)}`;
+    return `<a class="card" style="text-decoration:none;color:inherit" href="${opHref(o.n)}"><span class="rk">#${o.rank}</span>
+      <span><div class="nm">${esc(o.n)}</div><div class="sub"><span>${esc(o.m)} · ${esc(o.line)}</span>${form(o.form)}</div><div class="move">${move}</div></span>
+      <span class="pts">${o.pts.toFixed(1)}<small>PTS</small></span></a>`;
+  }).join('') + gone + '<p class="note">Each time the standings update, this page shows how your starred operators moved. Stars are kept on this phone only.</p>'
+    : '<div class="empty">No starred operators yet.<br>Open an operator in the league and tap Star to follow their rank and points here.</div>';
+  for (const s of Object.values(stars)) delete s.unseen;   // seen now: clear the dot, keep the last movement on show
+  saveStars();
+}
+
+$('stars').onclick = e => { const g = e.target.closest('[data-gone]'); if (g) { delete stars[g.dataset.gone]; renderStars() } };
+
+// ---------- operator profile (the report's Operator Performance page) ----------
+const AX = [['OEE', o => o.oeePct], ['QBO', o => o.qbo[2]], ['SBO', o => o.sbo[2]], ['SPEED', o => o.spdPct], ['TAG', o => o.tag[2]], ['UPTIME', o => o.upPct]];
+const cl = v => Math.min(Math.max(v ?? 0, 0), 1.25), f1 = v => v.toFixed(1);
+function radar(a, b) {   // 125% is the outer ring, 100% (target) the dashed one, like the report
+  const cx = 180, cy = 168, R = 104, ang = i => -Math.PI / 2 + i * Math.PI / 3;
+  const pt = (i, k) => f1(cx + R * k * Math.cos(ang(i))) + ',' + f1(cy + R * k * Math.sin(ang(i)));
+  const ring = (k, dash) => `<polygon points="${AX.map((_, i) => pt(i, k)).join(' ')}" fill="none" ${dash ? 'stroke="#9AA8BC" stroke-opacity=".8" stroke-width="1.2" stroke-dasharray="5 4"' : 'stroke="#1F2A3B"'}/>`;
+  const poly = (o, col, r) => `<polygon points="${AX.map(([, f], i) => pt(i, .8 * cl(f(o)))).join(' ')}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
+    AX.map(([, f], i) => { const [x, y] = pt(i, .8 * cl(f(o))).split(','); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>` }).join('');
+  const labels = AX.map(([name, f], i) => {
+    const c = Math.cos(ang(i)), s = Math.sin(ang(i)), x = f1(cx + (R + 12) * c), y = cy + (R + 12) * s + (s < -.7 ? -18 : s > .7 ? 10 : -4);
+    const anchor = c > .1 ? 'start' : c < -.1 ? 'end' : 'middle', v = f(a);
+    return `<text x="${x}" y="${f1(y)}" text-anchor="${anchor}" font-size="12" font-weight="600" letter-spacing="1" fill="#9AA8BC">${name}</text>` +
+      `<text x="${x}" y="${f1(y + 15)}" text-anchor="${anchor}" font-size="14" font-weight="600" fill="${v == null ? '#9AA8BC' : '#E6EDF7'}">${v == null ? (b ? '--' : 'NO DATA') : pct(v)}` +
+      (b ? `<tspan dx="4" fill="#9AA8BC" fill-opacity=".6">|</tspan><tspan dx="4" font-size="12" fill="#818CF8">${pct(f(b))}</tspan>` : '') + '</text>';
+  }).join('');
+  const alt = AX.map(([n, f]) => `${n} ${pct(f(a))}${b ? ' against ' + pct(f(b)) : ''}`).join(', ');
+  return `<svg viewBox="0 0 360 336" role="img" aria-label="Percent of target. ${esc(alt)}">${ring(.4)}${ring(.8, 1)}${ring(1)}` +
+    AX.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 1).replace(',', '" y2="')}" stroke="#1F2A3B"/>`).join('') +
+    (b ? poly(b, '#818CF8', 3) : '') + poly(a, '#22D3EE', 3.5) + labels +
+    `<line x1="262" y1="326" x2="282" y2="326" stroke="#9AA8BC" stroke-width="1.2" stroke-dasharray="5 4"/><text x="288" y="330" font-size="11" font-weight="600" letter-spacing="1" fill="#9AA8BC">TARGET</text></svg>`;
+}
+function coreRing(a, b) {
+  const r = 84, C = 2 * Math.PI * r, arc = (p, col, w, op) => `<circle cx="100" cy="100" r="${r}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-dasharray="${f1(C)} ${f1(C)}" stroke-dashoffset="${f1(C * (1 - Math.min(Math.max(p / 100, 0), 1)))}" transform="rotate(-90 100 100)"/>`;
+  const rankCol = ['#E0B04A', '#C9D3E0', '#D08C5B'][a.rank - 1] || '#E6EDF7', y = b ? 92 : 98;
+  let tick = '';
+  if (b) { const t = -Math.PI / 2 + 2 * Math.PI * Math.min(b.pts / 100, 1); tick = `<line x1="${f1(100 + 76 * Math.cos(t))}" y1="${f1(100 + 76 * Math.sin(t))}" x2="${f1(100 + 92 * Math.cos(t))}" y2="${f1(100 + 92 * Math.sin(t))}" stroke="#818CF8" stroke-width="3"/>` }
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${a.pts.toFixed(1)} points, rank ${a.rank} of ${D.ops.length}${b ? `. Compared: ${b.pts.toFixed(1)} points, rank ${b.rank}` : ''}">
+    <circle cx="100" cy="100" r="${r}" fill="none" stroke="#1F2A3B" stroke-width="7"/>${b ? arc(b.pts, '#818CF8', 16, .16) : ''}${arc(a.pts, '#22D3EE', 7, 1)}${tick}` +
+    (b ? `<line x1="100" y1="${y - 22}" x2="100" y2="${y + 3}" stroke="#9AA8BC" stroke-opacity=".6" stroke-width="1.2"/>
+      <text x="93" y="${y}" text-anchor="end" font-size="27" font-weight="600" fill="#E6EDF7">${a.pts.toFixed(1)}</text><text x="107" y="${y}" font-size="27" font-weight="600" fill="#818CF8">${b.pts.toFixed(1)}</text>`
+      : `<text x="100" y="${y}" text-anchor="middle" font-size="40" font-weight="600" fill="#E6EDF7">${a.pts.toFixed(1)}</text>`) +
+    `<text x="100" y="${y + 16}" text-anchor="middle" font-size="10" letter-spacing="3" fill="#9AA8BC">POINTS</text>
+    <text x="100" y="${y + 34}" text-anchor="middle" font-size="13" font-weight="600" fill="${rankCol}">RANK ${a.rank} OF ${D.ops.length}</text>` +
+    (b ? `<text x="100" y="${y + 51}" text-anchor="middle" font-size="13" font-weight="600" fill="#818CF8">RANK ${b.rank}</text>` : '') + '</svg>';
+}
+const ORDER = [0, 5, 3, 2, 1, 4];   // bars and tiles: OEE, UPTIME, SPEED, SBO, QBO, TAG
+function attrs(a, b) {   // 125% scale like the radar; the tick is the target
+  return ORDER.map(i => { const [n, f] = AX[i], v = f(a), w = b && f(b);
+    return `<div class="attr"><span>${n}</span><div class="trk"><div style="width:${cl(v) * 80}%"></div>${w != null && b ? `<em style="left:${cl(w) * 80}%"></em>` : ''}</div><b>${pct(v)}${b ? ` <small>${pct(w)}</small>` : ''}</b></div>` }).join('');
+}
+function tiles(a, b) {
+  const n0 = v => v == null ? '--' : Math.round(v), T = o => [
+    ['OEE %', o.oee * 100, o.tgt * 100], ['UPTIME HRS / SHIFT', o.up, o.upT], ['SPEED % OF RATED', o.spdPct == null ? null : o.spdPct * 100, 100],
+    ['SBO DONE / DUE', o.sbo[0], o.sbo[1]], ['QBO DONE / DUE', o.qbo[0], o.qbo[1]], ['TAG DONE / DUE', o.tag[0], o.tag[1]]];
+  const B = b && T(b);
+  return T(a).map(([l, v, t], i) => `<div class="tile"><span>${l}</span><b>${n0(v)}<i>/${n0(t)}</i></b>${B ? `<small>${n0(B[i][1])}/${n0(B[i][2])}</small>` : ''}</div>`).join('');
+}
+function strip(a, b) {   // last 8 Sunday weeks of OEE % of target, two rows of four so the text stays readable; shifts but none run = STOPPED, not a bad week
+  const base = 84, sc = 48, H = 116, wk = (o, i) => { const w = o.wk[i]; return !w ? null : {sh: w[0], run: w[1], r: w[2], stop: w[0] > 0 && w[1] === 0 && w[2] == null} };
+  const t = (x, y, s, col, txt, extra = '') => `<text x="${x}" y="${y}" font-size="${s}" fill="${col}" ${extra}>${txt}</text>`;
+  const bar = (x, w, r, col) => r == null ? '' : `<rect x="${x}" y="${f1(base - cl(r) * sc)}" width="${w}" height="${f1(cl(r) * sc)}" fill="${col}"/>`;
+  const box = (x, w, col) => `<rect x="${x + .5}" y="24.5" width="${w - 1}" height="${base - 25}" fill="none" stroke="${col}" stroke-dasharray="3 3"/>`;
+  const val = w => !w ? '--' : w.stop ? 'STOP' : pct(w.r);
+  const cols = D.weeks.map((d, i) => {
+    const A = wk(a, i), Bw = b && wk(b, i), lbl = t(4, 12, 12, '#9AA8BC', new Date(d + 'T00:00').toLocaleDateString('en-GB', {day: '2-digit', month: 'short'}).toUpperCase(), 'letter-spacing=".5"');
+    const body = b ? (A?.stop ? box(4, 16, '#7C8AA0') : bar(4, 16, A?.r, '#22D3EE')) + (Bw?.stop ? box(24, 16, '#818CF8') : bar(24, 16, Bw?.r, '#818CF8')) +
+        t(46, base - 20, 13, A && !A.stop ? '#E6EDF7' : '#9AA8BC', val(A), 'font-weight="600"') + t(46, base - 3, 13, '#818CF8', val(Bw), 'font-weight="600"')
+      : (!A ? t(4, 60, 14, '#9AA8BC', '--') : A.stop ? box(4, 78, '#7C8AA0') + t(43, 59, 12, '#9AA8BC', 'STOPPED', 'text-anchor="middle" letter-spacing="1"')
+        : bar(4, 22, A.r, i === 7 ? '#22D3EE' : '#3A4A63') + t(32, base - 3, 15, A.r == null ? '#9AA8BC' : '#E6EDF7', pct(A.r), 'font-weight="600"')) +
+        (A ? t(4, base + 15, 11, A.run < A.sh ? '#CBD5E1' : '#9AA8BC', `${A.run}/${A.sh} RAN`) : '');
+    return `<g transform="translate(${i % 4 * 88} ${(i >> 2) * H})">${lbl}${body}</g>`;
+  }).join('');
+  const lines = [0, H].map(y => `<line x1="0" y1="${y + base - sc}" x2="352" y2="${y + base - sc}" stroke="#9AA8BC" stroke-opacity=".8" stroke-dasharray="5 4"/><line x1="0" y1="${y + base}" x2="352" y2="${y + base}" stroke="#1F2A3B"/>`).join('');
+  const alt = D.weeks.map((d, i) => `${d}: ${val(wk(a, i))}${b ? ' against ' + val(wk(b, i)) : ''}`).join(', ');
+  return `<svg viewBox="0 0 352 ${H * 2 - 12}" role="img" aria-label="OEE percent of target by week. ${esc(alt)}">${lines}${cols}</svg>`;
+}
+function renderOp(name, vs) {
+  const missing = name && !byName(name);   // a link to someone no longer ranked must not show another person's numbers as theirs
+  const a = byName(name) || byName(store.get('opl-last')) || Object.keys(stars).map(byName).find(Boolean) || D.ops[0], b = vs && vs !== a.n ? byName(vs) : null;
+  if (!missing) store.set('opl-last', a.n);
+  const opts = (sel, first) => first + [...new Set(D.ops.map(o => o.line))].sort((x, y) => x.localeCompare(y, 'en', {numeric: true})).map(l =>
+    `<optgroup label="${esc(l)}">${D.ops.filter(o => o.line === l).sort((x, y) => x.n.localeCompare(y.n)).map(o => `<option value="${esc(o.n)}"${o.n === sel ? ' selected' : ''}>${esc(o.n)}</option>`).join('')}</optgroup>`).join('');
+  $('v-op').innerHTML = `${missing ? `<div class="empty" style="margin-top:12px">${esc(name)} is not in the current standings. Showing ${esc(a.n)} instead.</div>` : ''}
+    <div class="plate"><div style="flex:1;min-width:0"><h2>${esc(a.n)}</h2><p>Machine ${esc(a.m)} · ${esc(a.line)} · ${esc(a.shift)} shift</p></div>
+      <button class="starbtn" id="opstar" aria-pressed="${!!stars[a.n]}" aria-label="${stars[a.n] ? 'Remove star' : 'Star this operator'}">${starSvg(stars[a.n])}</button></div>
+    <div class="pick"><label>OPERATOR<select id="selA">${opts(a.n, '')}</select></label>
+      <label>COMPARE WITH<select id="selB">${opts(b?.n, '<option value="">No comparison</option>')}</select></label></div>
+    ${b ? `<div class="legend"><span><i></i>${esc(a.n)}</span><span><i class="b"></i>${esc(b.n)}</span></div>` : ''}
+    <div class="panel"><div class="ring">${coreRing(a, b)}</div><div style="text-align:center;margin-top:4px">${form(a.form)}</div></div>
+    <div class="panel"><h3>PERFORMANCE VS TARGET</h3>${radar(a, b)}</div>
+    <div class="panel"><h3>ATTRIBUTES · % OF TARGET</h3>${attrs(a, b)}</div>
+    <div class="panel" style="background:none;border:0;padding:0"><h3>ACTUAL / TARGET</h3><div class="tiles">${tiles(a, b)}</div></div>
+    <div class="panel"><h3>LAST 8 WEEKS · OEE % OF TARGET</h3>${strip(a, b)}</div>
+    <p class="note">${a.shifts} scored shifts this season. Digital scores (SBO, QBO, Tag) show months on target.</p>`;
+  $('selA').onchange = e => location.replace(opHref(e.target.value, b?.n));   // replace: one Back returns to the league
+  $('selB').onchange = e => location.replace(opHref(a.n, e.target.value));
+  $('opstar').onclick = () => { toggleStar(a.n); renderOp(a.n, b?.n); $('opstar').focus() };
+}
+
+// ---------- routing: #league, #starred, #op/<name>/<compare name> ----------
+let shown = 'league', leagueY = 0;
+function route(nav) {   // nav = the user moved (hash change), not a data refresh
+  const dec = x => { try { return decodeURIComponent(x) } catch { return x } };
+  const [tab = 'league', n, vs] = location.hash.slice(1).split('/').map(dec), t = ['league', 'starred', 'op'].includes(tab) ? tab : 'league';
+  for (const v of ['league', 'starred', 'op']) $('v-' + v).hidden = v !== t;
+  document.querySelectorAll('nav a').forEach(el => el.dataset.tab === t ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current'));
+  if (!D) return;
+  if (t === 'league') render(); else if (t === 'starred') renderStars(); else renderOp(n, vs);
+  if (nav === true) { if (shown === 'league' && t !== 'league') leagueY = scrollY; scrollTo(0, t === 'league' && shown !== 'league' ? leagueY : t === 'league' ? scrollY : 0) }
+  shown = t;
+}
+addEventListener('hashchange', () => route(true));
+
+async function load() {
+  try {
+    const r = await fetch('data.json', {cache: 'no-cache'});
+    if (!r.ok) throw new Error(r.status);
+    D = await r.json(); loaded = Date.now();
+    const stale = Date.now() - new Date(D.asOf + 'T00:00') > 3 * 864e5;   // the report's rule (last shift before today - 2), checked on the phone so a stopped feed shows
+    $('asof').textContent = (stale ? 'Not updated recently · ' : '') + 'Shift data to ' + date(D.asOf);
+    $('asof').className = stale ? 'stale' : '';
+    $('gen').textContent = 'Season from ' + date(D.from) + ' · updated ' + new Date(D.generated).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+    syncStars(); route();
+  } catch (e) {
+    if (!D) { $('asof').textContent = 'Could not load the standings. Check your connection and reopen.'; $('asof').className = 'stale' }
+  }
+}
+route(); load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loaded > 5 * 60e3) load() });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
