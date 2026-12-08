@@ -84,7 +84,9 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 nav a{flex:1;max-width:240px;min-height:58px;display:grid;place-items:center;align-content:center;gap:3px;color:var(--text2);text-decoration:none;font-family:var(--hud);font-size:11px;letter-spacing:.12em;position:relative}
 nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 nav a[aria-current=page]{color:var(--cyan)}
-nav a[aria-current=page]::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:2px;background:var(--cyan)}
+nav .nink{position:absolute;top:-1px;left:calc(50% - min(50%, 480px));width:calc(min(100%, 960px) / 4);height:2px;pointer-events:none;transform:translateX(calc(var(--ni, 0) * 100%));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+nav .nink::before{content:"";position:absolute;left:22%;right:22%;height:2px;border-radius:2px;background:var(--cyan)}
+main>section.vl{animation:slin .3s cubic-bezier(.2,.8,.2,1)}main>section.vr{animation:slinr .3s cubic-bezier(.2,.8,.2,1)}
 nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .star{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .star.on{fill:var(--gold);stroke:var(--gold)}
@@ -149,7 +151,7 @@ li.relstart{border-top:2px dashed rgba(251,113,133,.7)}
 #metric .chip[aria-pressed=true]{background:linear-gradient(160deg,#3A2F14,#1E1A10);border-color:var(--gold);color:var(--goldLight)}
 .thead{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:38px 1fr auto;gap:10px;padding:8px 10px 8px 0;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;
   font:600 11px var(--hud);letter-spacing:.12em;color:var(--text2)}
-.thead span:first-child{text-align:center}.thead span:last-child{text-align:right}
+.thead>span:first-child{text-align:center}.thead .th-r{display:flex;gap:8px}.thead .th-r span:first-child{width:88px;text-align:center}.thead .th-r span:last-child{min-width:44px;text-align:right}
 .thead+ol{border-radius:0 0 6px 6px}
 .chips.small .chip{min-height:34px;font-size:13px}
 
@@ -175,7 +177,7 @@ li.relstart{border-top:2px dashed rgba(251,113,133,.7)}
 .card.fresh .move b{animation:fade .5s ease-in-out 3 alternate}
 nav a svg{transition:transform .25s}
 nav a[aria-current=page] svg{transform:translateY(-2px) scale(1.1)}
-nav a[aria-current=page]::before{animation:grow .3s ease-out}
+
 nav .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(224,176,74,.7);animation:ping 1.6s ease-out infinite}
 @keyframes ping{to{transform:scale(2.6);opacity:0}}
 main>section:not([hidden]){animation:fade .25s ease-out}
@@ -271,6 +273,12 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .mrl a{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:40px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-family:var(--hud);font-size:15px}
 .mrl b{font-weight:600;font-variant-numeric:tabular-nums}
 .tm .tpva{flex-basis:100%;font-family:var(--hud);letter-spacing:.04em}
+.stabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(var(--n),1fr);margin:10px -12px 0;padding:0 12px;background:rgba(5,7,11,.96);border-bottom:1px solid var(--line)}
+.stabs button{min-height:46px;font-family:var(--hud);font-size:12px;letter-spacing:.12em;color:var(--text2);white-space:nowrap}
+.stabs button[aria-selected=true]{color:var(--text)}
+.stabs .ink{position:absolute;left:12px;bottom:-1px;width:calc((100% - 24px) / var(--n));height:3px;border-radius:3px 3px 0 0;background:var(--cyan);transform:translateX(calc(var(--i) * 100%));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#teams.sl{animation:slin .32s cubic-bezier(.2,.8,.2,1)}#teams.sr2{animation:slinr .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes slin{from{opacity:0;transform:translateX(36px)}}@keyframes slinr{from{opacity:0;transform:translateX(-36px)}}
 .pushbar{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:12px;color:var(--text2)}.pushbar .pin{flex:none}
 .mrl .mm{display:block;font:12px/1.3 var(--body);letter-spacing:.04em;color:var(--text2)}
 .pva{margin-top:8px;font-family:var(--hud);font-size:13px;letter-spacing:.06em;color:var(--text2)}
@@ -404,7 +412,8 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
   <section id="v-teams" hidden>
     <div class="title"><h2>TEAMS</h2><small id="tcount"></small></div>
     <div class="chips" id="tperiod" role="group" aria-label="Period"></div>
-    <div id="teams"></div>
+    <div class="stabs" id="ttabs" role="tablist" aria-label="Teams"></div>
+    <div id="teams" role="tabpanel"></div>
   </section>
   <section id="v-starred" hidden>
     <div class="title"><h2>STARRED</h2><small id="starcount"></small></div>
@@ -415,9 +424,10 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 </main>
 <nav aria-label="Sections">
   <a href="#league" data-tab="league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>LEAGUE</a>
-  <a href="#teams" data-tab="teams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 2.7-5 6-5s6 2 6 5M16 5.3a3 3 0 0 1 0 5.4M18 14.2c1.8.6 3 2.4 3 4.8"/></svg>TEAMS</a>
-  <a href="#starred" data-tab="starred"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>STARRED<i class="dot" id="dot" hidden><span class="sr">, new movement</span></i></a>
   <a href="#op" data-tab="op"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 8l3.5 2v4L12 16l-3.5-2v-4z"/></svg>PROFILE</a>
+  <a href="#starred" data-tab="starred"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>STARRED<i class="dot" id="dot" hidden><span class="sr">, new movement</span></i></a>
+  <a href="#teams" data-tab="teams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 2.7-5 6-5s6 2 6 5M16 5.3a3 3 0 0 1 0 5.4M18 14.2c1.8.6 3 2.4 3 4.8"/></svg>TEAMS</a>
+  <i class="nink" aria-hidden="true"></i>
 </nav>
 <div id="toast" role="status"></div>
 <script>
@@ -570,7 +580,7 @@ function render() {
   $('count').textContent = rows.length + (rows.length === 1 ? ' operator' : ' operators') + (pw ? ` · ${day(pw[0])} to ${day(pw[1] || D.asOf)}` : '') + (seasonOnly() ? ' · season figures' : '');
   const mv = o => { if (pw || !prevOk || !league) return ''; const p = D.prevRanks[o.n], d = p == null ? 0 : p - o.rank;   // season rank vs the previous shift-data day
     return p == null ? `<span class="mv new"><span aria-hidden="true">NEW</span><span class="sr">new${since}</span></span>`
-      : `<span class="mv${d > 0 ? ' up' : d < 0 ? ' down' : ''}"><span aria-hidden="true">${d > 0 ? '▲' + d : d < 0 ? '▼' + -d : '–'}</span><span class="sr">${d > 0 ? 'up ' + d : d < 0 ? 'down ' + -d : 'no change'}${since}</span></span>` };
+      : d ? `<span class="mv${d > 0 ? ' up' : ' down'}"><span aria-hidden="true">${d > 0 ? '▲' + d : '▼' + -d}</span><span class="sr">${d > 0 ? 'up ' + d : 'down ' + -d}${since}</span></span>` : '' };   // same place: nothing shown
   let top = !q && D.periods ? awardsHtml() : '';
   if (rows.length && !q && league) {   // this week's biggest climbers and fallers: the league only
     const hot = D.ops.filter(o => inView(o) && o.rh?.[6] != null && o.rh[7] != null && o.rh[6] > o.rh[7]).sort((a, b) => (b.rh[6] - b.rh[7]) - (a.rh[6] - a.rh[7]) || a.rank - b.rank).slice(0, 5);
@@ -583,7 +593,7 @@ function render() {
   $('table').className = animL ? 'anim' : ''; animL = false;
   const mlabel = MET.find(m => m[0] === met)[1], val = o => league ? `<span${tick(o)}>${o.pts.toFixed(1)}</span><small>PTS</small>`
     : `<span>${pct(mval(o))}</span><small>${['sbo', 'qbo', 'tag'].includes(met) ? `${o[met][0] ?? 0}/${o[met][1] ?? 0} DONE/DUE` : met === 'dig' ? 'DIGITAL' : 'OF TARGET'}</small>`;
-  const head = `<div class="thead" aria-hidden="true"><span>#</span><span>OPERATOR</span><span>${league ? 'PTS' : mlabel}</span></div>`;
+  const head = `<div class="thead" aria-hidden="true"><span>#</span><span>OPERATOR</span><span class="th-r"><span>FORM</span><span>${league ? 'PTS' : mlabel}</span></span></div>`;
   $('table').innerHTML = top + (rows.length ? head + '<ol aria-label="' + (league ? 'League table' : 'Ranked by ' + mlabel) + '">' + rows.map((o, i) => { const t = tier(o.pos, all.length); return `<li style="--i:${i}" class="${t}${stars[o.n] ? ' mine' : ''}${o.pos > cut ? ' rel' + (o.pos === cut + 1 ? ' relstart' : '') : ''}">
       <button class="row" aria-expanded="${open === o.n}" data-n="${esc(o.n)}">
         <span class="rk">${o.pos}.</span>
@@ -1005,6 +1015,27 @@ function renderOp(name, vs) {
 const numSort = (a, b) => a.localeCompare(b, 'en', {numeric: true});
 const p1 = v => v == null ? '--' : (v * 100).toFixed(1) + '%';
 const res = r => r >= 1 ? 'W' : r >= .95 ? 'D' : 'L';   // the league's own rule: met target, within 5%, below
+// sub-tabs like a football app's club page: a sliding underline, swipe or tap to move, the panel slides in from that side
+const TSUB = ['PLANT', 'SHIFTS', 'LINES', 'MATCH REPORT'];
+let tsub = 0, tdir = 0;
+function tabBar() {
+  const b = $('ttabs');
+  b.style.setProperty('--n', TSUB.length); b.style.setProperty('--i', tsub);
+  b.innerHTML = TSUB.map((t, i) => `<button role="tab" id="tt${i}" aria-selected="${i === tsub}" tabindex="${i === tsub ? 0 : -1}" data-t="${i}">${t}</button>`).join('') + '<i class="ink" aria-hidden="true"></i>';
+  $('teams').setAttribute('aria-labelledby', 'tt' + tsub);
+}
+function teamTab(i, focus) {
+  i = (i + TSUB.length) % TSUB.length; if (i === tsub) return;
+  tdir = i > tsub ? 1 : -1; tsub = i; renderTeams(false);
+  const el = $('teams'); el.classList.remove('sl', 'sr2'); void el.offsetWidth; if (!still) el.classList.add(tdir > 0 ? 'sl' : 'sr2');
+  if (focus) $('tt' + i)?.focus();
+}
+$('ttabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) teamTab(+b.dataset.t) };
+$('ttabs').onkeydown = e => { const k = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (k) { e.preventDefault(); teamTab(tsub + k, true) } };
+{ let x0 = null, y0 = 0;   // swipe between the team tabs
+  $('teams').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, {passive: true});
+  $('teams').addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && (dx < 0 ? tsub < TSUB.length - 1 : tsub > 0)) teamTab(tsub + (dx < 0 ? 1 : -1)) }, {passive: true}); }
 function renderTeams(anim) {
   perChips($('tperiod'));
   const tw = per < 0 ? null : [].concat(D.periods[per]); $('tcount').textContent = tw ? `${day(tw[0])} to ${day(tw[1] || D.asOf)}` : '';
@@ -1039,7 +1070,9 @@ function renderTeams(anim) {
       <div class="mrl">${ps.map(o => { const w = res(o.ls[1]);
         return `<a href="${opHref(o.n)}"><span class="form" aria-hidden="true"><i class="${w}">${w}</i></span><span>${esc(o.n)}<span class="sr">, ${w === 'W' ? 'won' : w === 'D' ? 'drew' : 'lost'}</span>${o.ls[2] ? `<small class="mm">${esc(o.ls[2])}</small>` : ''}</span><b>${p1(o.ls[1])}</b></a>` }).join('')}</div></div>` }).join('')
     : `<div class="empty">${D.ops.some(o => o.ls) ? 'Nobody was scored on this day.' : 'Match reports appear with the next data update.'}</div>`);
-  el.innerHTML = hero + league(T.shift, 'shift', 'SHIFT LEAGUE · % OF TARGET') + league(T.line, 'line', 'LINE LEAGUE · % OF TARGET') + mr +
+  const panes = [hero, league(T.shift, 'shift', 'SHIFT LEAGUE · % OF TARGET'), league(T.line, 'line', 'LINE LEAGUE · % OF TARGET'), mr];
+  tabBar(anim);
+  el.innerHTML = panes[tsub] +
     '<p class="note">Teams are ranked on performance only: OEE as % of target for the period (no SBO, QBO or Tag). PVA is tonnes made against tonnes planned, where the plan is each machine\'s output at its OEE target. Match report: W met target, D within 5%, L below.</p>';
   if (anim) countUp(el);
 }
@@ -1058,6 +1091,9 @@ function route(nav) {   // nav = the user moved (hash change), not a data refres
   const [tab = 'league', n, vs] = location.hash.slice(1).split('/').map(dec), t = ['league', 'teams', 'starred', 'op'].includes(tab) ? tab : 'league';
   for (const v of ['league', 'teams', 'starred', 'op']) $('v-' + v).hidden = v !== t;
   document.querySelectorAll('nav a').forEach(el => el.dataset.tab === t ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current'));
+  const NAV = ['league', 'op', 'starred', 'teams'], ni = NAV.indexOf(t), was = NAV.indexOf(shown);
+  document.querySelector('nav').style.setProperty('--ni', ni);
+  if (nav === true && was >= 0 && was !== ni && !still) { const sec = $('v-' + t); sec.classList.remove('vl', 'vr'); void sec.offsetWidth; sec.classList.add(ni > was ? 'vl' : 'vr') }
   if (!D) return;
   const first = !shown;
   if (nav === true || first) { animL = true; lastOp = '' }
