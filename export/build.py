@@ -74,7 +74,8 @@ def write(text, out):
     try: old = json.load(open(out, encoding='utf-8'))
     except (OSError, ValueError): old = {}
     # daily movement arrows: the ranks of the previous shift-data day, carried until the data moves on again
-    if old.get('asOf') and old['asOf'] < d['asOf']:       # only forward: a stale run (older data) must not become "yesterday" d['prevAsOf'], d['prevRanks'] = old['asOf'], {o['n']: o['rank'] for o in old.get('ops', [])}
+    # only forward: a stale run (older data) must not become "yesterday"
+    if old.get('asOf') and old['asOf'] < d['asOf']: d['prevAsOf'], d['prevRanks'] = old['asOf'], {o['n']: o['rank'] for o in old.get('ops', [])}
     elif old.get('prevRanks'): d['prevAsOf'], d['prevRanks'] = old['prevAsOf'], old['prevRanks']
     if {k: v for k, v in old.items() if k != 'generated'} == d:
         return print('standings unchanged'), False        # keep the file (and its "updated" time) so nothing is republished
