@@ -128,9 +128,77 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;bor
 .tile b i{font-style:normal;font-size:.7em;color:var(--text2)}
 .tile small{display:block;font-family:var(--hud);font-size:15px}
 .note{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5}
+
+/* rank boxes fill the whole row height; the starred bar sits on top of them */
+.row{padding:0 10px 0 0;min-height:56px}
+.row>span:not(.rk){padding:9px 0}
+li.mine .rk{box-shadow:inset 3px 0 0 var(--cyan)}
+.r2 .rk{background:linear-gradient(160deg,#4A5568,#2A3444)}
+.r3 .rk{background:linear-gradient(160deg,#5A3D28,#3A2A1E)}
+.r1 .rk{background:linear-gradient(110deg,var(--gold) 40%,#FFF1C4 50%,var(--gold) 60%) 0 0/250% 100%;animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}
+/* relegation zone: the bottom 1% of the table in view */
+li.rel{background:linear-gradient(90deg,rgba(251,113,133,.26),rgba(251,113,133,.08))!important}
+li.rel .rk{color:var(--loss)}
+li.relstart{border-top:2px dashed rgba(251,113,133,.7)}
+.key i.rz{display:inline-block;width:14px;height:10px;background:rgba(251,113,133,.5);vertical-align:0}
+#period{margin-top:-2px}
+.chips.small .chip{min-height:34px;font-size:13px}
+
+/* motion: transform and opacity only, played when the view changes, never on a background refresh */
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45) rotate(-12deg)}100%{transform:scale(1)}}
+@keyframes zoom{from{opacity:0;transform:scale(.2)}}
+@keyframes draw{from{stroke-dashoffset:var(--c)}}
+.anim li{animation:up .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i),14) * 28ms)}
+.detail{animation:up .28s ease-out both}
+.bar div,.anim .trk div{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.anim .panel,.anim .plate,.anim .pick,.anim .tile,.anim-s .card{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.anim .panel:nth-of-type(2){animation-delay:.06s}.anim .panel:nth-of-type(3){animation-delay:.12s}.anim .panel:nth-of-type(4){animation-delay:.18s}.anim .panel:nth-of-type(5){animation-delay:.24s}
+.anim-s .card:nth-child(2){animation-delay:.05s}.anim-s .card:nth-child(3){animation-delay:.1s}.anim-s .card:nth-child(n+4){animation-delay:.15s}
+.anim .poly{transform-origin:180px 168px;animation:zoom .8s cubic-bezier(.2,.9,.25,1.15) both}
+.anim .poly.b{animation-delay:.12s}
+.anim .arc{animation:draw 1.1s cubic-bezier(.3,.8,.2,1) both}
+.anim .tile b{animation:fade .6s .2s both}
+.pin .star.on,.starbtn .star.on{animation:pop .45s ease-out}
+.card.fresh{box-shadow:0 0 0 1px var(--gold),0 0 18px rgba(224,176,74,.35)}
+.card.fresh .move b{animation:fade .5s ease-in-out 3 alternate}
+nav a svg{transition:transform .25s}
+nav a[aria-current=page] svg{transform:translateY(-2px) scale(1.1)}
+nav a[aria-current=page]::before{animation:grow .3s ease-out}
+nav .dot{animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(224,176,74,.7)}100%{box-shadow:0 0 0 8px rgba(224,176,74,0)}}
+main>section:not([hidden]){animation:fade .25s ease-out}
+header img{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-3px)}}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#0B2F3A 0,#05070B 62%);transition:opacity .5s,transform .5s}
+#splash.out{opacity:0;transform:scale(1.08);pointer-events:none}
+.sp{position:relative;display:grid;justify-items:center;text-align:center}
+.sp-rings{position:relative;width:180px;height:180px;display:grid;place-items:center}
+.sp-rings i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--cyan);border-right-color:rgba(34,211,238,.25);animation:spin 1.6s linear infinite}
+.sp-rings i:nth-child(2){inset:16px;border-top-color:var(--gold);border-left-color:rgba(224,176,74,.25);border-right-color:transparent;animation-duration:2.4s;animation-direction:reverse}
+.sp-rings i:nth-child(3){inset:-14px;border:1px dashed rgba(154,168,188,.3);animation-duration:12s}
+.sp-rings img{width:62px;height:auto;filter:drop-shadow(0 0 18px rgba(224,176,74,.55));animation:zoom .7s cubic-bezier(.2,.9,.25,1.3) both,float 3s 1s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp-t{margin-top:26px;font-family:var(--hud);font-weight:600;font-size:24px;letter-spacing:.14em;line-height:1.2}
+.sp-t span{display:inline-block;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.sp-t em{display:block;font-style:normal;font-size:12px;letter-spacing:.4em;color:var(--goldLight);margin-top:8px;animation:fade .6s .7s both}
+.sp-bar{width:160px;height:2px;margin-top:22px;background:var(--line);overflow:hidden}
+.sp-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:sweep 1.1s ease-in-out infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp">
+  <div class="sp-rings"><i></i><i></i><i></i><img src="trophy.svg" alt=""></div>
+  <div class="sp-t" id="spt"><em>LIVE STANDINGS</em></div>
+  <div class="sp-bar"><i></i></div>
+</div></div>
 <header>
   <img src="trophy.svg" alt="" width="36" height="52">
   <div>
@@ -141,6 +209,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;bor
 </header>
 <main>
   <section id="v-league">
+    <div class="chips" id="period" role="group" aria-label="Period"></div>
     <div class="chips" id="lines" role="group" aria-label="Line"></div>
     <div class="chips" id="shifts" role="group" aria-label="Shift"></div>
     <input id="q" type="search" placeholder="Find an operator or machine" aria-label="Find an operator or machine" autocomplete="off">
@@ -149,6 +218,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;bor
     <footer>
       <div class="key">Last 5 shifts vs OEE target:
         <span class="form"><i class="W">W</i></span> met <span class="form"><i class="D">D</i></span> within 5% <span class="form"><i class="L">L</i></span> below</div>
+      <div class="key"><i class="rz"></i> Relegation zone: bottom 1% of the table shown</div>
       <div>Points = 70% OEE vs target + 30% digital (SBO, QBO, Tag)</div>
       <div id="gen"></div>
     </footer>
@@ -172,7 +242,21 @@ const date = s => new Date(s + 'T00:00').toLocaleDateString('en-GB', {weekday:'s
 const store = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} },
   json(k, d){ try { return JSON.parse(this.get(k)) ?? d } catch { return d } } };
 const starSvg = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>`;
-let D = null, line = '', shift = '', open = '', loaded = 0;
+let D = null, line = '', shift = '', open = '', loaded = 0, per = -1, animL = true, lastOp = '';   // per: -1 season, else index into D.periods
+const PER = ['THIS MONTH', '4 WEEKS', 'THIS WEEK'];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T0 = Date.now();
+$('spt').insertAdjacentHTML('afterbegin', ['OPERATOR', 'PREMIER LEAGUE'].map((w, j) => [...w].map((c, i) => `<span style="animation-delay:${(j * 8 + i) * 35}ms">${c === ' ' ? '&nbsp;' : c}</span>`).join('')).join('<br>'));
+function hideSplash() {   // at least ~1.2 s so the intro reads, then fade away
+  const s = $('splash'); if (!s || s.classList.contains('out')) return;
+  setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 600) }, still ? 0 : Math.max(0, 1200 - (Date.now() - T0)));
+}
+function countUp(root) {
+  if (still) return;
+  root.querySelectorAll('[data-count]').forEach(el => { const v = +el.dataset.count, t0 = performance.now();
+    const step = t => { const k = Math.min((t - t0) / 900, 1); el.textContent = (v * (1 - (1 - k) ** 3)).toFixed(1); if (k < 1) requestAnimationFrame(step) };
+    requestAnimationFrame(step) });
+}
 // starred operators: {name: {cur: {rank, pts, asOf}, prev?: same, unseen?: true}}; prev = the standing before the last change
 let stars = store.json('opl-stars', {});
 { const me = store.get('opl-me'); if (me) { stars[me] ??= {}; store.set('opl-me', null); store.set('opl-stars', JSON.stringify(stars)) } }   // the earlier "follow me" becomes a star
@@ -192,14 +276,15 @@ function syncStars() {   // on new data: when a starred operator's rank or point
 // ---------- league ----------
 // rank inside the current line/shift view: by points as shown (1 dp), then OEE, then name — the league table's own order
 function ranked(ops) {
-  return ops.filter(o => (!line || o.line.split('/').includes(line)) && (!shift || o.shift.split('/').includes(shift)))   // "LINE 4/LINE 6A" = works both: listed under each
-    .sort((a, b) => b.pts - a.pts || b.oee - a.oee || a.n.localeCompare(b.n))
+  return ops.filter(o => (!line || o.line.split('/').includes(line)) && (!shift || o.shift.split('/').includes(shift)) && (per < 0 || o.per?.[per]))   // "LINE 4/LINE 6A" = works both: listed under each
+    .map(o => per < 0 ? {...o, tie: o.oee} : {...o, pts: o.per[per][0], tie: o.per[per][1], pshifts: o.per[per][2]})   // a period: its own points, ties by its OEE % of target
+    .sort((a, b) => b.pts - a.pts || b.tie - a.tie || a.n.localeCompare(b.n))
     .map((o, i) => ({...o, pos: i + 1}));
 }
 function chips(el, values, cur, set, all) {
   el.innerHTML = [['', all], ...values.map(v => [v, v])].map(([v, t]) =>
     `<button class="chip" aria-pressed="${v === cur}" data-v="${esc(v)}">${esc(t)}</button>`).join('');
-  el.onclick = e => { const b = e.target.closest('.chip'); if (b) { set(b.dataset.v); render() } };
+  el.onclick = e => { const b = e.target.closest('.chip'); if (b) { set(b.dataset.v); animL = true; render() } };
 }
 const form = f => `<span class="form" aria-label="Last shifts: ${esc(f.split('').join(' '))}">` +
   f.split('').map(c => c === '-' ? '<i class="N"></i>' : `<i class="${c}">${c}</i>`).join('') + '</span>';
@@ -208,6 +293,7 @@ const opHref = (n, vs) => '#op/' + encodeURIComponent(n) + (vs ? '/' + encodeURI
 function detail(o) {
   const dig = (k, label) => stat(label, o[k][2], `${pct(o[k][2])} · ${o[k][0] ?? 0} sent`);
   return `<div class="detail">
+    ${per < 0 ? '' : `<div class="facts" style="margin-top:4px">${PER[per]}: ${o.pshifts} scored shifts, OEE ${pct(o.tie)} of target. The bars below are the whole season.</div>`}
     ${stat('OEE', o.oeePct, `${pct(o.oee)} / ${pct(o.tgt)}`)}
     ${stat('UPTIME', o.upPct, `${o.up == null ? '--' : o.up.toFixed(1)} h`)}
     ${o.spdPct == null ? '' : stat('SPEED', o.spdPct, `${pct(o.spdPct)} rated`)}
@@ -222,18 +308,24 @@ function render() {
   const uniq = k => [...new Set(D.ops.flatMap(o => o[k].split('/')))].sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
   chips($('lines'), uniq('line'), line, v => line = v, 'ALL LINES');
   chips($('shifts'), uniq('shift'), shift, v => shift = v, 'ALL SHIFTS');
+  $('period').hidden = !D.periods;
+  if (D.periods) $('period').innerHTML = ['SEASON', ...PER].map((t, i) => `<button class="chip" aria-pressed="${i - 1 === per}" data-p="${i - 1}">${t}</button>`).join('');
   const q = $('q').value.trim().toLowerCase();
   const all = ranked(D.ops), rows = all.filter(o => !q || o.n.toLowerCase().includes(q) || o.m.toLowerCase().includes(q));
+  const cut = all.length >= 5 ? Math.floor(all.length * .99) : Infinity;   // relegation zone: positions past the 99th percentile
+  const day = s => new Date(s + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
   $('view').textContent = (line || 'ALL LINES') + (shift ? ' · ' + shift : '');
-  $('count').textContent = rows.length + (rows.length === 1 ? ' operator' : ' operators');
-  $('table').innerHTML = rows.length ? '<ol>' + rows.map(o => `<li class="${o.pos <= 3 ? 'r' + o.pos : ''}${stars[o.n] ? ' mine' : ''}">
+  $('count').textContent = rows.length + (rows.length === 1 ? ' operator' : ' operators') + (per < 0 ? '' : ` · ${day(D.periods[per])} to ${day(D.asOf)}`);
+  $('table').className = animL ? 'anim' : ''; animL = false;
+  $('table').innerHTML = rows.length ? '<ol>' + rows.map((o, i) => `<li style="--i:${i}" class="${o.pos <= 3 ? 'r' + o.pos : ''}${stars[o.n] ? ' mine' : ''}${o.pos > cut ? ' rel' + (o.pos === cut + 1 ? ' relstart' : '') : ''}">
       <button class="row" aria-expanded="${open === o.n}" data-n="${esc(o.n)}">
         <span class="rk">${o.pos}</span>
         <span><div class="nm">${esc(o.n)}${stars[o.n] ? starSvg(1) + '<span class="sr">, starred</span>' : ''}</div><div class="sub"><span>${esc(o.m)}${line ? '' : ' · ' + esc(o.line)}</span>${form(o.form)}</div></span>
         <span class="pts">${o.pts.toFixed(1)}<small>PTS</small></span>
       </button>${open === o.n ? detail(o) : ''}</li>`).join('') + '</ol>'
-    : '<div class="empty">No operator matches. Clear the search or pick another line.</div>';
+    : `<div class="empty">No operator matches. ${per < 0 ? 'Clear the search or pick another line.' : 'Too few shifts in this period: try a longer one.'}</div>`;
 }
+$('period').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { per = +b.dataset.p; animL = true; render() } };
 $('table').onclick = e => {
   const pin = e.target.closest('[data-pin]'), row = e.target.closest('.row');
   if (pin) toggleStar(pin.dataset.pin);
@@ -246,7 +338,8 @@ $('table').onclick = e => {
 $('q').oninput = render;
 
 // ---------- starred ----------
-function renderStars() {
+function renderStars(anim) {
+  $('stars').className = anim ? 'anim-s' : '';
   const list = Object.keys(stars).map(byName).filter(Boolean).sort((a, b) => a.rank - b.rank);
   const gone = Object.keys(stars).filter(n => !byName(n)).map(n => `<div class="card" style="grid-template-columns:1fr auto;padding-left:12px"><span><div class="nm">${esc(n)}</div><div class="move">Not in the current standings</div></span><button class="pin" data-gone="${esc(n)}">Remove</button></div>`).join('');
   $('starcount').textContent = list.length ? list.length + ' starred' : '';
@@ -255,7 +348,7 @@ function renderStars() {
     const move = !p ? `No change since you starred (${date(s.cur.asOf)})` :
       `${dr ? `<b class="${dr > 0 ? 'up' : 'down'}">${dr > 0 ? '▲' : '▼'} ${Math.abs(dr)} place${Math.abs(dr) > 1 ? 's' : ''}</b>` : 'Same rank'} · ` +
       `<b class="${dp > 0 ? 'up' : dp < 0 ? 'down' : ''}">${dp > 0 ? '+' : ''}${dp.toFixed(1)} pts</b> since ${date(p.asOf)}`;
-    return `<a class="card" style="text-decoration:none;color:inherit" href="${opHref(o.n)}"><span class="rk">#${o.rank}</span>
+    return `<a class="card${s.unseen ? ' fresh' : ''}" style="text-decoration:none;color:inherit" href="${opHref(o.n)}"><span class="rk">#${o.rank}</span>
       <span><div class="nm">${esc(o.n)}</div><div class="sub"><span>${esc(o.m)} · ${esc(o.line)}</span>${form(o.form)}</div><div class="move">${move}</div></span>
       <span class="pts">${o.pts.toFixed(1)}<small>PTS</small></span></a>`;
   }).join('') + gone + '<p class="note">Each time the standings update, this page shows how your starred operators moved. Stars are kept on this phone only.</p>'
@@ -273,8 +366,8 @@ function radar(a, b) {   // 125% is the outer ring, 100% (target) the dashed one
   const cx = 180, cy = 168, R = 104, ang = i => -Math.PI / 2 + i * Math.PI / 3;
   const pt = (i, k) => f1(cx + R * k * Math.cos(ang(i))) + ',' + f1(cy + R * k * Math.sin(ang(i)));
   const ring = (k, dash) => `<polygon points="${AX.map((_, i) => pt(i, k)).join(' ')}" fill="none" ${dash ? 'stroke="#9AA8BC" stroke-opacity=".8" stroke-width="1.2" stroke-dasharray="5 4"' : 'stroke="#1F2A3B"'}/>`;
-  const poly = (o, col, r) => `<polygon points="${AX.map(([, f], i) => pt(i, .8 * cl(f(o)))).join(' ')}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
-    AX.map(([, f], i) => { const [x, y] = pt(i, .8 * cl(f(o))).split(','); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>` }).join('');
+  const poly = (o, col, r) => `<g class="poly${col === '#818CF8' ? ' b' : ''}"><polygon points="${AX.map(([, f], i) => pt(i, .8 * cl(f(o)))).join(' ')}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
+    AX.map(([, f], i) => { const [x, y] = pt(i, .8 * cl(f(o))).split(','); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>` }).join('') + '</g>';
   const labels = AX.map(([name, f], i) => {
     const c = Math.cos(ang(i)), s = Math.sin(ang(i)), x = f1(cx + (R + 12) * c), y = cy + (R + 12) * s + (s < -.7 ? -18 : s > .7 ? 10 : -4);
     const anchor = c > .1 ? 'start' : c < -.1 ? 'end' : 'middle', v = f(a);
@@ -289,15 +382,15 @@ function radar(a, b) {   // 125% is the outer ring, 100% (target) the dashed one
     `<line x1="262" y1="326" x2="282" y2="326" stroke="#9AA8BC" stroke-width="1.2" stroke-dasharray="5 4"/><text x="288" y="330" font-size="11" font-weight="600" letter-spacing="1" fill="#9AA8BC">TARGET</text></svg>`;
 }
 function coreRing(a, b) {
-  const r = 84, C = 2 * Math.PI * r, arc = (p, col, w, op) => `<circle cx="100" cy="100" r="${r}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-dasharray="${f1(C)} ${f1(C)}" stroke-dashoffset="${f1(C * (1 - Math.min(Math.max(p / 100, 0), 1)))}" transform="rotate(-90 100 100)"/>`;
+  const r = 84, C = 2 * Math.PI * r, arc = (p, col, w, op) => `<circle class="arc" style="--c:${f1(C)}" cx="100" cy="100" r="${r}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-dasharray="${f1(C)} ${f1(C)}" stroke-dashoffset="${f1(C * (1 - Math.min(Math.max(p / 100, 0), 1)))}" transform="rotate(-90 100 100)"/>`;
   const rankCol = ['#E0B04A', '#C9D3E0', '#D08C5B'][a.rank - 1] || '#E6EDF7', y = b ? 92 : 98;
   let tick = '';
   if (b) { const t = -Math.PI / 2 + 2 * Math.PI * Math.min(b.pts / 100, 1); tick = `<line x1="${f1(100 + 76 * Math.cos(t))}" y1="${f1(100 + 76 * Math.sin(t))}" x2="${f1(100 + 92 * Math.cos(t))}" y2="${f1(100 + 92 * Math.sin(t))}" stroke="#818CF8" stroke-width="3"/>` }
   return `<svg viewBox="0 0 200 200" role="img" aria-label="${a.pts.toFixed(1)} points, rank ${a.rank} of ${D.ops.length}${b ? `. Compared: ${b.pts.toFixed(1)} points, rank ${b.rank}` : ''}">
     <circle cx="100" cy="100" r="${r}" fill="none" stroke="#1F2A3B" stroke-width="7"/>${b ? arc(b.pts, '#818CF8', 16, .16) : ''}${arc(a.pts, '#22D3EE', 7, 1)}${tick}` +
     (b ? `<line x1="100" y1="${y - 22}" x2="100" y2="${y + 3}" stroke="#9AA8BC" stroke-opacity=".6" stroke-width="1.2"/>
-      <text x="93" y="${y}" text-anchor="end" font-size="27" font-weight="600" fill="#E6EDF7">${a.pts.toFixed(1)}</text><text x="107" y="${y}" font-size="27" font-weight="600" fill="#818CF8">${b.pts.toFixed(1)}</text>`
-      : `<text x="100" y="${y}" text-anchor="middle" font-size="40" font-weight="600" fill="#E6EDF7">${a.pts.toFixed(1)}</text>`) +
+      <text data-count="${a.pts}" x="93" y="${y}" text-anchor="end" font-size="27" font-weight="600" fill="#E6EDF7">${a.pts.toFixed(1)}</text><text x="107" y="${y}" font-size="27" font-weight="600" fill="#818CF8">${b.pts.toFixed(1)}</text>`
+      : `<text data-count="${a.pts}" x="100" y="${y}" text-anchor="middle" font-size="40" font-weight="600" fill="#E6EDF7">${a.pts.toFixed(1)}</text>`) +
     `<text x="100" y="${y + 16}" text-anchor="middle" font-size="10" letter-spacing="3" fill="#9AA8BC">POINTS</text>
     <text x="100" y="${y + 34}" text-anchor="middle" font-size="13" font-weight="600" fill="${rankCol}">RANK ${a.rank} OF ${D.ops.length}</text>` +
     (b ? `<text x="100" y="${y + 51}" text-anchor="middle" font-size="13" font-weight="600" fill="#818CF8">RANK ${b.rank}</text>` : '') + '</svg>';
@@ -337,6 +430,8 @@ function renderOp(name, vs) {
   const missing = name && !byName(name);   // a link to someone no longer ranked must not show another person's numbers as theirs
   const a = byName(name) || byName(store.get('opl-last')) || Object.keys(stars).map(byName).find(Boolean) || D.ops[0], b = vs && vs !== a.n ? byName(vs) : null;
   if (!missing) store.set('opl-last', a.n);
+  const key = a.n + '|' + (b?.n || ''), anim = key !== lastOp; lastOp = key;   // animate a new operator or comparison, not a star toggle or refresh
+  $('v-op').className = anim ? 'anim' : '';
   const opts = (sel, first) => first + [...new Set(D.ops.map(o => o.line.split('/')[0]))].sort((x, y) => x.localeCompare(y, 'en', {numeric: true})).map(l =>
     `<optgroup label="${esc(l)}">${D.ops.filter(o => o.line.split('/')[0] === l).sort((x, y) => x.n.localeCompare(y.n)).map(o => `<option value="${esc(o.n)}"${o.n === sel ? ' selected' : ''}>${esc(o.n)}</option>`).join('')}</optgroup>`).join('');
   $('v-op').innerHTML = `${missing ? `<div class="empty" style="margin-top:12px">${esc(name)} is not in the current standings. Showing ${esc(a.n)} instead.</div>` : ''}
@@ -353,20 +448,24 @@ function renderOp(name, vs) {
     <p class="note">${a.shifts} scored shifts this season. Digital scores (SBO, QBO, Tag) show months on target.</p>`;
   $('selA').onchange = e => location.replace(opHref(e.target.value, b?.n));   // replace: one Back returns to the league
   $('selB').onchange = e => location.replace(opHref(a.n, e.target.value));
+  if (anim) countUp($('v-op'));
   $('opstar').onclick = () => { toggleStar(a.n); renderOp(a.n, b?.n); $('opstar').focus() };
 }
 
 // ---------- routing: #league, #starred, #op/<name>/<compare name> ----------
-let shown = 'league', leagueY = 0;
+let shown = '', leagueY = 0;
 function route(nav) {   // nav = the user moved (hash change), not a data refresh
   const dec = x => { try { return decodeURIComponent(x) } catch { return x } };
   const [tab = 'league', n, vs] = location.hash.slice(1).split('/').map(dec), t = ['league', 'starred', 'op'].includes(tab) ? tab : 'league';
   for (const v of ['league', 'starred', 'op']) $('v-' + v).hidden = v !== t;
   document.querySelectorAll('nav a').forEach(el => el.dataset.tab === t ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current'));
   if (!D) return;
-  if (t === 'league') render(); else if (t === 'starred') renderStars(); else renderOp(n, vs);
+  const first = !shown;
+  if (nav === true || first) { animL = true; lastOp = '' }
+  if (t === 'league') render(); else if (t === 'starred') renderStars(nav === true || first); else renderOp(n, vs);
   if (nav === true) { if (shown === 'league' && t !== 'league') leagueY = scrollY; scrollTo(0, t === 'league' && shown !== 'league' ? leagueY : t === 'league' ? scrollY : 0) }
   shown = t;
+  hideSplash();
 }
 addEventListener('hashchange', () => route(true));
 
@@ -381,7 +480,7 @@ async function load() {
     $('gen').textContent = 'Season from ' + date(D.from) + ' · updated ' + new Date(D.generated).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
     syncStars(); route();
   } catch (e) {
-    if (!D) { $('asof').textContent = 'Could not load the standings. Check your connection and reopen.'; $('asof').className = 'stale' }
+    if (!D) { $('asof').textContent = 'Could not load the standings. Check your connection and reopen.'; $('asof').className = 'stale'; hideSplash() }
   }
 }
 route(); load();

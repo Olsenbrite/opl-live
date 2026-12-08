@@ -12,11 +12,12 @@ def week(s):                                              # "shifts,run,OEE % of
 
 def parse(text):
     head, *lines = [l for l in text.replace('\r', '').split('\n') if l]
-    start, end = head.split('|')
+    start, end, *pstart = head.split('|')                 # period starts (month, 4 weeks, week) arrive with the date-filter feed
     ops = []
     for l in lines:
-        r = dict(zip(FIELDS, l.split('|')))
-        assert len(r) == len(FIELDS), 'feed line has the wrong number of fields'
+        f = l.split('|')
+        r = dict(zip(FIELDS + ['per'], f))
+        assert len(f) in (len(FIELDS), len(FIELDS) + 1), 'feed line has the wrong number of fields'
         ops.append({
             'n': r['n'], 'rank': int(float(r['rank'])), 'pts': num(r['pts'], 1), 'oee': num(r['oee']), 'tgt': num(r['tgt']), 'up': num(r['up'], 3), 'upT': num(r['upT'], 3),
             'dig': num(r['dig']), 'm': r['m'], 'line': r['line'], 'shift': r['shift'], 'form': r['form'], 'shifts': int(float(r['shifts'])),
@@ -25,9 +26,13 @@ def parse(text):
             'tag': [num(r['tagDone'], 0), num(r['tagDue'], 0), num(r['tagPct'])],
             'wk': (list(map(week, r['wk'].split(';'))) + [None] * 8)[:8],
         })
+        if 'per' in r:                                    # [[pts, oee % of target, shifts] | None] for month, 4 weeks, week
+            ops[-1]['per'] = [[num(p, 1), num(o), int(float(s))] if x else None for x in r['per'].split(';') for p, o, s in [(x.split(',') + ['', '', '0'])[:3]]]
     e = datetime.date.fromisoformat(end)
     sun = e - datetime.timedelta(days=(e.weekday() + 1) % 7)   # Sunday weeks, like the report
-    return {'weeks': [(sun - datetime.timedelta(days=7 * (7 - i))).isoformat() for i in range(8)], 'asOf': end, 'from': start, 'ops': ops}
+    d = {'weeks': [(sun - datetime.timedelta(days=7 * (7 - i))).isoformat() for i in range(8)], 'asOf': end, 'from': start, 'ops': ops}
+    if pstart: d['periods'] = pstart
+    return d
 
 def check(d):                                             # stop rather than publish a broken league
     ops = d['ops']
@@ -36,6 +41,9 @@ def check(d):                                             # stop rather than pub
     assert all(o['n'] and o['pts'] is not None and o['oee'] is not None and o['line'] for o in ops), 'operator without name, points, OEE or line'
     assert len({o['n'] for o in ops}) == len(ops), 'duplicate operator'
     assert sum(any(o['wk']) for o in ops) >= len(ops) * .8, 'weekly strip missing for most operators'
+    if 'periods' in d:
+        assert len(d['periods']) == 3 and all(len(o.get('per', [])) == 3 for o in ops), 'period standings incomplete'
+        assert sum(o['per'][1] is not None for o in ops) >= 10, '4-week standings nearly empty'   # month and week may be thin on their first days
     assert d['from'] <= d['asOf'] <= (datetime.date.today() + datetime.timedelta(days=1)).isoformat(), 'dates out of order'
 
 def write(text, out):
