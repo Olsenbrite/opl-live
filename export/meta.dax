@@ -1,6 +1,0 @@
-// dates as ISO text so the export does not depend on the PC's date format
-EVALUATE
-ROW(
-    "from", FORMAT( CALCULATE( MIN( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() ), "yyyy-MM-dd" ),
-    "to", FORMAT( CALCULATE( MAX( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() ), "yyyy-MM-dd" )
-)

@@ -1,0 +1,75 @@
+// OPL Live feed: the whole standings as one text value, so the same query runs from Power BI Desktop (export.py) and from the Power Automate flow.
+// Line 1: season start | latest scored shift (ISO dates). Then one line per ranked operator, fields split by "|", in the order build.py FIELDS lists.
+// Same filters as the Operator Leaderboard page (scored rows only). Numbers use a dot decimal whatever the PC or service locale.
+DEFINE
+    VAR Anchor = CALCULATE( MAX( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() )
+    VAR AnchorWk = Anchor - WEEKDAY( Anchor, 1 ) + 1
+    MEASURE _Measure[Form Letters] =
+        VAR LastDates =
+            TOPN( 5, CALCULATETABLE( VALUES( 'Daily Machine Performance'[DATE] ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) ), 'Daily Machine Performance'[DATE], DESC )
+        RETURN
+            CONCATENATEX(
+                LastDates,
+                VAR r = CALCULATE( DIVIDE( AVERAGE( 'Daily Machine Performance'[MachineOEE] ), AVERAGE( 'Daily Machine Performance'[OEE Target] ) ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) )
+                RETURN SWITCH( TRUE(), ISBLANK( r ), "-", r >= 1, "W", r >= 0.95, "D", "L" ),
+                "",
+                'Daily Machine Performance'[DATE], ASC
+            )
+    // last 8 Sunday weeks, oldest first, "shifts,shifts run,OEE % of target" split by ";" (empty = no shift that week): the report's HUD Cycle Strip rules,
+    // where a week whose shifts never ran counts as stopped, not as a bad week
+    MEASURE _Measure[Week Strip] =
+        CONCATENATEX(
+            GENERATESERIES( 0, 7 ),
+            VAR w = AnchorWk - 7 * ( 7 - [Value] )
+            VAR sh = CALCULATE( [Shift Rows], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = "Machine stopped (no shift ran)" )
+            VAR run = CALCULATE( [Shift Rows], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = "Machine stopped (no shift ran)", KEEPFILTERS( 'Daily Machine Performance'[Normalized Counter Reading] > 0 ) )
+            VAR r = CALCULATE( [OEE %Tgt], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() )
+            RETURN IF( NOT ISBLANK( sh ), FORMAT( sh, "0.#####", "en-US" ) & "," & FORMAT( COALESCE( run, 0 ), "0.#####", "en-US" ) & "," & FORMAT( r, "0.#####", "en-US" ) ),
+            ";",
+            [Value], ASC
+        )
+    VAR Ops =
+        CALCULATETABLE(
+            FILTER(
+                ADDCOLUMNS(
+                    VALUES( ManningJohn[OPERATOR NAME] ),
+                    "@rank", [League Position],
+                    "@line",
+                    SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" )
+                    & "|" & FORMAT( [League Position], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Points], "0.#####", "en-US" )
+                    & "|" & FORMAT( [OEE], "0.#####", "en-US" )
+                    & "|" & FORMAT( [OEE Target], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Average Uptime], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Uptime Target], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Digital %], "0.#####", "en-US" )
+                    & "|" & SUBSTITUTE( [Machines], "|", "/" )
+                    & "|" & CALCULATE( CONCATENATEX( VALUES( ManningJohn[LINE] ), ManningJohn[LINE], "/", ManningJohn[LINE], ASC ) )
+                    & "|" & CALCULATE( CONCATENATEX( VALUES( ManningJohn[SHIFT COORDINATOR] ), ManningJohn[SHIFT COORDINATOR], "/", ManningJohn[SHIFT COORDINATOR], ASC ) )
+                    & "|" & [Form Letters]
+                    & "|" & FORMAT( [Scored Shifts], "0.#####", "en-US" )
+                    & "|" & FORMAT( [OEE %Tgt], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Uptime %Tgt], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Speed % of Rated], "0.#####", "en-US" )
+                    & "|" & FORMAT( [SBO Done], "0.#####", "en-US" )
+                    & "|" & FORMAT( [SBO Target], "0.#####", "en-US" )
+                    & "|" & FORMAT( [SBO %Tgt], "0.#####", "en-US" )
+                    & "|" & FORMAT( [QBO Done], "0.#####", "en-US" )
+                    & "|" & FORMAT( [QBO Target], "0.#####", "en-US" )
+                    & "|" & FORMAT( [QBO %Tgt], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Tag Done], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Tag Target], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Tag %Tgt], "0.#####", "en-US" )
+                    & "|" & [Week Strip]
+                ),
+                NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ) && ManningJohn[OPERATOR NAME] <> ".."
+            ),
+            'Daily Machine Performance'[Scored] = TRUE(),
+            Tag_QBO_SBO[Scored] = TRUE()
+        )
+EVALUATE
+ROW(
+    "t",
+    FORMAT( CALCULATE( MIN( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() ), "yyyy-MM-dd" ) & "|" & FORMAT( Anchor, "yyyy-MM-dd" )
+        & UNICHAR( 10 ) & CONCATENATEX( Ops, [@line], UNICHAR( 10 ), [@rank], ASC, ManningJohn[OPERATOR NAME], ASC )
+)
