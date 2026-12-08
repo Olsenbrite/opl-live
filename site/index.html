@@ -133,7 +133,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;bor
 .tile b{display:block;margin-top:4px;font-family:var(--hud);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
 .tile b i{font-style:normal;font-size:.7em;color:var(--text2)}
 .tile small{display:block;font-family:var(--hud);font-size:15px}
-.note{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5}
+.note{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5}.note p+p{margin-top:6px}   /* one point per line */
 
 /* rank boxes fill the whole row height; the starred bar sits on top of them */
 .row{padding:0 10px 0 0;min-height:56px}
@@ -250,7 +250,7 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .hc em span{display:inline}.hc em b span{color:inherit}   /* the arrow takes the green/red too */
 .anim .hot,.anim .lbl{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
 /* teams: plant ring, shift and line leagues, match reports */
-.panel.gold{border-color:var(--gold);box-shadow:0 0 22px rgba(224,176,74,.25)}
+.panel.gold{border-color:rgba(224,176,74,.45)}
 .tm{position:relative;overflow:hidden;display:grid;grid-template-columns:40px 1fr auto;gap:2px 10px;align-items:center;width:100%;min-height:56px;padding:10px 12px 10px 0;margin-bottom:8px;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:8px}
 .tm .rk{grid-row:1/4;margin:-10px 0}
 .card .rk{margin:-12px 0}
@@ -274,16 +274,19 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .mr .rc{margin:10px 0 6px}
 .mrl a{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:40px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-family:var(--hud);font-size:15px}
 .mrl b{font-weight:600;font-variant-numeric:tabular-nums}
-.tm .tpva{flex-basis:100%;font-family:var(--hud);letter-spacing:.04em}
+.tm .tpva{flex-basis:100%;margin-top:6px}
 .stabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(var(--n),1fr);margin:10px -12px 0;padding:0 12px;background:rgba(5,7,11,.96);border-bottom:1px solid var(--line)}
 .stabs button{min-height:46px;font-family:var(--hud);font-size:12px;letter-spacing:.12em;color:var(--text2);white-space:nowrap}
 .stabs button[aria-selected=true]{color:var(--text)}
 .stabs .ink{position:absolute;left:12px;bottom:-1px;width:calc((100% - 24px) / var(--n));height:3px;border-radius:3px 3px 0 0;background:var(--cyan);transform:translateX(calc(var(--i) * 100%));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #teams.sl{animation:slin .32s cubic-bezier(.2,.8,.2,1)}#teams.sr2{animation:slinr .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes slin{from{opacity:0;transform:translateX(36px)}}@keyframes slinr{from{opacity:0;transform:translateX(-36px)}}
+.pin:disabled{opacity:.75;cursor:progress}.pin[aria-pressed=true]#pushbtn{background:#0B2F3A;border-color:var(--cyan);color:var(--text)}
+.spin{display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .pushbar{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:12px;color:var(--text2)}.pushbar .pin{flex:none}
 .mrl .mm{display:block;font:12px/1.3 var(--body);letter-spacing:.04em;color:var(--text2)}
-.pva{margin-top:8px;font-family:var(--hud);font-size:13px;letter-spacing:.06em;color:var(--text2)}
+.pva{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:10px;font-size:12px;color:var(--text2)}.pva b{font-family:var(--hud);font-size:14px;font-weight:600;color:var(--text)}.pva b.up{color:var(--win)}.pva b.down{color:var(--loss)}
+.pvh{flex-basis:100%;font-family:var(--hud);font-size:11px;letter-spacing:.12em;color:var(--muted)}   /* PVA: label line, then planned / actual / % each on its own */
 /* picker bottom sheet */
 .sheet-bg{position:fixed;inset:0;bottom:auto;height:100%;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,4,8,.72);animation:fade .2s ease-out}
 .sheet{width:100%;max-width:720px;height:min(82vh,var(--vvh,82vh));display:flex;flex-direction:column;background:var(--s2);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -12px 40px rgba(0,0,0,.6);animation:slide .32s cubic-bezier(.2,.8,.2,1) both}
@@ -305,13 +308,8 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 
 .sh-none{padding:24px 14px;text-align:center;color:var(--text2)}
 /* gold profile for the top 3 and the top 10% */
-.plate.goldp{position:relative;overflow:hidden;padding:14px 12px;border:1.5px solid transparent;border-radius:12px;
-  background:linear-gradient(120deg,rgba(243,212,136,.2),rgba(13,18,27,.4) 55%,rgba(224,176,74,.12)) padding-box,linear-gradient(var(--s2),var(--s2)) padding-box,linear-gradient(135deg,#FFF1C4,#E0B04A 28%,#7A5418 52%,#F3D488 76%,#B8862E) border-box;
-  box-shadow:0 0 28px rgba(224,176,74,.28),inset 0 1px 0 rgba(255,241,196,.25)}
-.plate.goldp h2{color:var(--goldLight);text-shadow:0 0 14px rgba(243,212,136,.45)}
-.plate.goldp h2::after{background:linear-gradient(90deg,var(--goldLight),var(--gold),transparent)}
-.plate.goldp::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,241,196,.28) 50%,transparent 65%);transform:translateX(-100%);animation:foil 6s ease-in-out infinite}
-.plate>.av{width:56px;height:56px;margin:0;box-shadow:0 0 0 2px var(--line)}.plate.goldp>.av{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(224,176,74,.45)}
+.plate.goldp h2::after{background:linear-gradient(90deg,var(--goldLight),var(--gold),transparent)}   /* top tiers: gold only on the underline, rank line and avatar ring */
+.plate>.av{width:56px;height:56px;margin:0;box-shadow:0 0 0 2px var(--line)}.plate.goldp>.av{box-shadow:0 0 0 2px rgba(224,176,74,.7)}
 .plate .tl{color:var(--gold);font-family:var(--hud);font-weight:600;letter-spacing:.14em}
 /* trophy cabinet */
 .cab{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -436,6 +434,7 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = v => v == null ? '--' : Math.round(v * 100) + '%';
+const note = (...l) => `<div class="note">${l.map(x => `<p>${x}</p>`).join('')}</div>`;   // one point per line
 const date = s => new Date(s + 'T00:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
 const store = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} },
   json(k, d){ try { return JSON.parse(this.get(k)) ?? d } catch { return d } } };
@@ -486,7 +485,9 @@ async function pushSync(force) {   // the service worker reads the stars from a 
   if (r?.ok) store.set('opl-push', JSON.stringify({key, at: Date.now()}));
 }
 async function pushToggle(btn) {
-  btn.disabled = true;
+  if (btn.disabled) return;
+  btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+  btn.innerHTML = `<i class="spin" aria-hidden="true"></i> ${btn.getAttribute('aria-pressed') === 'true' ? 'Turning off…' : 'Turning on…'}`;   // feedback while the phone asks and the worker answers
   try {
     const sub = await pushSub();
     if (sub) { fetch(PUSH + '/unsub', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({endpoint: sub.endpoint})}).catch(() => {}); await sub.unsubscribe(); store.set('opl-push', null) }
@@ -496,7 +497,7 @@ async function pushToggle(btn) {
       await pushSync(true);
     }
   } catch {}
-  btn.disabled = false; await pushBar(); $('pushbtn')?.focus();
+  await pushBar(); $('pushbtn')?.focus();
 }
 async function pushBar() {   // the alerts switch at the top of STARRED
   const el = $('pushbar'); if (!el) return;
@@ -504,7 +505,7 @@ async function pushBar() {   // the alerts switch at the top of STARRED
   el.hidden = false;
   if (!pushable()) { el.innerHTML = '<p class="note" style="margin:0">To get alerts on an iPhone, add OPL Live to the Home Screen and open it from there.</p>'; return }
   const on = !!(await pushSub().catch(() => null)), denied = Notification.permission === 'denied';
-  el.innerHTML = denied ? '<p class="note" style="margin:0">Alerts are blocked for this site. Allow notifications in the phone settings to turn them on.</p>'
+  el.innerHTML = denied ? note('Alerts are blocked for this site.', 'Allow notifications in the phone settings to turn them on.').replace('class="note"', 'class="note" style="margin:0"')
     : `<button class="pin" id="pushbtn" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg> ${on ? 'Alerts on' : 'Turn on alerts'}</button><span>${on ? 'You get a notification when a starred operator moves.' : 'Get a notification when a starred operator moves.'}</span>`;
   const b = $('pushbtn'); if (b) b.onclick = () => pushToggle(b);
 }
@@ -550,12 +551,12 @@ function detail(o) {
   const f = fire(o);
   return `<div class="detail">
     ${f || stars[o.n] ? `<div class="dbadges">${f}${f ? `<span>${streak(o.f20)} wins in a row</span>` : ''}${stars[o.n] ? starSvg(1) + '<span>Starred</span>' : ''}</div>` : ''}
-    ${per < 0 ? '' : `<div class="facts" style="margin-top:4px">${PER[per]}: ${o.pshifts} scored shifts, OEE ${pct(o.tie)} of target. The bars below are the whole season.</div>`}
+    ${per < 0 ? '' : `<div class="facts" style="margin-top:4px">${PER[per]}: ${o.pshifts} scored shifts, OEE ${pct(o.tie)} of target.<br>The bars below are the whole season.</div>`}
     ${stat('OEE', o.oeePct, `${pct(o.oee)} / ${pct(o.tgt)}`)}
     ${stat('UPTIME', o.upPct, `${o.up == null ? '--' : o.up.toFixed(1)} h`)}
     ${o.spdPct == null ? '' : stat('SPEED', o.spdPct, `${pct(o.spdPct)} rated`)}
     ${dig('sbo', 'SBO')}${dig('qbo', 'QBO')}${dig('tag', 'TAG')}
-    <div class="facts">#${o.rank} of ${D.ops.length} overall · machine ${esc(o.m)} · ${esc(o.line)} · ${esc(o.shift)} shift · ${o.shifts} scored shifts<br>Bars show % of target. Digital bars show months on target.</div>
+    <div class="facts">#${o.rank} of ${D.ops.length} overall · ${o.shifts} scored shifts<br>Machine ${esc(o.m)} · ${esc(o.line)} · ${esc(o.shift)} shift<br>Bars show % of target.<br>Digital bars show months on target.</div>
     <div class="acts"><a class="pin go" style="display:inline-grid;place-items:center;text-decoration:none" href="${opHref(o.n)}">Full profile &amp; compare ›</a>
     <button class="pin" data-pin="${esc(o.n)}" aria-pressed="${!!stars[o.n]}">${starSvg(stars[o.n])} ${stars[o.n] ? 'Starred' : 'Star'}</button></div>
   </div>`;
@@ -706,7 +707,7 @@ function renderStars(anim) {
     return `<a class="card ${t}${s.unseen ? ' fresh' : ''}" style="text-decoration:none;color:inherit" href="${opHref(o.n)}"><span class="rk">#${o.rank}</span>
       <span><div class="nm">${esc(o.n)}${t === 'elite' ? eliteMark : ''}</div><div class="sub"><span>${esc(o.m)} · ${esc(o.line)}</span>${form(o.form)}</div><div class="move">${move}</div></span>
       <span class="pts">${o.pts.toFixed(1)}<small>PTS</small></span></a>`;
-  }).join('') + gone + '<p class="note">Each time the standings update, this page shows how your starred operators moved. Stars are kept on this phone only.</p>'
+  }).join('') + gone + note('Each time the standings update, this page shows how your starred operators moved.', 'Stars are kept on this phone only.')
     : '<div class="empty">No starred operators yet.<br>Open an operator in the league and tap Star to follow their rank and points here.</div>';
   for (const s of Object.values(stars)) delete s.unseen;   // seen now: clear the dot, keep the last movement on show
   saveStars(); pushBar();
@@ -791,7 +792,6 @@ function badges(o) {   // [name, icon, earned, why (earned), how to get it (not 
   const L = lgStats(), c = L.climb(o), k = streak(o.f20), lt = [...(o.f20 || '')].filter(x => x !== '-'), dm = [o.sbo, o.qbo, o.tag].filter(m => m?.[1] > 0);
   return [
     ['CHAMPION', 'crown', o.rank === 1, 'Top of the league', 'Finish #1'],
-    o.rank !== 1 && ['PODIUM', 'podium', o.rank === 2 || o.rank === 3, `#${o.rank} in the league`, 'Finish in the top 3'],
     ['ELITE', 'star', o.rank <= L.el, `Top 10% of ${L.N} operators`, `Reach the top ${L.el}`],
     ['IRON MAN', 'shield', L.sh > 0 && o.shifts === L.sh, `Most scored shifts: ${L.sh}`, `Work the most scored shifts (top: ${L.sh})`],
     ['DIGITAL PRO', 'check', dm.length > 0 && dm.every(m => m[0] >= m[1]), 'Every digital task due is done', 'Do every SBO, QBO and Tag due'],
@@ -801,7 +801,7 @@ function badges(o) {   // [name, icon, earned, why (earned), how to get it (not 
     ['TOP GUN', 'target', o.oeePct != null && o.oeePct === L.top, `Best OEE vs target: ${pct(L.top)}`, `Post the best OEE vs target (top: ${pct(L.top)})`],
   ].filter(Boolean);
 }
-const ICON = {crown: 'M3 18h18l-1.6-10-4.6 4L12 5l-2.8 7-4.6-4z', podium: 'M9 6h6v14H9zM3 12h5v8H3zM16 10h5v10h-5z', star: 'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z',
+const ICON = {crown: 'M3 18h18l-1.6-10-4.6 4L12 5l-2.8 7-4.6-4z', star: 'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z',
   shield: 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z', check: 'M3.5 12.5l2.8-2.8 4 4 8.4-8.4 2.8 2.8L10.3 19.3z', arrow: 'M12 2l8.5 8.5h-5.5V22H9V10.5H3.5z',
   bars: 'M3 6h18v3.5H3zM3 14.5h18V18H3z', flame: 'M12 2c1 4 6.5 6 6.5 12.5a6.5 6.5 0 0 1-13 0c0-3.2 1.8-5.4 3.2-6.4 0 2.2 1 3.4 2.3 3.4 0-3.5-1.2-6.3 1-9.5z',
   target: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'};
@@ -933,25 +933,25 @@ function renderOp(name, vs) {
   const key = a.n + '|' + (b?.n || ''), anim = key !== lastOp; lastOp = key;   // animate a new operator or comparison, not a star toggle or refresh
   $('v-op').className = anim ? 'anim' : '';
   const tr = tier(a.rank, D.ops.length), g = !!tr, H = b && h2hData(a, b);
-  const TL = {r1: 'LEAGUE LEADER', r2: 'PODIUM', r3: 'PODIUM', elite: 'ELITE · TOP 10%'}, tl = timeline(a, b);
+  const TL = {r1: 'LEAGUE LEADER', r2: 'TOP 3', r3: 'TOP 3', elite: 'TOP 10%'}, tl = timeline(a, b);
   $('v-op').innerHTML = `${missing ? `<div class="empty" style="margin-top:12px">${esc(name)} is not in the current standings. Showing ${esc(a.n)} instead.</div>` : ''}
     <div class="plate${g ? ' goldp' : ''}">${avatar}<div style="flex:1;min-width:0"><h2>${esc(a.n)}</h2>${g ? `<p class="tl">#${a.rank} · ${TL[tr]}</p>` : ''}<p>Machine ${esc(a.m)} · ${esc(a.line)} · ${esc(a.shift)} shift</p></div>
       <button class="starbtn" id="opstar" aria-pressed="${!!stars[a.n]}" aria-label="${stars[a.n] ? 'Remove star' : 'Star this operator'}">${starSvg(stars[a.n])}</button></div>
     <div class="pick"><button class="pkb" data-pick="a" data-label="Pick operator" aria-haspopup="dialog"><span>OPERATOR</span><b>${esc(a.n)}</b></button>
       <button class="pkb${b ? ' vs' : ''}" data-pick="b" data-label="Compare with" aria-haspopup="dialog"><span>COMPARE WITH</span><b>${b ? esc(b.n) : 'No comparison'}</b></button></div>
     ${b ? `<div class="legend"><span><i></i>${esc(a.n)}</span><span><i class="b"></i>${esc(b.n)}</span></div>` : ''}
-    <div class="panel${g ? ' gold' : ''}"><div class="ring">${coreRing(a, b, g)}</div><div style="text-align:center;margin-top:4px">${form(a.form)}</div></div>
+    <div class="panel"><div class="ring">${coreRing(a, b, g)}</div><div style="text-align:center;margin-top:4px">${form(a.form)}</div></div>
     ${H ? `<div class="panel h2h"><h3>HEAD TO HEAD</h3><p class="hl">${esc(H.head)}</p><div class="sc" aria-hidden="true"><span class="a">${H.wa}</span> – <span class="b">${H.wb}</span></div>
       <table><thead><tr><th scope="col">${esc(a.n)}</th><th scope="col"><span class="sr">Category</span></th><th scope="col">${esc(b.n)}</th></tr></thead><tbody>${H.rows.map(r =>
         `<tr><td class="${r.w === 1 ? 'win' : ''}">${r.x}${r.w === 1 ? '<span class="sr"> (wins)</span>' : ''}</td><th scope="row">${r.c}</th><td class="${r.w === 2 ? 'win' : ''}">${r.y}${r.w === 2 ? '<span class="sr"> (wins)</span>' : ''}</td></tr>`).join('')}</tbody></table>
       <button class="share" id="share">SHARE HEAD TO HEAD</button></div>` : ''}
     <div class="panel">${cabinet(a)}${b ? '' : '<button class="share" id="share">SHARE CARD</button>'}</div>
-    ${tl ? `<div class="panel"><h3>SEASON TIMELINE · RANK BY WEEK</h3>${tl}</div>` : ''}
     <div class="panel"><h3>PERFORMANCE VS TARGET</h3>${radar(a, b)}</div>
+    ${tl ? `<div class="panel"><h3>SEASON TIMELINE · RANK BY WEEK</h3>${tl}</div>` : ''}
+    <div class="panel"><h3>LAST 8 WEEKS · OEE % OF TARGET</h3>${strip(a, b)}</div>
     <div class="panel"><h3>ATTRIBUTES · % OF TARGET</h3>${attrs(a, b)}</div>
     <div class="panel" style="background:none;border:0;padding:0"><h3>ACTUAL / TARGET</h3><div class="tiles">${tiles(a, b)}</div></div>
-    <div class="panel"><h3>LAST 8 WEEKS · OEE % OF TARGET</h3>${strip(a, b)}</div>
-    <p class="note">${a.shifts} scored shifts this season. Digital scores (SBO, QBO, Tag) show months on target.</p>`;
+    ${note(`${a.shifts} scored shifts this season.`, 'Digital scores (SBO, QBO, Tag) show months on target.')}`;
   $('v-op').querySelectorAll('[data-pick]').forEach(el => { const isA = el.dataset.pick === 'a';
     el.onclick = () => openPicker(el, isA ? a.n : b?.n || '', !isA, v => location.replace(isA ? opHref(v, b?.n) : opHref(a.n, v))) });   // replace: one Back returns to the league
   $('share').onclick = () => b
@@ -1048,18 +1048,20 @@ function renderTeams(anim) {
     (pp == null ? '' : `<circle class="arc" style="--c:${f1(C)}" cx="100" cy="100" r="${r}" fill="none" stroke="${on ? '#E0B04A' : '#22D3EE'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${f1(C)} ${f1(C)}" stroke-dashoffset="${f1(C * (1 - Math.min(Math.max(pp, 0), 1)))}" transform="rotate(-90 100 100)"/>`) +
     `<text x="100" y="104" text-anchor="middle" font-size="40" font-weight="600" fill="${on ? '#F3D488' : '#E6EDF7'}">${pp == null ? '--' : `<tspan data-count="${(pp * 100).toFixed(1)}">${(pp * 100).toFixed(1)}</tspan><tspan font-size="22">%</tspan>`}</text>` +
     `<text x="100" y="126" text-anchor="middle" font-size="10" letter-spacing="3" fill="#9AA8BC">OF TARGET</text></svg>`;
-  const tn = v => Math.round(v).toLocaleString('en-GB'), pva = t => { const v = t.pva?.[k]; return v && v[1] ? `PVA ${tn(v[1])} / ${tn(v[0])} t · ${(v[0] / v[1] * 100).toFixed(0)}%` : '' };   // planned / actual tonnes, % = actual of plan
+  const tn = v => Math.round(v).toLocaleString('en-GB'), pv = t => { const v = t.pva?.[k]; return v && v[1] ? {p: tn(v[1]), a: tn(v[0]), r: (v[0] / v[1] * 100).toFixed(0)} : null },   // planned / actual tonnes, % = actual of plan
+    pva = t => { const v = pv(t); return v ? `<span class="pvh">PVA</span><span>Planned <b>${v.p} t</b></span><span>Actual <b>${v.a} t</b></span><span><b class="${+v.r >= 100 ? 'up' : 'down'}">${v.r}%</b> of plan</span>` : '' },
+    pvaTxt = t => { const v = pv(t); return v ? `planned ${v.p} tonnes, actual ${v.a} tonnes, ${v.r}% of plan` : '' };
   const hero = `<div class="panel${on ? ' gold' : ''}" style="margin-top:12px"><h3>PLANT OVERALL · ${lbl}</h3><div class="ring">${ring}</div>
     <div class="tiles" style="margin-top:8px"><div class="tile"><span>OEE / TARGET · SEASON</span><b>${(P.oee * 100).toFixed(1)}<i>/${(P.tgt * 100).toFixed(1)}%</i></b></div>
     <div class="tile"><span>SCORED SHIFTS · SEASON</span><b>${P.shifts.toLocaleString('en-GB')}</b></div></div>${pva(P) ? `<p class="pva">${pva(P)}</p>` : ''}</div>`;
   const league = (rows, key, title) => !rows?.length ? '' : `<h3 class="lbl" style="margin-top:16px">${title}</h3>` +
     rows.map(t => ({...t, p: t.pct?.[k]})).sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || numSort(a.n, b.n)).map((t, i) => {
-      const lead = i === 0 && t.p != null, d = t.p == null || pp == null ? null : Math.round((t.p - pp) * 1000) / 10, as = pva(t);
+      const lead = i === 0 && t.p != null, d = t.p == null || pp == null ? null : Math.round((t.p - pp) * 1000) / 10, as = pva(t), at = pvaTxt(t);
       const ds = d == null ? '' : `${d > 0 ? '+' : ''}${d.toFixed(1)} pts vs plant`;
-      return `<button class="tm${lead ? ' lead' : ''}" data-k="${key}" data-v="${esc(t.n)}" aria-label="${esc(t.n)}: ${p1(t.p)} of target${ds ? ', ' + ds : ''}${as ? ', planned versus actual tonnes ' + as.slice(4) : ''}. Show in league">
+      return `<button class="tm${lead ? ' lead' : ''}" data-k="${key}" data-v="${esc(t.n)}" aria-label="${esc(t.n)}: ${p1(t.p)} of target${ds ? ', ' + ds : ''}${at ? ', ' + at : ''}. Show in league">
         <span class="rk">${t.p == null ? '–' : i + 1 + '.'}</span><span class="nm">${esc(t.n)}</span><b>${p1(t.p)}</b>
         <span class="trk"><i style="width:${cl(t.p) * 80}%"></i></span>
-        <span class="sub">${d == null ? '' : `<span class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${ds}</span>`}${as ? `<span class="tpva">${as}</span>` : ""}</span></button>` }).join('');
+        <span class="sub">${d == null ? '' : `<span class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${ds}</span>`}${as ? `<span class="tpva pva">${as}</span>` : ""}</span></button>` }).join('');
   const day0 = D.ops.filter(o => o.ls?.[0] === D.asOf && o.ls[1] != null);   // operators scored on the latest shift day
   const lines = [...new Set(day0.flatMap(o => o.line.split('/')))].sort(numSort);
   const mr = `<h3 class="lbl" style="margin-top:16px">MATCH REPORT · ${esc(date(D.asOf).toUpperCase())}</h3>` + (lines.length ? lines.map(l => {
@@ -1073,7 +1075,7 @@ function renderTeams(anim) {
   const panes = [hero, league(T.shift, 'shift', 'SHIFT LEAGUE · % OF TARGET'), league(T.line, 'line', 'LINE LEAGUE · % OF TARGET'), mr];
   tabBar(anim);
   el.innerHTML = panes[tsub] +
-    '<p class="note">Teams are ranked on performance only: OEE as % of target for the period (no SBO, QBO or Tag). PVA is tonnes made against tonnes planned, where the plan is each machine\'s output at its OEE target. Match report: W met target, D within 5%, L below.</p>';
+    note('Teams are ranked on performance only: OEE as % of target for the period.', 'SBO, QBO and Tag do not count for teams.', 'PVA (planned vs actual) is tonnes made against tonnes planned.', 'The plan is each machine\'s output at its OEE target.', 'Match report: W met target, D within 5%, L below.');
   if (anim) countUp(el);
 }
 perClick($('tperiod'), () => renderTeams(true));
