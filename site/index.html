@@ -1050,6 +1050,7 @@ function renderTeams(anim) {
   el.className = anim ? 'anim' : '';
   if (!P) { el.innerHTML = '<div class="empty" style="margin-top:12px">Team figures appear with the next data update.</div>'; return }
   const k = per + 1, pp = P.pct?.[k], lbl = per < 0 ? 'SEASON' : PER[per];
+  const pw = per < 0 ? [P.oee, P.tgt, P.shifts] : P.win?.[per];   // the plant's OEE, target and shifts for the period; older data has season only, so no tiles
   const r = 84, C = 2 * Math.PI * r, on = pp >= 1;
   const ring = `<svg viewBox="0 0 200 200" role="img" aria-label="Plant OEE ${p1(pp)} of target, ${lbl.toLowerCase()}"><circle cx="100" cy="100" r="${r}" fill="none" stroke="#1F2A3B" stroke-width="9"/>` +
     (pp == null ? '' : `<circle class="arc" style="--c:${f1(C)}" cx="100" cy="100" r="${r}" fill="none" stroke="${on ? '#E0B04A' : '#22D3EE'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${f1(C)} ${f1(C)}" stroke-dashoffset="${f1(C * (1 - Math.min(Math.max(pp, 0), 1)))}" transform="rotate(-90 100 100)"/>`) +
@@ -1059,8 +1060,8 @@ function renderTeams(anim) {
     pva = t => { const v = pv(t); return v ? `<span class="pvh">PVA</span><span>Planned <b>${v.p} t</b></span><span>Actual <b>${v.a} t</b></span><span><b class="${+v.r >= 100 ? 'up' : 'down'}">${v.r}%</b> of plan</span>` : '' },
     pvaTxt = t => { const v = pv(t); return v ? `planned ${v.p} tonnes, actual ${v.a} tonnes, ${v.r}% of plan` : '' };
   const hero = `<div class="panel${on ? ' gold' : ''}" style="margin-top:12px"><h3>PLANT OVERALL · ${lbl}</h3><div class="ring">${ring}</div>
-    <div class="tiles" style="margin-top:8px"><div class="tile"><span>OEE / TARGET · SEASON</span><b>${(P.oee * 100).toFixed(1)}<i>/${(P.tgt * 100).toFixed(1)}%</i></b></div>
-    <div class="tile"><span>SCORED SHIFTS · SEASON</span><b>${P.shifts.toLocaleString('en-GB')}</b></div></div>${pva(P) ? `<p class="pva">${pva(P)}</p>` : ''}</div>`;
+    ${pw ? `<div class="tiles" style="margin-top:8px"><div class="tile"><span>OEE / TARGET</span><b>${(pw[0] * 100).toFixed(1)}<i>/${(pw[1] * 100).toFixed(1)}%</i></b></div>
+    <div class="tile"><span>SCORED SHIFTS</span><b>${pw[2].toLocaleString('en-GB')}</b></div></div>` : ''}${pva(P) ? `<p class="pva">${pva(P)}</p>` : ''}</div>`;
   const league = (rows, key, title) => !rows?.length ? '' : `<h3 class="lbl" style="margin-top:16px">${title}</h3>` +
     rows.map(t => ({...t, p: t.pct?.[k]})).sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || numSort(a.n, b.n)).map((t, i) => {
       const lead = i === 0 && t.p != null, d = t.p == null || pp == null ? null : Math.round((t.p - pp) * 1000) / 10, as = pva(t), at = pvaTxt(t);

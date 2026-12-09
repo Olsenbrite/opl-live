@@ -48,8 +48,11 @@ def parse(text):
         t = {}
         for l in teams:
             kind, name, oee, tgt, sh, pct, *pva = l[1:].split('|')
+            ws = [x.split(',') for x in pct.split(';')]   # per window: "OEE % of target" (older feeds) or "OEE % of target,OEE,OEE target,shifts"
             t.setdefault(kind.lower(), []).append({'n': name, 'oee': num(oee), 'tgt': num(tgt), 'shifts': int(float(sh or 0)),
-                                                   'pct': [num(oee) / num(tgt) if oee and tgt else None] + [num(x) for x in pct.split(';')]})
+                                                   'pct': [num(oee) / num(tgt) if oee and tgt else None] + [num(w[0]) for w in ws]})
+            if all(len(w) == 4 for w in ws):              # [OEE, OEE target, scored shifts] per window; None where nothing was scored
+                t[kind.lower()][-1]['win'] = [[num(w[1]), num(w[2]), int(float(w[3]))] if w[1] and w[2] else None for w in ws]
             if pva:                                       # [actual, planned] tonnes per window, season first; None where nothing ran
                 t[kind.lower()][-1]['pva'] = [[num(a, 0), num(p, 0)] if a and p else None for a, p in (x.split(',') if ',' in x else ('', '') for x in pva[0].split(';'))]
         out['teams'] = t

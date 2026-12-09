@@ -69,10 +69,10 @@ DEFINE
     VAR Cap = CALCULATETABLE( ADDCOLUMNS( VALUES( 'Daily Machine Performance'[MACHINE] ), "@c", CALCULATE( AVERAGEX( FILTER( 'Daily Machine Performance', 'Daily Machine Performance'[MachineOEE] > 0 && 'Daily Machine Performance'[Tonnage] > 0 ), DIVIDE( 'Daily Machine Performance'[Tonnage], 'Daily Machine Performance'[MachineOEE] ) ) ) ), REMOVEFILTERS() )
     MEASURE _Measure[Plan T] = SUMX( VALUES( 'Daily Machine Performance'[MACHINE] ), VAR m = 'Daily Machine Performance'[MACHINE] RETURN MAXX( FILTER( Cap, 'Daily Machine Performance'[MACHINE] = m ), [@c] ) * CALCULATE( SUM( 'Daily Machine Performance'[OEE Target] ) ) )
     MEASURE _Measure[PVA] = FORMAT( SUM( 'Daily Machine Performance'[Tonnage] ), "0", "en-US" ) & "," & FORMAT( [Plan T], "0", "en-US" )
-    // a line, a shift or the whole plant: "OEE|OEE target|scored shifts|OEE % of target per window split by ;|actual,planned tonnes per window split by ;" (season first in both)
+    // a line, a shift or the whole plant: "OEE|OEE target|scored shifts|per window split by ; (OEE % of target,OEE,OEE target,scored shifts)|actual,planned tonnes per window split by ;" (season first in the tonnes)
     MEASURE _Measure[Team Pack] =
         FORMAT( [OEE], "0.#####", "en-US" ) & "|" & FORMAT( [OEE Target], "0.#####", "en-US" ) & "|" & FORMAT( [Scored Shifts], "0.#####", "en-US" ) & "|"
-            & CONCATENATEX( PStart, VAR s = [Value2] VAR e = [Value3] RETURN FORMAT( CALCULATE( [OEE %Tgt], 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ), "0.#####", "en-US" ), ";", [Value1], ASC )
+            & CONCATENATEX( PStart, VAR s = [Value2] VAR e = [Value3] RETURN CALCULATE( FORMAT( [OEE %Tgt], "0.#####", "en-US" ) & "," & FORMAT( [OEE], "0.#####", "en-US" ) & "," & FORMAT( [OEE Target], "0.#####", "en-US" ) & "," & FORMAT( [Scored Shifts], "0", "en-US" ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ), ";", [Value1], ASC )
             & "|" & [PVA] & ";" & CONCATENATEX( PStart, VAR s = [Value2] VAR e = [Value3] RETURN CALCULATE( [PVA], 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ), ";", [Value1], ASC )
     VAR Teams =
         CALCULATETABLE(
