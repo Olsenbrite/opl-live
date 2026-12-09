@@ -119,14 +119,9 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;bor
 .panel svg text{font-family:var(--hud)}
 .ring{max-width:230px;margin:0 auto}
 :root{--vs:#818CF8}
-.attr{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;min-height:34px}
-.attr span{font-family:var(--hud);font-size:12px;letter-spacing:.08em;color:var(--text2)}
 .trk{position:relative;height:8px;background:var(--line)}
-.trk div{height:100%;background:var(--cyan)}
 .trk::after{content:"";position:absolute;left:80%;top:-6px;width:2px;height:20px;background:var(--text2)}
-.trk em{position:absolute;top:-8px;width:3px;height:24px;margin-left:-1px;background:var(--vs)}
-.attr b{font-family:var(--hud);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
-.attr b small,.tile small{font-size:.8em;font-weight:600;color:var(--vs)}
+.tile small{font-size:.8em;font-weight:600;color:var(--vs)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{padding:10px 12px;background:rgba(18,25,38,.6);border:1px solid var(--line);border-radius:10px}
 .tile span{display:block;font-family:var(--hud);font-size:11px;letter-spacing:.08em;color:var(--text2)}
@@ -165,7 +160,7 @@ li.relstart{border-top:2px dashed rgba(251,113,133,.7)}
 @keyframes draw{from{stroke-dashoffset:var(--c)}}
 .anim li:nth-child(-n+16){animation:up .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}
 .detail{animation:up .28s ease-out both}
-.bar div,.anim .trk div{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.bar div{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
 .anim .panel,.anim .plate,.anim .pick,.anim .tile,.anim-s .card{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
 .anim .panel:nth-of-type(2){animation-delay:.06s}.anim .panel:nth-of-type(3){animation-delay:.12s}.anim .panel:nth-of-type(4){animation-delay:.18s}.anim .panel:nth-of-type(5){animation-delay:.24s}
 .anim-s .card:nth-child(2){animation-delay:.05s}.anim-s .card:nth-child(3){animation-delay:.1s}.anim-s .card:nth-child(n+4){animation-delay:.15s}
@@ -556,7 +551,7 @@ function detail(o) {
     ${stat('UPTIME', o.upPct, `${o.up == null ? '--' : o.up.toFixed(1)} h`)}
     ${o.spdPct == null ? '' : stat('SPEED', o.spdPct, `${pct(o.spdPct)} rated`)}
     ${dig('sbo', 'SBO')}${dig('qbo', 'QBO')}${dig('tag', 'TAG')}
-    <div class="facts">#${o.rank} of ${D.ops.length} overall · ${o.shifts} scored shifts<br>Machine ${esc(o.m)} · ${esc(o.line)} · ${esc(o.shift)} shift<br>Bars show % of target.<br>Digital bars show months on target.</div>
+    <div class="facts">#${o.rank} of ${D.ops.length} overall · ${o.shifts} scored shifts<br>${esc(o.m)} · ${esc(o.line)} · ${esc(o.shift)} shift<br>Bars show % of target.<br>Digital bars show months on target.</div>
     <div class="acts"><a class="pin go" style="display:inline-grid;place-items:center;text-decoration:none" href="${opHref(o.n)}">Full profile &amp; compare ›</a>
     <button class="pin" data-pin="${esc(o.n)}" aria-pressed="${!!stars[o.n]}">${starSvg(stars[o.n])} ${stars[o.n] ? 'Starred' : 'Star'}</button></div>
   </div>`;
@@ -752,11 +747,6 @@ function coreRing(a, b, g) {   // g: gold tier, the arc and rank turn gold
     <text x="100" y="${y + 34}" text-anchor="middle" font-size="13" font-weight="600" fill="${rankCol}">RANK ${a.rank} OF ${D.ops.length}</text>` +
     (b ? `<text x="100" y="${y + 51}" text-anchor="middle" font-size="13" font-weight="600" fill="#818CF8">RANK ${b.rank}</text>` : '') + '</svg>';
 }
-const ORDER = [0, 5, 3, 2, 1, 4];   // bars and tiles: OEE, UPTIME, SPEED, SBO, QBO, TAG
-function attrs(a, b) {   // 125% scale like the radar; the tick is the target
-  return ORDER.map(i => { const [n, f] = AX[i], v = f(a), w = b && f(b);
-    return `<div class="attr"><span>${n}</span><div class="trk"><div style="width:${cl(v) * 80}%"></div>${w != null && b ? `<em style="left:${cl(w) * 80}%"></em>` : ''}</div><b>${pct(v)}${b ? ` <small>${pct(w)}</small>` : ''}</b></div>` }).join('');
-}
 function tiles(a, b) {
   const n0 = v => v == null ? '--' : Math.round(v), T = o => [
     ['OEE %', o.oee * 100, o.tgt * 100], ['UPTIME HRS / SHIFT', o.up, o.upT], ['SPEED % OF RATED', o.spdPct == null ? null : o.spdPct * 100, 100],
@@ -935,7 +925,7 @@ function renderOp(name, vs) {
   const tr = tier(a.rank, D.ops.length), g = !!tr, H = b && h2hData(a, b);
   const TL = {r1: 'LEAGUE LEADER', r2: 'TOP 3', r3: 'TOP 3', elite: 'TOP 10%'}, tl = timeline(a, b);
   $('v-op').innerHTML = `${missing ? `<div class="empty" style="margin-top:12px">${esc(name)} is not in the current standings. Showing ${esc(a.n)} instead.</div>` : ''}
-    <div class="plate${g ? ' goldp' : ''}">${avatar}<div style="flex:1;min-width:0"><h2>${esc(a.n)}</h2>${g ? `<p class="tl">#${a.rank} · ${TL[tr]}</p>` : ''}<p>Machine ${esc(a.m)} · ${esc(a.line)} · ${esc(a.shift)} shift</p></div>
+    <div class="plate${g ? ' goldp' : ''}">${avatar}<div style="flex:1;min-width:0"><h2>${esc(a.n)}</h2>${g ? `<p class="tl">#${a.rank} · ${TL[tr]}</p>` : ''}<p>${esc(a.m)} · ${esc(a.line)} · ${esc(a.shift)} shift</p></div>
       <button class="starbtn" id="opstar" aria-pressed="${!!stars[a.n]}" aria-label="${stars[a.n] ? 'Remove star' : 'Star this operator'}">${starSvg(stars[a.n])}</button></div>
     <div class="pick"><button class="pkb" data-pick="a" data-label="Pick operator" aria-haspopup="dialog"><span>OPERATOR</span><b>${esc(a.n)}</b></button>
       <button class="pkb${b ? ' vs' : ''}" data-pick="b" data-label="Compare with" aria-haspopup="dialog"><span>COMPARE WITH</span><b>${b ? esc(b.n) : 'No comparison'}</b></button></div>
@@ -949,7 +939,6 @@ function renderOp(name, vs) {
     <div class="panel"><h3>PERFORMANCE VS TARGET</h3>${radar(a, b)}</div>
     ${tl ? `<div class="panel"><h3>SEASON TIMELINE · RANK BY WEEK</h3>${tl}</div>` : ''}
     <div class="panel"><h3>LAST 8 WEEKS · OEE % OF TARGET</h3>${strip(a, b)}</div>
-    <div class="panel"><h3>ATTRIBUTES · % OF TARGET</h3>${attrs(a, b)}</div>
     <div class="panel" style="background:none;border:0;padding:0"><h3>ACTUAL / TARGET</h3><div class="tiles">${tiles(a, b)}</div></div>
     ${note(`${a.shifts} scored shifts this season.`, 'Digital scores (SBO, QBO, Tag) show months on target.')}`;
   $('v-op').querySelectorAll('[data-pick]').forEach(el => { const isA = el.dataset.pick === 'a';
