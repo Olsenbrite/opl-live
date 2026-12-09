@@ -40,6 +40,15 @@ jobs:
         if: steps.feed.outputs.changed != 'false'
         with:
           path: site
+      - id: first
+        if: steps.feed.outputs.changed != 'false'
+        continue-on-error: true   # deploy sometimes can't yet see the artifact just uploaded ("No artifacts named github-pages"); retried below
+        uses: actions/deploy-pages@v4
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
+      - id: retry
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
       - id: deployment
         if: steps.feed.outputs.changed != 'false'
-        uses: actions/deploy-pages@v4
+        run: echo "page_url=${{ steps.first.outputs.page_url || steps.retry.outputs.page_url }}" >> "$GITHUB_OUTPUT"
