@@ -30,6 +30,18 @@ h1{font-family:var(--hud);font-weight:600;font-size:22px;letter-spacing:.04em;li
 h1::after{content:"";display:block;width:64px;height:2px;margin-top:5px;background:linear-gradient(90deg,var(--goldLight),var(--gold),transparent)}
 #asof{margin-top:6px;font-size:12px;color:#A5F3FC}
 #asof.stale{color:var(--loss)}
+.introbtn{margin-left:auto;flex:none;position:relative;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--cyanDeep);border-radius:20px;color:var(--cyan);font-family:var(--hud);font-size:12px;letter-spacing:.1em}
+.introbtn svg{width:10px;height:10px;fill:currentColor}
+.introbtn.new::after{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.introcard{display:flex;align-items:stretch;margin-top:12px;background:var(--s2);border:1px solid rgba(34,211,238,.35);border-radius:6px;overflow:hidden}
+.ic-play{flex:1;display:flex;align-items:center;gap:12px;padding:8px;text-align:left;font-size:13px;color:var(--text2)}
+.ic-play img{flex:none;width:96px;height:54px;object-fit:cover;border-radius:4px}
+.ic-play b{display:block;font-family:var(--hud);font-size:15px;letter-spacing:.06em;color:var(--text)}
+.ic-x{flex:none;min-width:44px;font-size:22px;color:var(--muted)}
+#intro{margin:auto;padding:0;width:min(96vw,960px);max-width:none;background:#000;border:1px solid var(--line);border-radius:10px;overflow:visible}
+#intro::backdrop{background:rgba(0,0,0,.88)}
+#intro video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px}
+#intro .ic-x{position:absolute;right:0;bottom:calc(100% + 6px);min-height:44px;color:var(--text)}
 
 
 .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
@@ -387,9 +399,14 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
     <h1>OPERATOR PREMIER LEAGUE</h1>
     <div id="asof" role="status">Loading standings…</div>
   </div>
+  <button class="introbtn" id="introbtn" aria-label="Watch the intro film, 1 minute 26"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>INTRO</button>
 </header>
 <main>
   <section id="v-league">
+    <div class="introcard" id="introcard" hidden>
+      <button class="ic-play" id="introplay"><img src="intro.jpg" alt="" width="96" height="54"><span><b>New to OPL?</b>See how the league works · 1:26</span></button>
+      <button class="ic-x" id="introno" aria-label="Dismiss the intro film">×</button>
+    </div>
     <div class="chips" id="period" role="group" aria-label="Period"></div>
     <div class="chips" id="lines" role="group" aria-label="Line"></div>
     <div class="chips" id="shifts" role="group" aria-label="Shift"></div>
@@ -425,6 +442,7 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
   <i class="nink" aria-hidden="true"></i>
 </nav>
 <div id="toast" role="status"></div>
+<dialog id="intro" aria-label="OPL intro film"><button class="ic-x" id="introx" aria-label="Close the film">×</button><video id="introv" controls playsinline preload="none" poster="intro.jpg" src="intro.mp4"></video></dialog>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1114,6 +1132,15 @@ async function load() {
 route(); load();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loaded > 5 * 60e3) load() });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Intro film: a one-time card on first visit; the INTRO button in the header keeps it one tap away after that.
+const introSeen = () => { store.set('opl-intro', '1'); $('introcard').hidden = true; $('introbtn').classList.remove('new') };
+$('introbtn').onclick = $('introplay').onclick = () => { introSeen(); $('intro').showModal(); $('introv').play().catch(() => {}) };
+$('introno').onclick = introSeen;
+$('introx').onclick = () => $('intro').close();
+$('intro').onclick = e => { if (e.target === $('intro')) $('intro').close() };   // tap outside the film closes it
+$('intro').onclose = () => $('introv').pause();
+if (!store.get('opl-intro')) { $('introcard').hidden = false; $('introbtn').classList.add('new') }
 </script>
 </body>
 </html>
