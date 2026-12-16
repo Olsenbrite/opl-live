@@ -10,14 +10,14 @@
 <script>   // theme before the first paint: the saved choice, else the phone's own setting
 { let t; try { t = localStorage.getItem('opl-theme') } catch {}
   t = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  document.documentElement.dataset.theme = t; if (t === 'light') document.querySelector('[name=theme-color]').content = '#E9EEF5' }
+  document.documentElement.dataset.theme = t; if (t === 'light') document.querySelector('[name=theme-color]').content = '#0B1B57' }
 </script>
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#05070B;--s1:#080B11;--s2:#0D121B;--s3:#121926;--line:#1F2A3B;--text:#E6EDF7;--text2:#9AA8BC;--muted:#7C8AA0;
+:root{--bg:#05070B;--bar:var(--bg);--s1:#080B11;--s2:#0D121B;--s3:#121926;--line:#1F2A3B;--text:#E6EDF7;--text2:#9AA8BC;--muted:#7C8AA0;
   --cyan:#22D3EE;--cyanDeep:#0E7490;--gold:#E0B04A;--goldLight:#F3D488;--win:#34D399;--draw:#FBBF24;--loss:#FB7185;--vs:#818CF8;
   /* fills keep their colour in both themes; the plain names above are also used as text */
   --goldF:#E0B04A;--winF:#34D399;--drawF:#FBBF24;--lossF:#FB7185;--ink:#080B11;--onCyan:#080B11;--goldHi:#FFF1C4;--goldSoft:#EADFC4;
@@ -31,17 +31,20 @@
   --cham:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
   --hud:Bahnschrift,'DIN Alternate','Roboto Condensed',sans-serif-condensed,system-ui,sans-serif;
   --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:dark}
-/* light: a daylight control room. White plates on cool grey, deep cyan and dark gold where they are text, the same bright medals where they are fills */
-:root[data-theme=light]{--bg:#E9EEF5;--s1:#F4F7FB;--s2:#FFFFFF;--s3:#F4F7FB;--line:#C3CEDC;--text:#0B1422;--text2:#42526A;--muted:#56657B;
-  --cyan:#0B6E86;--cyanDeep:#3A9DB5;--gold:#8F5F00;--goldLight:#6F4700;--win:#04724F;--draw:#8A5A00;--loss:#AC1033;
-  --onCyan:#FFFFFF;--goldHi:#5A3A00;--goldSoft:#54431C;
-  --sel:#D2EDF4;--alt:#F5F8FC;--edge:rgba(11,110,134,.4);--asof:#0B5F74;--panel:rgba(255,255,255,.92);--navbg:rgba(255,255,255,.97);--tabbg:rgba(233,238,245,.97);--scrim:rgba(20,32,52,.5);--toastbg:#FFFFFF;
-  --r1:linear-gradient(100deg,#F9DF9A,#FFF0C6 45%,#FBE6B0);--r2:linear-gradient(100deg,#D6DEE8,#EFF3F8 50%,#E1E8F0);--r3:linear-gradient(100deg,#F0C9AA,#FBE9DC 50%,#F4D9C5);
-  --r2t:#1E2B3D;--r3t:#663010;--rk2:linear-gradient(160deg,#DCE4ED,#A9B7C7);--rk2t:#16202F;--rk3:linear-gradient(160deg,#EBB891,#CB8A5A);--rk3t:#2E1406;
-  --b0:linear-gradient(90deg,#5FB9CC,#0B6E86);--b1:linear-gradient(90deg,#D9A93F,#8F5F00);--b2:linear-gradient(90deg,#A9B7C7,#4B5B70);--b3:linear-gradient(90deg,#D99A6C,#8A4A22);
-  --goldUp:#075C41;--goldDown:#9A1030;--fire:#96380A;--foil:rgba(255,255,255,.75);--glow:none;--glowC:none;
-  --awMid:rgba(255,255,255,.75);--awT:linear-gradient(180deg,#8A5A00,#6B4300 50%,#4A2E00);--gr0:#F0C75E;--gr1:#8F5F00;--goldSel:linear-gradient(160deg,#FFEFC2,#F8DC94);--vs:#4A3FD1;
-  --splash:radial-gradient(circle at 50% 42%,#C6E7EF 0,#E9EEF5 62%);--rvbg:radial-gradient(circle at 50% 38%,#FFE6A3,#F3EFE4 65%);--sheetsh:0 -12px 40px rgba(20,32,52,.25);color-scheme:light}
+/* light: match day. Navy header, white cards, royal blue for what is selected, gold for winners */
+:root[data-theme=light]{--bg:#F2F4F9;--bar:#0B1B57;--s1:#F5F7FC;--s2:#FFFFFF;--s3:#FFFFFF;--line:#D9DEEA;--text:#0D1B4C;--text2:#48537A;--muted:#5C668A;
+  --cyan:#1F45D1;--cyanDeep:#8FA4EE;--gold:#8F5F00;--goldLight:#7A5000;--win:#067647;--draw:#8A5A00;--loss:#B00D40;--vs:#B0147F;
+  --goldF:#F7B92B;--onCyan:#FFFFFF;--goldHi:#5A3A00;--goldSoft:#54431C;
+  --sel:#E3E9FF;--alt:#F8F9FD;--edge:rgba(31,69,209,.32);--panel:#FFFFFF;--navbg:rgba(255,255,255,.97);--tabbg:rgba(242,244,249,.97);--scrim:rgba(11,27,87,.5);--toastbg:#FFFFFF;
+  --r1:linear-gradient(100deg,#FFC940,#FFE08A 55%,#FFD35C);--r2:linear-gradient(100deg,#D3DAE8,#EEF1F7 55%,#DDE3EE);--r3:linear-gradient(100deg,#F2BE97,#FBE3D1 55%,#F5CFB2);
+  --r2t:#16244F;--r3t:#5C2A0C;--rk2:linear-gradient(160deg,#D5DCE9,#A3B0C8);--rk2t:#0D1B4C;--rk3:linear-gradient(160deg,#EDB081,#CC8450);--rk3t:#2E1406;
+  --b0:linear-gradient(90deg,#6F8BF0,#1F45D1);--b1:linear-gradient(90deg,#3350B8,#0B1B57);--b2:linear-gradient(90deg,#8E9CB8,#3D4B74);--b3:linear-gradient(90deg,#D99A6C,#8A4A22);
+  --goldUp:#05502F;--goldDown:#8F0B33;--fire:#B23A06;--foil:rgba(255,255,255,.7);--glow:none;--glowC:none;
+  --gr0:#FFC940;--gr1:#B87A00;--goldSel:linear-gradient(180deg,#FFD35C,#F7B92B);--sheetsh:0 -12px 40px rgba(11,27,87,.28);color-scheme:light}
+/* the header, splash, award cards and award reveal stay navy and gold in light mode */
+:root[data-theme=light] :is(body>header,#splash,.aw,#rv){--bg:#0B1B57;--s2:#12246B;--line:#33478F;--text:#FFFFFF;--text2:#C3CDF0;--muted:#A3B0DC;--cyan:#A9BBFF;--cyanDeep:#6F86D6;--asof:#D5DDFB;--loss:#FDA4AF;
+  --gold:#F7C548;--goldLight:#FFD97A;--goldHi:#FFF1C4;--awMid:rgba(18,36,107,.5);--splash:radial-gradient(circle at 50% 42%,#24409F 0,#0B1B57 62%);--rvbg:radial-gradient(circle at 50% 38%,#2A47AD,#0B1B57 65%);color:var(--text)}
+:root[data-theme=light] :is(.r1,.tm.lead){--goldLight:#0D1B4C;--goldSoft:#33384F;--muted:#33384F;--win:#05502F;--loss:#8F0B33}   /* navy on gold */
 *{box-sizing:border-box;margin:0}
 html{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-text-size-adjust:100%;
   overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}   /* app, not page: no pinch or double-tap zoom, no bounce or pull-to-refresh, nothing slides off the side */
@@ -421,7 +424,6 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .rv-t{margin-top:14px;font-family:var(--hud);font-weight:600;font-size:14px;letter-spacing:.3em;color:var(--gold);animation:fade .5s .3s both}
 .rv-d{margin-top:4px;font-size:12px;letter-spacing:.08em;color:var(--text2);animation:fade .5s .4s both}
 .rv-n{margin-top:16px;font-family:var(--hud);font-weight:700;font-size:clamp(30px,10vw,48px);line-height:1.1;letter-spacing:.04em;text-transform:uppercase;color:var(--goldLight);text-shadow:0 0 18px rgba(243,212,136,.55),0 2px 0 #7A5418}
-[data-theme=light] .rv-n{text-shadow:none}[data-theme=light] .tm.lead{background:var(--r1)}[data-theme=light] .aw b{filter:none}[data-theme=light] .aw{box-shadow:0 2px 14px rgba(143,95,0,.18)}
 .rv-n .w{display:inline-block;white-space:nowrap}
 .rv-n .w span{display:inline-block;animation:letter .5s cubic-bezier(.2,.9,.25,1.3) both}
 @keyframes letter{from{opacity:0;transform:translateY(.5em) scale(.6)}}
@@ -437,6 +439,16 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .toast{pointer-events:auto;display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--gold);border-radius:22px;background:var(--toastbg);color:var(--goldLight);font-family:var(--hud);font-size:14px;letter-spacing:.04em;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.55),0 0 16px rgba(224,176,74,.25);animation:toast .35s cubic-bezier(.2,.8,.2,1) both;transition:opacity .3s,transform .3s}
 .toast.out{opacity:0;transform:translateY(20px)}
 @keyframes toast{from{opacity:0;transform:translateY(20px)}}
+/* light mode: solid fills where dark mode glows */
+[data-theme=light] body{overflow-x:visible}   /* html clips; the header band runs the full width of the window */
+[data-theme=light] body>header{border-bottom:0;border-image:linear-gradient(180deg,var(--bar),#1A3592) fill 0//0 100vw}
+[data-theme=light] .chip[aria-pressed=true]{color:#fff}[data-theme=light] .chip[aria-pressed=true]::before{background:linear-gradient(180deg,#3159E6,var(--cyan))}
+[data-theme=light] .chip[aria-pressed=true] .tk{border-color:#fff;background-image:linear-gradient(#fff,#fff)}
+[data-theme=light] #metric .chip[aria-pressed=true]{background:#C98A00;color:var(--text)}
+[data-theme=light] :is(.hc,.rc,.card,.tm,.tile,.panel,.thead+ol){box-shadow:0 1px 3px rgba(13,27,76,.07)}
+[data-theme=light] .aw{background:linear-gradient(150deg,#2A4BC4,#0B1B57 75%) padding-box,linear-gradient(135deg,#FFE9A8,#F7B92B 30%,#B87A00 55%,#FFD97A 78%,#C98A00) border-box;box-shadow:0 4px 14px rgba(11,27,87,.25)}[data-theme=light] .aw img{opacity:.4}
+[data-theme=light] li:is(.r1,.r2,.r3) .detail{background:var(--s2)}[data-theme=light] .pin.go.go.go{background:#1F45D1;border-color:#1F45D1;color:#fff}
+[data-theme=light] .tm.lead{background:var(--r1)}[data-theme=light] .tm.lead .trk{background:rgba(13,27,76,.18)}[data-theme=light] .tm.lead .trk i{background:var(--b1)}
 @media (prefers-reduced-motion:no-preference){
   .row,.card,.chip,.perb,.pin,.tm,.rc,.hc,.aw,.pkb,.share,.starbtn,.sh-x,.rv-b a,.rv-b button{transition:transform .12s ease-out}
   .row:active,.card:active,.chip:active,.perb:active,.pin:active,.tm:active,.rc:active,.hc:active,.aw:active,.pkb:active,.share:active,.starbtn:active,.sh-x:active,.rv-b a:active,.rv-b button:active,.toast:active{transform:scale(.97)}}
@@ -540,7 +552,7 @@ const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z"/></svg>';
 const isLight = () => document.documentElement.dataset.theme === 'light', tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();   // tok: a theme colour for the canvases
 function setTheme(t) {
-  document.documentElement.dataset.theme = t; document.querySelector('[name=theme-color]').content = tok('--bg');
+  document.documentElement.dataset.theme = t; document.querySelector('[name=theme-color]').content = tok('--bar');
   const b = $('themebtn'), to = t === 'light' ? 'dark' : 'light'; b.innerHTML = (t === 'light' ? MOON : SUN) + to.toUpperCase(); b.setAttribute('aria-label', `Switch to ${to} mode`);
 }
 setTheme(document.documentElement.dataset.theme);
@@ -868,7 +880,7 @@ function reveal() {   // once per phone per new award; the month wins when both 
 function confetti(cv) {   // one canvas, ~120 pieces, ~2.5 s, then the canvas is removed; returns a stop function
   if (still || !cv.getContext) { cv.remove(); return () => {} }
   const x = cv.getContext('2d'), r = Math.min(devicePixelRatio || 1, 2), W = cv.width = innerWidth * r, H = cv.height = innerHeight * r;
-  const C = isLight() ? ['#E0B04A', '#C9952F', '#8F5F00', '#0B6E86', '#3A9DB5'] : ['#E0B04A', '#F3D488', '#FFF1C4', '#22D3EE', '#E6EDF7'], t0 = performance.now();
+  const C = ['#E0B04A', '#F3D488', '#FFF1C4', '#22D3EE', '#E6EDF7'], t0 = performance.now();
   const P = Array.from({length: 120}, () => ({x: W / 2, y: H * .36, vx: (Math.random() - .5) * 18 * r, vy: (-Math.random() * 15 - 4) * r, a: Math.random() * 6.3, va: (Math.random() - .5) * .4, s: (5 + Math.random() * 5) * r, c: C[Math.random() * 5 | 0]}));
   let id = 0;
   const step = t => { const k = (t - t0) / 2500; x.clearRect(0, 0, W, H); if (k >= 1) { cv.remove(); return }
@@ -1053,11 +1065,11 @@ function sharePng(file, title, paint) {   // 1080x1350 PNG card: share sheet whe
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   const lin = (y0, y1, stops) => { const g = x.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g };
-  const T = Object.fromEntries(['text', 'text2', 'muted', 'cyan', 'vs', 'gold', 'goldLight', 'line', 'bg'].map(k => [k, tok('--' + k)])), lt = isLight(); T.card = lt ? '#FFFFFF' : 'rgba(18,25,38,.85)';   // the share card follows the theme in use
-  x.fillStyle = lin(0, H, lt ? [[0, '#FFFFFF'], [.5, '#EFF3F8'], [1, '#DFE6EF']] : [[0, '#0C1824'], [.5, '#070B12'], [1, '#04060A']]); x.fillRect(0, 0, W, H);
-  const glow = x.createRadialGradient(W / 2, 90, 0, W / 2, 90, 620); glow.addColorStop(0, `rgba(224,176,74,${lt ? .32 : .2})`); glow.addColorStop(1, 'rgba(224,176,74,0)');
+  const T = Object.fromEntries(['text', 'text2', 'muted', 'cyan', 'vs', 'gold', 'goldLight', 'line', 'bg'].map(k => [k, tok('--' + k)])), lt = isLight(); T.card = lt ? '#FFFFFF' : 'rgba(18,25,38,.85)'; if (lt) T.goldLight = T.text;   // the share card follows the theme in use
+  x.fillStyle = lin(0, H, lt ? [[0, '#FFFFFF'], [.5, '#F2F4F9'], [1, '#DDE4F8']] : [[0, '#0C1824'], [.5, '#070B12'], [1, '#04060A']]); x.fillRect(0, 0, W, H);
+  const glow = x.createRadialGradient(W / 2, 90, 0, W / 2, 90, 620); glow.addColorStop(0, `rgba(224,176,74,${lt ? .22 : .2})`); glow.addColorStop(1, 'rgba(224,176,74,0)');
   x.fillStyle = glow; x.fillRect(0, 0, W, H);
-  x.strokeStyle = lt ? 'rgba(66,82,106,.05)' : 'rgba(154,168,188,.045)'; x.lineWidth = 2;
+  x.strokeStyle = lt ? 'rgba(13,27,76,.04)' : 'rgba(154,168,188,.045)'; x.lineWidth = 2;
   for (let i = -H; i < W; i += 36) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke() }   // fine diagonal texture
   const gold = x.createLinearGradient(0, 0, W, 0); const [g0, g1] = lt ? ['#8F5F00', '#D9A93F'] : ['#9A6B1F', '#F3D488']; gold.addColorStop(0, g0); gold.addColorStop(.5, g1); gold.addColorStop(1, g0);
   const K = {
