@@ -1,0 +1,86 @@
+    // TEST ONLY: the new scoring measures, for a Desktop model that still has the old ones (export.py --defs). Delete once the model has them.
+    // Model measures do not see these overrides, so everything the feeds read on the way to Points and rank is repeated here.
+    MEASURE _Measure[SBO Target] =
+        VAR Cap = [Digital Cap Date]
+        VAR FirstMonth = CALCULATE( MIN( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[SBO Count] > 0 )
+        VAR LastMonth = CALCULATE( MAX( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[SBO Count] > 0 )
+        RETURN CALCULATE( DISTINCTCOUNT( 'date_dim'[Year-Month] ), KEEPFILTERS( 'date_dim'[Date] >= FirstMonth && 'date_dim'[Date] <= MIN( Cap, EOMONTH( LastMonth, 0 ) ) ) )
+    MEASURE _Measure[QBO Target] =
+        VAR Cap = [Digital Cap Date]
+        VAR FirstMonth = CALCULATE( MIN( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[QBO Count] > 0 )
+        VAR LastMonth = CALCULATE( MAX( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[QBO Count] > 0 )
+        RETURN CALCULATE( DISTINCTCOUNT( 'date_dim'[Year-Month] ), KEEPFILTERS( 'date_dim'[Date] >= FirstMonth && 'date_dim'[Date] <= MIN( Cap, EOMONTH( LastMonth, 0 ) ) ) )
+    MEASURE _Measure[Tag Target] =
+        VAR Cap = [Digital Cap Date]
+        VAR FirstMonth = CALCULATE( MIN( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[Tag Count] > 0 )
+        VAR LastMonth = CALCULATE( MAX( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[Tag Count] > 0 )
+        RETURN CALCULATE( DISTINCTCOUNT( 'date_dim'[Year-Month] ), KEEPFILTERS( 'date_dim'[Date] >= FirstMonth && 'date_dim'[Date] <= MIN( Cap, EOMONTH( LastMonth, 0 ) ) ) )
+    MEASURE _Measure[Kaizen Target] =
+        VAR Cap = [Digital Cap Date]
+        VAR FirstMonth = CALCULATE( MIN( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[Kaizen Count] > 0 )
+        VAR LastMonth = CALCULATE( MAX( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[Kaizen Count] > 0 )
+        RETURN CALCULATE( DISTINCTCOUNT( 'date_dim'[Year-Month] ), KEEPFILTERS( 'date_dim'[Date] >= FirstMonth && 'date_dim'[Date] <= MIN( Cap, EOMONTH( LastMonth, 0 ) ) ) )
+    MEASURE _Measure[AM Target] =
+        VAR Cap = [Digital Cap Date]
+        VAR FirstMonth = CALCULATE( MIN( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[AM Count] > 0 )
+        VAR LastMonth = CALCULATE( MAX( Tag_QBO_SBO[YearMonthKey] ), REMOVEFILTERS(), Tag_QBO_SBO[AM Count] > 0 )
+        RETURN CALCULATE( DISTINCTCOUNT( 'date_dim'[Year-Month] ), KEEPFILTERS( 'date_dim'[Date] >= FirstMonth && 'date_dim'[Date] <= MIN( Cap, EOMONTH( LastMonth, 0 ) ) ) )
+    MEASURE _Measure[Kaizen Points] =
+        VAR Cap = [Digital Cap Date]
+        VAR Months = FILTER( VALUES( 'date_dim'[Month Start] ), 'date_dim'[Month Start] <= Cap )
+        RETURN COALESCE( CALCULATE( SUMX( SUMMARIZE( Tag_QBO_SBO, Tag_QBO_SBO[Operator], Tag_QBO_SBO[YearMonthKey] ), CALCULATE( MAX( Tag_QBO_SBO[Kaizen] ) ) ), REMOVEFILTERS( 'date_dim' ), TREATAS( Months, Tag_QBO_SBO[YearMonthKey] ), KEEPFILTERS( Tag_QBO_SBO[Scored] = TRUE() ) ), 0 )
+    MEASURE _Measure[Kaizen %Tgt] = DIVIDE( [Kaizen Points], [Kaizen Target] )
+    MEASURE _Measure[Kaizen Done] =
+        VAR Months = FILTER( VALUES( 'date_dim'[Month Start] ), 'date_dim'[Month Start] <= TODAY() )
+        RETURN COALESCE( CALCULATE( SUMX( SUMMARIZE( Tag_QBO_SBO, Tag_QBO_SBO[Operator], Tag_QBO_SBO[YearMonthKey] ), CALCULATE( MAX( Tag_QBO_SBO[Kaizen Count] ) ) ), REMOVEFILTERS( 'date_dim' ), TREATAS( Months, Tag_QBO_SBO[YearMonthKey] ), KEEPFILTERS( Tag_QBO_SBO[Scored] = TRUE() ) ), 0 )
+    MEASURE _Measure[AM Points] =
+        VAR Cap = [Digital Cap Date]
+        VAR Months = FILTER( VALUES( 'date_dim'[Month Start] ), 'date_dim'[Month Start] <= Cap )
+        RETURN COALESCE( CALCULATE( SUMX( SUMMARIZE( Tag_QBO_SBO, Tag_QBO_SBO[Operator], Tag_QBO_SBO[YearMonthKey] ), CALCULATE( MAX( Tag_QBO_SBO[AM] ) ) ), REMOVEFILTERS( 'date_dim' ), TREATAS( Months, Tag_QBO_SBO[YearMonthKey] ), KEEPFILTERS( Tag_QBO_SBO[Scored] = TRUE() ) ), 0 )
+    MEASURE _Measure[AM %Tgt] = DIVIDE( [AM Points], [AM Target] )
+    MEASURE _Measure[AM Done] =
+        VAR Months = FILTER( VALUES( 'date_dim'[Month Start] ), 'date_dim'[Month Start] <= TODAY() )
+        RETURN COALESCE( CALCULATE( SUMX( SUMMARIZE( Tag_QBO_SBO, Tag_QBO_SBO[Operator], Tag_QBO_SBO[YearMonthKey] ), CALCULATE( MAX( Tag_QBO_SBO[AM Count] ) ) ), REMOVEFILTERS( 'date_dim' ), TREATAS( Months, Tag_QBO_SBO[YearMonthKey] ), KEEPFILTERS( Tag_QBO_SBO[Scored] = TRUE() ) ), 0 )
+    MEASURE _Measure[SBO %Tgt] = DIVIDE( [SBO Points], [SBO Target] )
+    MEASURE _Measure[QBO %Tgt] = DIVIDE( [QBO Points], [QBO Target] )
+    MEASURE _Measure[Tag %Tgt] = DIVIDE( [Tag Points], [Tag Target] )
+    MEASURE _Measure[Digital %] =
+        VAR Pcts = FILTER( { [SBO %Tgt], [QBO %Tgt], [Tag %Tgt], [Kaizen %Tgt], [AM %Tgt] }, NOT ISBLANK( [Value] ) )
+        RETURN AVERAGEX( Pcts, [Value] )
+    MEASURE _Measure[Normalized SBO_TAG_QBO Points] = 3 * [Digital %]
+    MEASURE _Measure[Points] =
+        VAR OEEScore = AVERAGE( 'Daily Machine Performance'[OEE Score Bucket] )
+        VAR DigitalPct = [Digital %] * 100
+        RETURN IF( ISBLANK( DigitalPct ), OEEScore, 0.5 * OEEScore + 0.5 * DigitalPct )
+    MEASURE _Measure[Metric To Rank] =
+        VAR Opt =
+            SELECTEDVALUE( 'Performance Metric Selectors'[Performance Metric Selectors Order] )
+        RETURN
+            IF( ISBLANK( Opt ), [Points], [Selected Metric] )
+    MEASURE _Measure[Rank Value] =
+        VAR m = [Metric To Rank]
+        VAR Opt =
+            SELECTEDVALUE( 'Performance Metric Selectors'[Performance Metric Selectors Order], "Overall" )
+        VAR MinShifts = MIN( 4, CALCULATE( DISTINCTCOUNT( 'Daily Machine Performance'[DATE] ), REMOVEFILTERS( ManningJohn ) ) )
+        RETURN
+            IF(
+                NOT ISBLANK( m ) && [Scored Shifts] >= MinShifts,
+                IF( Opt = "Overall", ROUND( m, 1 ), m ) + DIVIDE( [OEE], 1000 )
+            )
+    MEASURE _Measure[League Position] =
+        IF(
+            NOT ISBLANK( [Shift Rows] ) && NOT ISBLANK( [Rank Value] ),
+            RANKX(
+                FILTER(
+                    CALCULATETABLE(
+                        VALUES( ManningJohn[OPERATOR NAME] ),
+                        REMOVEFILTERS( ManningJohn[OPERATOR NAME], ManningJohn[MACHINE NAME] )
+                    ),
+                    NOT ISBLANK( [Shift Rows] ) && NOT ISBLANK( [Rank Value] )
+                ),
+                [Rank Value],
+                ,
+                DESC,
+                Skip
+            )
+        )

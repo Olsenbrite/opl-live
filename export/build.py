@@ -1,9 +1,11 @@
-"""Turn the feed text (one value from export/feed.dax) into site/data.json. Used by export.py on the PC and by the GitHub workflow.
-Usage: python build.py <feed.txt | GitHub event .json> <out data.json>"""
+"""Turn the feed text (one value from export/feed.dax) into site/data.json, and the daily text (export/days.dax) into site/days.json.
+Used by export.py on the PC and by the GitHub workflow.
+Usage: python build.py <feed.txt | GitHub event .json> <out data.json | out days.json>"""
 import json, sys, datetime, os
 
 FIELDS = 'n rank pts oee tgt up upT dig m line shift form shifts oeePct upPct spdPct sboDone sboDue sboPct qboDone qboDue qboPct tagDone tagDue tagPct wk'.split()
 EXTRA = 'per f20 rh ls'.split()                               # date-filter windows, last 20 shifts, weekly rank history, latest shift
+NEW = 'kzDone kzDue kzPct amDone amDue amPct'.split()         # Kaizen and AM (the 50/10/10/10/10/10 scoring); older feeds end before these
 num = lambda v, d=5: round(float(v), d) if v != '' else None
 
 def week(s):                                              # "shifts,run,OEE % of target" -> [5, 5, 1.151]; '' -> None (no shift that week)
@@ -23,8 +25,8 @@ def parse(text):
     ops = []
     for l in lines:
         f = l.split('|')
-        assert len(f) in (len(FIELDS), len(FIELDS) + 1, len(FIELDS) + len(EXTRA)), 'feed line has the wrong number of fields'
-        r = dict(zip(FIELDS + EXTRA, f))
+        assert len(f) in (len(FIELDS), len(FIELDS) + 1, len(FIELDS + EXTRA), len(FIELDS + EXTRA + NEW)), 'feed line has the wrong number of fields'
+        r = dict(zip(FIELDS + EXTRA + NEW, f))
         o = {
             'n': r['n'], 'rank': int(float(r['rank'])), 'pts': num(r['pts'], 1), 'oee': num(r['oee']), 'tgt': num(r['tgt']), 'up': num(r['up'], 3), 'upT': num(r['upT'], 3),
             'dig': num(r['dig']), 'm': r['m'], 'line': r['line'], 'shift': r['shift'], 'form': r['form'], 'shifts': int(float(r['shifts'])),
@@ -39,6 +41,8 @@ def parse(text):
             o['rh'] = ([int(x) if x else None for x in r['rh'].split(',')] + [None] * 8)[:8]   # oldest week first, last = now
             d, v, *m = r['ls'].split(',')
             o['ls'] = [d, num(v)] + m[:1]                 # [date, OEE % of target, machines run that day]
+        for k in ('kz', 'am'):
+            if k + 'Done' in r: o[k] = [num(r[k + 'Done'], 0), num(r[k + 'Due'], 0), num(r[k + 'Pct'])]   # due and pct None = not due this season
         ops.append(o)
     e = datetime.date.fromisoformat(end)
     sun = e - datetime.timedelta(days=(e.weekday() + 1) % 7)   # Sunday weeks, like the report
@@ -80,6 +84,7 @@ def write(text, out):
     except (OSError, ValueError): old = {}
     # daily movement arrows: the ranks of the previous shift-data day, carried until the data moves on again
     # only forward: a stale run (older data) must not become "yesterday"
+    if old.get('from') != d['from']: old = {**old, 'asOf': None, 'prevRanks': None}   # another season: its ranks are not comparable
     if old.get('asOf') and old['asOf'] < d['asOf']: d['prevAsOf'], d['prevRanks'] = old['asOf'], {o['n']: o['rank'] for o in old.get('ops', [])}
     elif old.get('prevRanks'): d['prevAsOf'], d['prevRanks'] = old['prevAsOf'], old['prevRanks']
     if {k: v for k, v in old.items() if k != 'generated'} == d:
@@ -89,8 +94,69 @@ def write(text, out):
     print(len(d['ops']), 'operators, shift data to', d['asOf'], '->', os.path.normpath(out), os.path.getsize(out), 'bytes')
     return True
 
+# ---- daily history (site/days.json) ----
+METRICS = 'sbo qbo tag kz am'.split()
+MIN_SHIFTS = 4                                            # the 4 in the model's [Rank Value]
+RULE = ('Ranked with rows >= min(minShifts, days in the range on which anybody has a scored shift = days of teams.all.ALL in the range). '
+        'rows counts machine-shifts: two machines on one day count as 2. Rank by points rounded to 1 decimal, then by oee.')
+iso = datetime.date.fromisoformat
+
+def parse_days(text):
+    """Feed text -> (from, window start, window end, due, {name: [hits, season rows, days]}, teams); day indexes count from the season start."""
+    rows = [l for l in text.replace('\r', '').split('\n') if l]
+    start, w0, w1, due = rows[0].split('|')
+    n, off, y, m = (iso(w1) - iso(w0)).days + 1, (iso(w0) - iso(start)).days, int(start[:4]), int(start[5:7]) - 1
+    months = lambda masks: {k: [f'{y + (m + i) // 12}-{(m + i) % 12 + 1:02}' for i in range(int(v).bit_length()) if int(v) >> i & 1] for k, v in zip(METRICS, masks.split(','), strict=True)}
+    def days(s):
+        e = s.split(';')
+        assert len(e) == n, 'daily feed line has the wrong number of days'
+        return [(off + i, x.split(',')) for i, x in enumerate(e) if x]
+    ops, teams = {}, {'line': {}, 'shift': {}, 'all': {}}
+    for l in rows[1:]:
+        if l.startswith('#'):
+            kind, name, s = l[1:].split('|')
+            teams[kind.lower()][name] = [[i, int(r), int(o) / 1e4, int(t) / 1e4, int(a), int(p)] for i, (r, o, t, a, p) in days(s)]
+            continue
+        name, hits, total, usual, s = l.split('|')
+        out = []
+        for i, f in days(s):
+            assert len(f) in (4, 7), 'daily feed entry has the wrong number of fields'
+            o, u, sp, sc, t, r, sr = f if len(f) == 7 else f + [usual, 1, 1 if f[2] else 0]   # short form: one machine on the usual target
+            out.append([i, int(r), int(sc) * 10, int(o) / 1e4, int(t) / 1e4, int(u) / 100, int(sp or 0) / 1000, int(sr)])
+        ops[name] = [months(hits), int(total), out]
+    return start, w0, w1, months(due), ops, teams
+
+def merge_days(old, text):
+    """The feed's window replaces everything from its first day on; earlier days stay. A new season start drops the days before it."""
+    start, w0, w1, due, ops, teams = parse_days(text)
+    assert len(ops) >= 50 and teams['all'].get('ALL'), f'only {len(ops)} operators or no plant total: wrong model or filter?'
+    assert start <= w1 <= (datetime.date.today() + datetime.timedelta(days=1)).isoformat(), 'dates out of order'
+    first = (iso(w0) - iso(start)).days
+    if first > 0: assert old.get('to', '') >= (iso(w0) - datetime.timedelta(days=1)).isoformat(), 'days missing before the window: run export.py --seed'
+    shift = (iso(old['from']) - iso(start)).days if old else 0
+    keep = lambda rows: [[r[0] + shift] + r[1:] for r in rows if 0 <= r[0] + shift < first]
+    new = lambda rows: [r for r in rows if r[0] >= 0]     # a window that opens before the season start
+    oldOps, oldTeams = old.get('ops', {}), old.get('teams', {})
+    # operators come from the feed (everybody with a scored shift this season), so renamed or removed people go
+    d = {'from': start, 'to': w1, 'minShifts': MIN_SHIFTS, 'rule': RULE, 'due': due,
+         'ops': {n: {'d': keep(oldOps.get(n, {}).get('d', [])) + new(days), 'h': h} for n, (h, _, days) in ops.items()},
+         'teams': {k: {n: rows for n in sorted({*oldTeams.get(k, {}), *t}) if (rows := keep(oldTeams.get(k, {}).get(n, [])) + new(t.get(n, [])))} for k, t in teams.items()}}
+    # the season's row count per operator comes with every feed: a difference means a change older than the window
+    off = sum(sum(r[1] for r in d['ops'][n]['d']) != total for n, (_, total, _) in ops.items())
+    return d, off
+
+def write_days(text, out, partial=False):
+    try: old = json.load(open(out, encoding='utf-8'))
+    except FileNotFoundError: old = {}                    # a damaged file must stop the run: the history is only here
+    d, off = merge_days(old, text)
+    if off and not partial: print(f'::warning::{off} operators differ from the model before this window (late correction or renamed operator): run export.py --seed')
+    if old == d: return print('daily data unchanged')
+    with open(out + '.tmp', 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(out + '.tmp', out)
+    print(len(d['ops']), 'operators,', d['from'], 'to', d['to'], '->', os.path.normpath(out), os.path.getsize(out), 'bytes')
+
 if __name__ == '__main__':
     src = open(sys.argv[1], encoding='utf-8').read()
     if sys.argv[1].endswith('.json'): src = json.loads(src)['client_payload']['t']   # GitHub repository_dispatch event
     print(len(src), 'characters in the feed')
-    write(src, sys.argv[2])
+    (write_days if sys.argv[2].endswith('days.json') else write)(src, sys.argv[2])

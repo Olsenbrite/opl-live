@@ -1,0 +1,45 @@
+"""Self-check of the feed parsing and the daily merge: python -I export/test_build.py"""
+import json, os, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build, export
+
+# --- standings: the old feed (live flow) and the new one with Kaizen and AM
+old = 'A B|1|90.04|0.7|0.6|10|12|1|RCK 1|LINE 1|X|WWWWW|20|1.16|0.8|0.9|3|2|1|1|2|0.5|0|2|0|5,5,1.1;;1,0,|90,1.1,5;|WDL|,2,1|2026-01-09,1.1,RCK 1'
+head = '2026-01-02|2026-01-09|2026-01-01,2026-01-09|2025-12-13,2026-01-09'
+feed = lambda l: build.parse('\n'.join([head, l, '#ALL|ALL|0.6|0.5|20|1.2,0.6,0.5,20;1.2,0.6,0.5,20|10,12;10,12;10,12']))
+o = feed(old)['ops'][0]
+assert o['sbo'] == [3, 2, 1] and 'kz' not in o and o['per'] == [[90, 1.1, 5], None]
+n = feed(old + '|4|1|1|0||')['ops'][0]
+assert n['kz'] == [4, 1, 1] and n['am'] == [0, None, None]       # AM not due
+assert {k: v for k, v in n.items() if k not in ('kz', 'am')} == o
+
+# --- days: window of 3 days, 50 filler operators so the size check passes
+def text(start, w0, w1, a, due='1,1,1,0,1', all_='', rows=1):
+    return '\n'.join([f'{start}|{w0}|{w1}|{due}', f'A|1,0,1,0,0|{rows}|7000|{a}', *(f'f{i}|0,0,0,0,0|0|7000|;;' for i in range(50)), f'#ALL|ALL|{all_ or "1,7000,7000,10,12;;"}'])
+d, off = build.merge_days({}, text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;;3000,400,,12,14000,2,0', rows=3))
+assert d['ops']['A'] == {'d': [[0, 1, 100, .71, .7, 10.5, .9, 1], [2, 2, 120, .3, 1.4, 4, 0, 0]], 'h': {'sbo': ['2026-01'], 'qbo': [], 'tag': ['2026-01'], 'kz': [], 'am': []}}
+assert d['due']['kz'] == [] and d['due']['am'] == ['2026-01'] and d['teams']['all']['ALL'] == [[0, 1, .7, .7, 10, 12]] and off == 0
+# the next window overwrites its days (day 2 corrected away), keeps the earlier ones, appends
+e, off = build.merge_days(d, text('2026-01-01', '2026-01-02', '2026-01-04', '6900,1000,900,9;;7200,1000,900,10', rows=3))
+assert [r[0] for r in e['ops']['A']['d']] == [0, 1, 3] and e['to'] == '2026-01-04' and off == 0
+assert build.merge_days(e, text('2026-01-01', '2026-01-02', '2026-01-04', '6900,1000,900,9;;7200,1000,900,10', rows=3))[0] == e   # same feed again: no change
+assert build.merge_days(e, text('2026-01-01', '2026-01-02', '2026-01-04', ';;', rows=9))[1] == 1        # change older than the window is noticed
+# a hole before the window stops the run
+try: build.merge_days(e, text('2026-01-01', '2026-01-06', '2026-01-08', ';;')); raise SystemExit('hole not noticed')
+except AssertionError: pass
+# new season: the days before its start go, the rest is renumbered; months count from the new start
+s, _ = build.merge_days(e, text('2026-01-04', '2026-01-05', '2026-01-07', '7000,1000,900,10;;', rows=2))
+assert s['from'] == '2026-01-04' and [r[0] for r in s['ops']['A']['d']] == [0, 1]
+assert build.parse_days(text('2025-11-01', '2026-01-01', '2026-01-03', ';;', due='5,0,0,0,0'))[3]['sbo'] == ['2025-11', '2026-01']
+
+# a damaged history file stops the run instead of being replaced
+with tempfile.TemporaryDirectory() as t:
+    f = os.path.join(t, 'days.json'); open(f, 'w').write('{')
+    try: build.write_days(text('2026-01-01', '2026-01-01', '2026-01-03', ';;'), f); raise SystemExit('damaged file replaced')
+    except ValueError: assert open(f).read() == '{'
+
+# --- flow.json carries the same queries as the .dax files (export.py --flow writes them)
+flow = json.loads(export.read(export.FLOW))['actions']
+for action, f in export.QUERIES.items(): assert flow[action]['inputs']['parameters']['specification/query'] == export.flat(export.read(os.path.join(HERE, f))), f'{f} changed: run export.py --flow'
+print('ok')

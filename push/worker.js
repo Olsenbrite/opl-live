@@ -1,4 +1,4 @@
-// OPL Live push (Cloudflare Worker). Phones send which operators they star; every 10 minutes the worker checks the published standings,
+// Operator Premier League push (Cloudflare Worker). Phones send which operators they star; every 10 minutes the worker checks the published standings,
 // and when the shift data moves on, each phone whose starred operators changed rank gets an empty push. The app's service worker writes the text.
 const SITE = 'https://olsenbrite.github.io/opl-live/';
 const CORS = {'access-control-allow-origin': 'https://olsenbrite.github.io', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type'};
@@ -20,7 +20,8 @@ export async function vapid(aud, jwk) {   // the VAPID token (ES256 JWT) that pr
 }
 
 async function push(ep, env) {   // an empty push: no payload, so no encryption is needed
-  const r = await fetch(ep, {method: 'POST', headers: {TTL: '86400', Urgency: 'normal', 'Content-Length': '0',
+  // high: about one alert a day that always shows a notification; normal ones wait while an Android phone dozes
+  const r = await fetch(ep, {method: 'POST', headers: {TTL: '86400', Urgency: 'high', 'Content-Length': '0',
     Authorization: `vapid t=${await vapid(new URL(ep).origin, JSON.parse(env.VAPID_JWK))}, k=${env.VAPID_PUB}`}});
   return r.status;
 }
@@ -55,7 +56,7 @@ async function run(env) {
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return reply(null);
-    if (req.method !== 'POST') return reply('OPL Live push');
+    if (req.method !== 'POST') return reply('Operator Premier League push');
     let b; try { b = await req.json() } catch { return reply('bad request', 400) }
     const path = new URL(req.url).pathname;
     if (path === '/sub') {

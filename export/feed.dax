@@ -120,6 +120,12 @@ DEFINE
                     & "|" & [Form Long]
                     & "|" & [Rank History]
                     & "|" & [Last Shift]
+                    & "|" & FORMAT( [Kaizen Done], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Kaizen Target], "0.#####", "en-US" )
+                    & "|" & FORMAT( [Kaizen %Tgt], "0.#####", "en-US" )
+                    & "|" & FORMAT( [AM Done], "0.#####", "en-US" )
+                    & "|" & FORMAT( [AM Target], "0.#####", "en-US" )
+                    & "|" & FORMAT( [AM %Tgt], "0.#####", "en-US" )
                 ),
                 NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ) && ManningJohn[OPERATOR NAME] <> ".."
             ),

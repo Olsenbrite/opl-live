@@ -1,10 +1,11 @@
-# OPL Live alerts (push worker)
+# Operator Premier League alerts (push worker)
 
 A Cloudflare Worker (free plan) that sends a phone notification when a starred operator's rank moves.
 
 - Phones tap **Turn on alerts** on the STARRED page. The app sends the worker its push address and the names it stars (`/sub`).
-- Every 10 minutes the worker reads the published `data.json`. When the shift data has moved on, it sends an empty push to each phone whose starred operators changed rank against `prevRanks`. The app's service worker (`site/sw.js`) writes the text.
-- iPhone: alerts work only after OPL Live is added to the Home Screen and opened from there (iOS 16.4 or later).
+- Every 10 minutes the worker reads the published `data.json`. When the shift data has moved on, it sends an empty push to each phone whose starred operators changed rank against `prevRanks`. The app's service worker (`site/sw.js`) writes the text and sets the number on the icon (iPhone and desktop; Android shows its own dot).
+- **Send a test alert** on the STARRED page is shown by the phone itself. It proves notifications are allowed, not that the server can reach the phone.
+- iPhone: alerts work only after the app is added to the Home Screen and opened from there (iOS 16.4 or later).
 
 ## One-time setup (owner)
 1. Create a free Cloudflare account (owner only).
