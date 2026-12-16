@@ -14,12 +14,18 @@ n = feed(old + '|4|1|1|0||')['ops'][0]
 assert n['kz'] == [4, 1, 1] and n['am'] == [0, None, None]       # AM not due
 assert {k: v for k, v in n.items() if k not in ('kz', 'am')} == o
 
+r = feed((old + '|4|1|1|0|||237.5|250').replace('1.1,RCK 1|', '1.1,RCK 1,0.8,0.73|'))['ops'][0]
+assert r['rpm'] == 237.5 and r['rated'] == 250 and r['ls'] == ['2026-01-09', 1.1, 'RCK 1', .8, .73]
+assert build.parse('\n'.join([head, old, '#LINE|L|0.6|0.5|20|1.2,0.6,0.5,20;1.2,0.6,0.5,20|10,12;10,12;10,12|7']))['teams']['line'][0]['mc'] == 7
+
 # --- days: window of 3 days, 50 filler operators so the size check passes
 def text(start, w0, w1, a, due='1,1,1,0,1', all_='', rows=1):
     return '\n'.join([f'{start}|{w0}|{w1}|{due}', f'A|1,0,1,0,0|{rows}|7000|{a}', *(f'f{i}|0,0,0,0,0|0|7000|;;' for i in range(50)), f'#ALL|ALL|{all_ or "1,7000,7000,10,12;;"}'])
 d, off = build.merge_days({}, text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;;3000,400,,12,14000,2,0', rows=3))
 assert d['ops']['A'] == {'d': [[0, 1, 100, .71, .7, 10.5, .9, 1], [2, 2, 120, .3, 1.4, 4, 0, 0]], 'h': {'sbo': ['2026-01'], 'qbo': [], 'tag': ['2026-01'], 'kz': [], 'am': []}}
 assert d['due']['kz'] == [] and d['due']['am'] == ['2026-01'] and d['teams']['all']['ALL'] == [[0, 1, .7, .7, 10, 12]] and off == 0
+p = build.parse_days(text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;;3000,400,800,12,14000,2,1,200').replace('|7000|7100', '|7000,250|7100'))[4]['A'][2]
+assert [x[8] for x in p] == [225, 200]                            # RPM run: share of the usual rating, or sent with the day
 # the next window overwrites its days (day 2 corrected away), keeps the earlier ones, appends
 e, off = build.merge_days(d, text('2026-01-01', '2026-01-02', '2026-01-04', '6900,1000,900,9;;7200,1000,900,10', rows=3))
 assert [r[0] for r in e['ops']['A']['d']] == [0, 1, 3] and e['to'] == '2026-01-04' and off == 0

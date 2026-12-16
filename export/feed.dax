@@ -60,20 +60,22 @@ DEFINE
             ",",
             [Value], ASC
         )
-    // the operator's latest scored shift: "date,OEE % of target,machines run that day", for the line match report
+    // the operator's latest scored shift: "date,OEE % of target,machines run that day,OEE,OEE target", for the line match report
     MEASURE _Measure[Last Shift] =
         VAR d = CALCULATE( MAX( 'Daily Machine Performance'[DATE] ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) )
         RETURN FORMAT( d, "yyyy-MM-dd" ) & "," & FORMAT( CALCULATE( [OEE %Tgt], 'Daily Machine Performance'[DATE] = d ), "0.#####", "en-US" )
             & "," & CALCULATE( CONCATENATEX( VALUES( 'Daily Machine Performance'[MACHINE] ), 'Daily Machine Performance'[MACHINE], "/", 'Daily Machine Performance'[MACHINE], ASC ), 'Daily Machine Performance'[DATE] = d )
+            & "," & CALCULATE( FORMAT( [OEE], "0.#####", "en-US" ) & "," & FORMAT( [OEE Target], "0.#####", "en-US" ), 'Daily Machine Performance'[DATE] = d )
     // planned tonnes: each machine's tonnes at 100% OEE (its tonnes / OEE, constant per machine) x the shift's OEE target, summed over scored shifts
     VAR Cap = CALCULATETABLE( ADDCOLUMNS( VALUES( 'Daily Machine Performance'[MACHINE] ), "@c", CALCULATE( AVERAGEX( FILTER( 'Daily Machine Performance', 'Daily Machine Performance'[MachineOEE] > 0 && 'Daily Machine Performance'[Tonnage] > 0 ), DIVIDE( 'Daily Machine Performance'[Tonnage], 'Daily Machine Performance'[MachineOEE] ) ) ) ), REMOVEFILTERS() )
     MEASURE _Measure[Plan T] = SUMX( VALUES( 'Daily Machine Performance'[MACHINE] ), VAR m = 'Daily Machine Performance'[MACHINE] RETURN MAXX( FILTER( Cap, 'Daily Machine Performance'[MACHINE] = m ), [@c] ) * CALCULATE( SUM( 'Daily Machine Performance'[OEE Target] ) ) )
     MEASURE _Measure[PVA] = FORMAT( SUM( 'Daily Machine Performance'[Tonnage] ), "0", "en-US" ) & "," & FORMAT( [Plan T], "0", "en-US" )
-    // a line, a shift or the whole plant: "OEE|OEE target|scored shifts|per window split by ; (OEE % of target,OEE,OEE target,scored shifts)|actual,planned tonnes per window split by ;" (season first in the tonnes)
+    // a line, a shift or the whole plant: "OEE|OEE target|scored shifts|per window split by ; (OEE % of target,OEE,OEE target,scored shifts)|actual,planned tonnes per window split by ;|machines on it" (season first in the tonnes)
     MEASURE _Measure[Team Pack] =
         FORMAT( [OEE], "0.#####", "en-US" ) & "|" & FORMAT( [OEE Target], "0.#####", "en-US" ) & "|" & FORMAT( [Scored Shifts], "0.#####", "en-US" ) & "|"
             & CONCATENATEX( PStart, VAR s = [Value2] VAR e = [Value3] RETURN CALCULATE( FORMAT( [OEE %Tgt], "0.#####", "en-US" ) & "," & FORMAT( [OEE], "0.#####", "en-US" ) & "," & FORMAT( [OEE Target], "0.#####", "en-US" ) & "," & FORMAT( [Scored Shifts], "0", "en-US" ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ), ";", [Value1], ASC )
             & "|" & [PVA] & ";" & CONCATENATEX( PStart, VAR s = [Value2] VAR e = [Value3] RETURN CALCULATE( [PVA], 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ), ";", [Value1], ASC )
+            & "|" & DISTINCTCOUNT( ManningJohn[MACHINE NAME] )
     VAR Teams =
         CALCULATETABLE(
             UNION(
@@ -126,6 +128,8 @@ DEFINE
                     & "|" & FORMAT( [AM Done], "0.#####", "en-US" )
                     & "|" & FORMAT( [AM Target], "0.#####", "en-US" )
                     & "|" & FORMAT( [AM %Tgt], "0.#####", "en-US" )
+                    & "|" & FORMAT( CALCULATE( AVERAGE( 'Daily Machine Performance'[Speed Reading] ), KEEPFILTERS( 'Daily Machine Performance'[Speed Reading] > 0 ) ), "0.#", "en-US" )
+                    & "|" & FORMAT( CALCULATE( AVERAGE( 'Daily Machine Performance'[Rated RPM] ), KEEPFILTERS( 'Daily Machine Performance'[Speed Reading] > 0 ) ), "0.#", "en-US" )
                 ),
                 NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ) && ManningJohn[OPERATOR NAME] <> ".."
             ),

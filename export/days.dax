@@ -1,8 +1,8 @@
 // OPL Live daily feed: the last WinDays days of scored shifts per operator and team as one text value, for site/days.json (custom date ranges in the app).
 // build.py replaces these days in the file, so late corrections inside the window overwrite. export.py --seed runs the same query window by window for the whole season.
 // Line 1: season start (first of its month) | window start | window end | months due as bit masks "sbo,qbo,tag,kz,am" (bit 0 = the season's first month).
-// Operator lines: name | months hit, same masks | scored rows in the season | usual OEE target | one entry per day split by ";" (empty = no scored shift):
-//   OEE,uptime,speed,score or, when the day is not one machine on the usual target, OEE,uptime,speed,score,target,rows,speed rows. Sums over the day's rows.
+// Operator lines: name | months hit, same masks | scored rows in the season | usual OEE target,usual rated RPM | one entry per day split by ";" (empty = no scored shift):
+//   OEE,uptime,speed,score or, when the day is not one machine on the usual target and rating, OEE,uptime,speed,score,target,rows,speed rows,RPM run. Sums over the day's rows.
 // Team lines: #LINE / #SHIFT / #ALL | name | per day "rows,OEE,target,actual tonnes,planned tonnes".
 // Whole numbers keep it short and locale-proof: OEE and target x 10000, uptime x 100, speed (share of rated) x 1000, score / 10.
 DEFINE
@@ -13,13 +13,15 @@ DEFINE
     VAR First1 = CALCULATE( MIN( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() )
     VAR Season = DATE( YEAR( First1 ), MONTH( First1 ), 1 )
     // same due and hit rules as the [.. Target] and [.. Points] measures, month by month
-    VAR Months = SELECTCOLUMNS( FILTER( VALUES( 'date_dim'[Month Start] ), 'date_dim'[Month Start] >= Season && 'date_dim'[Month Start] <= [Digital Cap Date] ), "@m", 'date_dim'[Month Start], "@bit", POWER( 2, DATEDIFF( Season, 'date_dim'[Month Start], MONTH ) ) )
+    VAR Months = SELECTCOLUMNS( FILTER( VALUES( 'date_dim'[Month Start] ), 'date_dim'[Month Start] >= Season && 'date_dim'[Month Start] <= TODAY() ), "@m", 'date_dim'[Month Start], "@bit", POWER( 2, DATEDIFF( Season, 'date_dim'[Month Start], MONTH ) ) )
+    // Kaizen and AM have no deadline: the running month is never due for everybody, the app adds it for the operators who have a hit in it
+    VAR Running = EOMONTH( TODAY(), -1 ) + 1
     MEASURE _Measure[Due Masks] =
         SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [SBO Target], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
             & "," & SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [QBO Target], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
             & "," & SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [Tag Target], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
-            & "," & SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [Kaizen Target], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
-            & "," & SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [AM Target], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
+            & "," & SUMX( Months, VAR m = [@m] RETURN IF( m < Running && CALCULATE( [Kaizen Target], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
+            & "," & SUMX( Months, VAR m = [@m] RETURN IF( m < Running && CALCULATE( [AM Target], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
     MEASURE _Measure[Hit Masks] =
         SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [SBO Points], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
             & "," & SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [QBO Points], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
@@ -40,13 +42,15 @@ DEFINE
             "@up", 'Daily Machine Performance'[Normalized Counter Reading],
             "@sc", 'Daily Machine Performance'[OEE Score Bucket],
             "@spd", IF( 'Daily Machine Performance'[Speed Reading] > 0, DIVIDE( 'Daily Machine Performance'[Speed Reading], 'Daily Machine Performance'[Rated RPM] ) ),
+            "@rpm", IF( 'Daily Machine Performance'[Speed Reading] > 0, 'Daily Machine Performance'[Speed Reading] ),
+            "@rt", 'Daily Machine Performance'[Rated RPM],
             "@t", 'Daily Machine Performance'[Tonnage],
             "@p", VAR m = 'Daily Machine Performance'[MACHINE] RETURN MAXX( FILTER( Cap, 'Daily Machine Performance'[MACHINE] = m ), [@c] ) * 'Daily Machine Performance'[OEE Target]
         )
-    VAR Usual = GROUPBY( Shifts, [@o], "@u", MAXX( CURRENTGROUP(), [@tgt] ) )
+    VAR Usual = GROUPBY( Shifts, [@o], "@u", MAXX( CURRENTGROUP(), [@tgt] ), "@ur", MAXX( CURRENTGROUP(), [@rt] ) )
     VAR OpDays =
         GROUPBY( Shifts, [@o], [@d], "@r", SUMX( CURRENTGROUP(), 1 ), "@oee", SUMX( CURRENTGROUP(), [@oee] ), "@tgt", SUMX( CURRENTGROUP(), [@tgt] ), "@up", SUMX( CURRENTGROUP(), [@up] ),
-            "@sc", SUMX( CURRENTGROUP(), [@sc] ), "@spd", SUMX( CURRENTGROUP(), [@spd] ), "@sr", SUMX( CURRENTGROUP(), IF( [@spd] > 0, 1, 0 ) ) )
+            "@sc", SUMX( CURRENTGROUP(), [@sc] ), "@spd", SUMX( CURRENTGROUP(), [@spd] ), "@rpm", SUMX( CURRENTGROUP(), [@rpm] ), "@rt", MAXX( CURRENTGROUP(), [@rt] ), "@sr", SUMX( CURRENTGROUP(), IF( [@spd] > 0, 1, 0 ) ) )
     VAR Days = GENERATESERIES( 0, WinDays - 1 )
     VAR Ops =
         ADDCOLUMNS(
@@ -54,16 +58,17 @@ DEFINE
             "@line",
             VAR o = ManningJohn[OPERATOR NAME]
             VAR u = ROUND( MAXX( FILTER( Usual, [@o] = o ), [@u] ) * 10000, 0 )
+            VAR ur = ROUND( MAXX( FILTER( Usual, [@o] = o ), [@ur] ), 0 )
             VAR mine = FILTER( OpDays, [@o] = o )
             RETURN
-                SUBSTITUTE( o, "|", "/" ) & "|" & [Hit Masks] & "|" & [@rows] & "|" & u & "|"
+                SUBSTITUTE( o, "|", "/" ) & "|" & [Hit Masks] & "|" & [@rows] & "|" & u & "," & ur & "|"
                     & CONCATENATEX(
                         Days,
                         VAR d = [Value]
                         RETURN CONCATENATEX( FILTER( mine, [@d] = d ),
                             VAR t = ROUND( [@tgt] * 10000, 0 )
                             RETURN ROUND( [@oee] * 10000, 0 ) & "," & ROUND( [@up] * 100, 0 ) & "," & IF( [@sr] > 0, ROUND( [@spd] * 1000, 0 ) ) & "," & ROUND( [@sc] / 10, 0 )
-                                & IF( [@r] > 1 || t <> u, "," & t & "," & [@r] & "," & [@sr] ) ),
+                                & IF( [@r] > 1 || t <> u || ROUND( [@rt], 0 ) <> ur, "," & t & "," & [@r] & "," & [@sr] & "," & ROUND( [@rpm], 0 ) ) ),
                         ";", [Value], ASC )
         )
     VAR TeamRows =

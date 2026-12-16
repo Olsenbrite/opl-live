@@ -6,6 +6,7 @@ import json, sys, datetime, os
 FIELDS = 'n rank pts oee tgt up upT dig m line shift form shifts oeePct upPct spdPct sboDone sboDue sboPct qboDone qboDue qboPct tagDone tagDue tagPct wk'.split()
 EXTRA = 'per f20 rh ls'.split()                               # date-filter windows, last 20 shifts, weekly rank history, latest shift
 NEW = 'kzDone kzDue kzPct amDone amDue amPct'.split()         # Kaizen and AM (the 50/10/10/10/10/10 scoring); older feeds end before these
+RPM = 'rpm rated'.split()                                      # average speed run and rated speed, RPM
 num = lambda v, d=5: round(float(v), d) if v != '' else None
 
 def week(s):                                              # "shifts,run,OEE % of target" -> [5, 5, 1.151]; '' -> None (no shift that week)
@@ -25,8 +26,8 @@ def parse(text):
     ops = []
     for l in lines:
         f = l.split('|')
-        assert len(f) in (len(FIELDS), len(FIELDS) + 1, len(FIELDS + EXTRA), len(FIELDS + EXTRA + NEW)), 'feed line has the wrong number of fields'
-        r = dict(zip(FIELDS + EXTRA + NEW, f))
+        assert len(f) in (len(FIELDS), len(FIELDS) + 1, len(FIELDS + EXTRA), len(FIELDS + EXTRA + NEW), len(FIELDS + EXTRA + NEW + RPM)), 'feed line has the wrong number of fields'
+        r = dict(zip(FIELDS + EXTRA + NEW + RPM, f))
         o = {
             'n': r['n'], 'rank': int(float(r['rank'])), 'pts': num(r['pts'], 1), 'oee': num(r['oee']), 'tgt': num(r['tgt']), 'up': num(r['up'], 3), 'upT': num(r['upT'], 3),
             'dig': num(r['dig']), 'm': r['m'], 'line': r['line'], 'shift': r['shift'], 'form': r['form'], 'shifts': int(float(r['shifts'])),
@@ -40,9 +41,10 @@ def parse(text):
             o['f20'] = r['f20']
             o['rh'] = ([int(x) if x else None for x in r['rh'].split(',')] + [None] * 8)[:8]   # oldest week first, last = now
             d, v, *m = r['ls'].split(',')
-            o['ls'] = [d, num(v)] + m[:1]                 # [date, OEE % of target, machines run that day]
+            o['ls'] = [d, num(v)] + m[:1] + [num(x) for x in m[1:3]]   # [date, OEE % of target, machines run that day, OEE, OEE target]
         for k in ('kz', 'am'):
             if k + 'Done' in r: o[k] = [num(r[k + 'Done'], 0), num(r[k + 'Due'], 0), num(r[k + 'Pct'])]   # due and pct None = not due this season
+        if 'rpm' in r: o['rpm'], o['rated'] = num(r['rpm'], 1), num(r['rated'], 1)
         ops.append(o)
     e = datetime.date.fromisoformat(end)
     sun = e - datetime.timedelta(days=(e.weekday() + 1) % 7)   # Sunday weeks, like the report
@@ -59,6 +61,7 @@ def parse(text):
                 t[kind.lower()][-1]['win'] = [[num(w[1]), num(w[2]), int(float(w[3]))] if w[1] and w[2] else None for w in ws]
             if pva:                                       # [actual, planned] tonnes per window, season first; None where nothing ran
                 t[kind.lower()][-1]['pva'] = [[num(a, 0), num(p, 0)] if a and p else None for a, p in (x.split(',') if ',' in x else ('', '') for x in pva[0].split(';'))]
+            if len(pva) > 1: t[kind.lower()][-1]['mc'] = int(pva[1])   # machines on the line
         out['teams'] = t
     return out
 
@@ -118,11 +121,12 @@ def parse_days(text):
             teams[kind.lower()][name] = [[i, int(r), int(o) / 1e4, int(t) / 1e4, int(a), int(p)] for i, (r, o, t, a, p) in days(s)]
             continue
         name, hits, total, usual, s = l.split('|')
+        usual, _, rated = usual.partition(',')            # older feeds: no rated RPM
         out = []
         for i, f in days(s):
-            assert len(f) in (4, 7), 'daily feed entry has the wrong number of fields'
-            o, u, sp, sc, t, r, sr = f if len(f) == 7 else f + [usual, 1, 1 if f[2] else 0]   # short form: one machine on the usual target
-            out.append([i, int(r), int(sc) * 10, int(o) / 1e4, int(t) / 1e4, int(u) / 100, int(sp or 0) / 1000, int(sr)])
+            assert len(f) in (4, 7, 8), 'daily feed entry has the wrong number of fields'
+            o, u, sp, sc, t, r, sr, *rpm = f if len(f) > 4 else f + [usual, 1, 1 if f[2] else 0] + ([round(int(f[2] or 0) * int(rated) / 1000)] if rated else [])   # short form: one machine on the usual target and rating
+            out.append([i, int(r), int(sc) * 10, int(o) / 1e4, int(t) / 1e4, int(u) / 100, int(sp or 0) / 1000, int(sr)] + [int(x or 0) for x in rpm])
         ops[name] = [months(hits), int(total), out]
     return start, w0, w1, months(due), ops, teams
 
