@@ -17,12 +17,12 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#05070B;--bar:var(--bg);--s1:#080B11;--s2:#0D121B;--s3:#121926;--line:#1F2A3B;--text:#E6EDF7;--text2:#9AA8BC;--muted:#7C8AA0;
-  --cyan:#22D3EE;--cyanDeep:#0E7490;--gold:#E0B04A;--goldLight:#F3D488;--win:#34D399;--draw:#FBBF24;--loss:#FB7185;--vs:#818CF8;
+  --cyan:#22D3EE;--cyanDeep:#0E7490;--gold:#E0B04A;--goldLight:#F3D488;--win:#34D399;--draw:#FBBF24;--loss:#FB7185;--vs:#EC4899;
   /* fills keep their colour in both themes; the plain names above are also used as text */
   --goldF:#E0B04A;--winF:#34D399;--drawF:#FBBF24;--lossF:#FB7185;--ink:#080B11;--onCyan:#080B11;--goldHi:#FFF1C4;--goldSoft:#EADFC4;
   --sel:#0B2F3A;--alt:#101724;--edge:rgba(34,211,238,.35);--asof:#A5F3FC;--panel:rgba(18,25,38,.6);--navbg:rgba(8,11,17,.96);--tabbg:rgba(5,7,11,.96);--scrim:rgba(2,4,8,.72);--toastbg:#151B26;
   --r1:linear-gradient(100deg,rgba(243,212,136,.32),rgba(224,176,74,.22) 45%,rgba(120,84,20,.18));--r2:linear-gradient(100deg,rgba(226,232,240,.2),rgba(148,163,184,.1) 50%,rgba(71,85,105,.12));--r3:linear-gradient(100deg,rgba(232,160,112,.24),rgba(176,108,60,.12) 50%,rgba(90,56,30,.14));
-  --r2t:#E2E8F0;--r3t:#F0BC94;--rk2:linear-gradient(160deg,#4A5568,#2A3444);--rk2t:#E6EDF7;--rk3:linear-gradient(160deg,#5A3D28,#3A2A1E);--rk3t:#E0A070;
+  --r2t:#E2E8F0;--r3t:#F0BC94;--rk2:linear-gradient(160deg,#4A5568,#2A3444);--rk2t:#E6EDF7;--rk3:linear-gradient(160deg,#5A3D28,#3A2A1E);--rk3t:#E0A070;--silver:#C9D3E0;--bronze:#D08C5B;
   --b0:linear-gradient(90deg,#0E7490,#22D3EE);--b1:linear-gradient(90deg,#9A6B1F,#F3D488);--b2:linear-gradient(90deg,#5B6676,#E2E8F0);--b3:linear-gradient(90deg,#7A4A2A,#E0A070);
   --goldUp:#6EE7B7;--goldDown:#FDA4AF;--fire:#FDBA74;--foil:rgba(255,241,196,.16);--glow:0 0 10px rgba(243,212,136,.6),0 0 24px rgba(224,176,74,.4);--ease:cubic-bezier(.22,1,.36,1);
   --awMid:rgba(13,18,27,.5);--awT:linear-gradient(180deg,#FFF6D8,#F3D488 45%,#C9952F);--gr0:#FFF1C4;--gr1:#9A6B1F;--goldSel:linear-gradient(160deg,#3A2F14,#1E1A10);
@@ -36,7 +36,7 @@
   --goldF:#F7B92B;--onCyan:#FFFFFF;--goldHi:#5A3A00;--goldSoft:#54431C;
   --sel:#E3E9FF;--alt:#F8F9FD;--edge:rgba(31,69,209,.32);--panel:#FFFFFF;--navbg:rgba(255,255,255,.97);--tabbg:rgba(242,244,249,.97);--scrim:rgba(11,27,87,.5);--toastbg:#FFFFFF;
   --r1:linear-gradient(90deg,#FFF0C2,#FFFFFF 72%);--r2:linear-gradient(90deg,#E9EDF5,#FFFFFF 72%);--r3:linear-gradient(90deg,#FBE6D7,#FFFFFF 72%);
-  --r2t:#0D1B4C;--r3t:#0D1B4C;--rk2t:#0D1B4C;--rk3t:#2E1406;
+  --r2t:#0D1B4C;--r3t:#0D1B4C;--rk2t:#0D1B4C;--rk3t:#2E1406;--silver:#55627A;--bronze:#8A4B1E;
   --b0:linear-gradient(90deg,#6F8BF0,#1F45D1);--b1:linear-gradient(90deg,#3350B8,#0B1B57);--b2:linear-gradient(90deg,#8E9CB8,#3D4B74);--b3:linear-gradient(90deg,#D99A6C,#8A4A22);
   --goldUp:#05502F;--goldDown:#8F0B33;--fire:#B23A06;--foil:rgba(255,255,255,.7);--glow:none;
   --gr0:#FFC940;--gr1:#B87A00;--goldSel:linear-gradient(180deg,#FFD35C,#F7B92B);--sheetsh:0 -12px 40px rgba(11,27,87,.28);color-scheme:light}
@@ -89,6 +89,9 @@ h1{margin-top:9px;font-family:var(--hud);font-weight:600;font-size:clamp(19px,6.
 .fb.on b{color:var(--cyan)}.fb.on::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--cyan)}
 .fb.vs b{color:var(--vs)}
 .fb:focus-visible{outline-offset:-3px}
+/* a field in use: a cross clears it in one tap */
+.fw{position:relative;display:grid;grid-column:span 3;min-width:0}.fw.w{grid-column:1/-1}.fw .fb{grid-column:auto;padding-right:44px}.fw .fb::after{content:none}.fw .fb small{right:46px}
+.fx{position:absolute;right:0;top:0;bottom:0;width:44px;font-size:22px;color:var(--text2)}.fx:focus-visible{outline-offset:-3px}
 .reset{min-height:44px;margin:-14px -8px -14px 4px;padding:0 8px;color:var(--cyan);font-family:var(--hud);font-size:13px;letter-spacing:.04em}
 /* the choices in a filter sheet */
 .ck{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;width:100%;min-height:52px;padding:0 16px;text-align:left;font-family:var(--hud);font-size:16px;letter-spacing:.03em}
@@ -183,7 +186,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;bor
 .tile{padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .tile span{display:block;font-family:var(--hud);font-size:11px;letter-spacing:.08em;color:var(--text2)}
 .tile b{display:block;margin-top:4px;font-family:var(--hud);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
-.tile b i{font-style:normal;font-size:.7em;color:var(--text2)}
+.tile b u{margin-left:6px;font-size:.75em;text-decoration:none;white-space:nowrap}.tile b i{font-style:normal;font-size:.7em;color:var(--text2)}
 .tile small{display:block;font-family:var(--hud);font-size:15px}
 .note{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5}.note p+p{margin-top:6px}   /* one point per line */
 
@@ -333,16 +336,18 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .wt,.dt,.lt{color:var(--text2)}
 .mr>h3{font-size:20px;letter-spacing:.1em;color:var(--text);margin-bottom:12px}
 .mr>h3::after{content:"";display:block;width:32px;height:3px;margin-top:8px;border-radius:2px;background:var(--cyan)}
-.mr .rc{margin:10px 0 6px}
 .mrl a{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:40px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-family:var(--hud);font-size:15px}
-.mrl a{padding:7px 0}.mrl b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.mrl b small{display:block;font:11px var(--body);color:var(--muted)}
-.mr>h3 small{float:right;margin-top:4px;font:13px var(--body);letter-spacing:0;color:var(--text2)}
-.lt2{margin:-2px 0 10px;font-size:13px;color:var(--text2)}.lt2 b{font-family:var(--hud);font-size:15px;font-weight:600;color:var(--text)}
+.mrl a{padding:7px 0}.mrl b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.mr>h3 .score{float:right;font-size:16px;letter-spacing:.04em}
+.mrl .ttl{margin:0 -12px;padding-left:12px;padding-right:12px;border-top:0;background:linear-gradient(90deg,rgba(224,176,74,.2),rgba(224,176,74,.04))}.mrl .ttl b{color:var(--goldLight)}.mrl .ttl .mm{color:var(--gold);font-family:var(--hud);font-size:11px;letter-spacing:.12em}.mrl .ttl+a{border-top:0}
 .pl{font-size:13px;color:var(--text2)}
-.peers{display:flex;gap:8px;overflow-x:auto;margin:8px -12px 0;padding:2px 12px 6px;scrollbar-width:none}.peers::-webkit-scrollbar{display:none}
-.peer{flex:none;max-width:190px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--s1);text-align:left;font-family:var(--hud);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.peer small{display:block;margin-top:2px;font:12px var(--body);color:var(--text2);overflow:hidden;text-overflow:ellipsis}
-.peer[aria-pressed=true]{border-color:var(--vs);box-shadow:inset 0 0 0 1px var(--vs)}.peer[data-mate=""][aria-pressed=true]{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}.peer:disabled{opacity:.5;cursor:default}
+/* performance card: who is compared. The same choice as COMPARE WITH in the filter bar */
+.vsr{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px;margin-top:8px}
+.vsr>i{align-self:center;font:normal 12px var(--hud);letter-spacing:.08em;color:var(--muted)}
+.vs1,.vsr .fb{min-height:52px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--cyan) 45%,var(--line));border-radius:10px;background:none;font-family:var(--hud);text-align:left;min-width:0}
+.vs1 b,.vsr .fb b{display:block;margin-top:0;font-weight:500;font-size:14px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;letter-spacing:.02em;color:var(--text)}
+.vs1 span,.vsr .fb span{display:block;margin-top:2px;font:12px/1.35 var(--body);letter-spacing:0;color:var(--text2)}
+.vsr .fw{grid-column:auto}.vsr .fw .fb{padding-right:36px;border-color:color-mix(in srgb,var(--vs) 45%,var(--line))}.vsr .fb.add{grid-column:auto;border:1px dashed var(--line)}.vsr .fb.add b{color:var(--text2)}.vsr .fb::before,.vsr .fb::after{content:none}.vsr .fx{font-size:18px}
 .tm .tpva{flex-basis:100%;margin-top:6px}
 .stabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(var(--n),1fr);margin:10px -12px 0;padding:0 12px;background:var(--tabbg);border-bottom:1px solid var(--line)}
 .stabs button{min-height:46px;font-family:var(--hud);font-size:12px;letter-spacing:.12em;color:var(--text2);white-space:nowrap}
@@ -373,6 +378,8 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
 .ft button{min-height:50px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--s1);text-align:left;font-family:var(--hud);font-size:16px}.ft button[aria-pressed=true]{border-color:var(--cyan);background:var(--sel)}.ft span{display:block;font-size:11px;letter-spacing:.12em;color:var(--text2)}
 .cal-h{display:flex;align-items:center;justify-content:space-between;font-family:var(--hud);font-weight:600;font-size:16px;letter-spacing:.06em}.cal-h button{min-width:48px;min-height:44px;font-size:22px;color:var(--cyan)}
+.cal-h .my{flex:1;font:inherit;letter-spacing:inherit;color:var(--text)}.cal-h .my::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 10px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan);transform:rotate(45deg)}.cal-h .my[aria-expanded=true]::after{margin-bottom:-1px;transform:rotate(225deg)}
+.ym{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0 8px}.ym+.ym{border-top:1px solid var(--line);padding-top:12px}.ym button{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--s1);font-family:var(--hud);font-size:16px;letter-spacing:.04em}.ym button[aria-pressed=true]{border-color:var(--cyan);background:var(--sel);box-shadow:inset 0 0 0 1px var(--cyan)}
 .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;font-family:var(--hud);text-align:center}.cal-g>span{padding:4px 0;font-size:11px;letter-spacing:.08em;color:var(--text2)}
 .cal-g button{min-height:42px;font-size:16px;font-variant-numeric:tabular-nums}.cal-g .in{background:var(--sel)}.cal-g .end{background:var(--cyan);color:var(--onCyan);font-weight:600;clip-path:var(--cham)}.cal-g button:focus-visible{outline-offset:-3px}
 /* bottom sheet (operator picker, period, match day) */
@@ -397,9 +404,10 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .opt.g.act{background:linear-gradient(90deg,rgba(224,176,74,.22),var(--sel) 70%);border-left-color:var(--gold)}
 
 .sh-none{padding:24px 14px;text-align:center;color:var(--text2)}
-/* gold profile for the top 3 and the top 10% */
+/* profile tiers as in the league table: gold, silver, bronze, gold for the rest of the top 10% */
 .plate.goldp h2::after{background:linear-gradient(90deg,var(--goldLight),var(--gold),transparent)}   /* top tiers: gold only on the underline, rank line and avatar ring */
 .plate>.av{width:56px;height:56px;margin:0;box-shadow:0 0 0 2px var(--line)}.plate.goldp>.av{box-shadow:0 0 0 2px rgba(224,176,74,.7)}
+.plate.r2p{--m:var(--silver)}.plate.r3p{--m:var(--bronze)}.plate:is(.r2p,.r3p) h2::after{background:linear-gradient(90deg,var(--m),transparent)}.plate:is(.r2p,.r3p)>.av{box-shadow:0 0 0 2px var(--m)}.plate:is(.r2p,.r3p) .tl.tl{color:var(--m)}
 .plate .tl{color:var(--gold);font-family:var(--hud);font-weight:600;letter-spacing:.14em}
 /* trophy cabinet */
 .cab{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -434,7 +442,7 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
   box-shadow:0 0 26px rgba(224,176,74,.3),inset 0 1px 0 rgba(255,241,196,.3)}
 .aw::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,241,196,.3) 50%,transparent 65%);transform:translateX(-100%)}
 .anim .aw::after{animation:foil 2.6s ease-in-out both}.anim .aw+.aw::after{animation-delay:.2s}
-.aw img{float:right;width:30px;height:auto;margin:-2px -2px 4px 8px;filter:drop-shadow(0 2px 8px rgba(224,176,74,.45))}
+.aw img{position:absolute;right:-6px;bottom:-8px;width:58px;height:auto;opacity:.22;transform:rotate(-12deg)}[data-theme=light] .aw img{opacity:.4}
 .aw span{display:block;font-family:var(--hud);font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--goldLight)}
 .aw b{display:block;margin-top:6px;font-family:var(--hud);font-weight:600;font-size:18px;line-height:1.15;overflow-wrap:anywhere;background:var(--awT);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(243,212,136,.35))}
 .aw em{display:block;margin-top:6px;font-style:normal;font-family:var(--hud);font-size:14px;color:var(--goldHi)}
@@ -442,10 +450,16 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .anim .awards .aw{animation:up .5s var(--ease) both}.anim .awards .aw+.aw{animation-delay:.08s}
 /* award reveal overlay */
 #rv{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;overflow:auto;background:var(--rvbg);animation:fade .3s ease-out}
-#rv canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#rv>canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .rv-c{position:relative;max-width:420px;text-align:center}
-.rv-c img{width:96px;height:auto;filter:drop-shadow(0 0 24px rgba(224,176,74,.7));animation:zoom .7s cubic-bezier(.2,.9,.25,1.3) both}
-.rv-t{margin-top:14px;font-family:var(--hud);font-weight:600;font-size:14px;letter-spacing:.3em;color:var(--gold);animation:fade .5s .3s both}
+/* the trophy: the picture first, the 3D one over it once it is ready */
+.cup3{position:relative;height:clamp(170px,42vh,340px);width:min(84vw,340px);margin:0 auto;filter:drop-shadow(0 0 24px rgba(224,176,74,.45));animation:zoom .7s cubic-bezier(.2,.9,.25,1.3) both}
+.cup3 img{position:absolute;left:50%;top:50%;height:88%;width:auto;transform:translate(-50%,-50%);transition:opacity .35s}
+.cup3 canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.cup3 canvas:active{cursor:grabbing}
+.cup3.on canvas{opacity:1}.cup3.on img{opacity:0}
+.rv-h{height:16px;margin-top:2px;font-size:12px;letter-spacing:.06em;color:var(--text2);opacity:0;transition:opacity .4s}.cup3.on+.rv-h{opacity:1}.cup3.held+.rv-h{opacity:0}
+@media(max-height:480px){.rv-c{display:grid;grid-template-columns:auto 1fr;column-gap:28px;max-width:660px;align-content:center}.cup3{grid-row:1/8;height:80vh;width:64vh}.rv-h{height:auto}.rv-n{font-size:28px!important}}
+.rv-t{margin-top:8px;font-family:var(--hud);font-weight:600;font-size:14px;letter-spacing:.3em;color:var(--gold);animation:fade .5s .3s both}
 .rv-d{margin-top:4px;font-size:12px;letter-spacing:.08em;color:var(--text2);animation:fade .5s .4s both}
 .rv-n{margin-top:16px;font-family:var(--hud);font-weight:700;font-size:clamp(30px,10vw,48px);line-height:1.1;letter-spacing:.04em;text-transform:uppercase;color:var(--goldLight);text-shadow:0 0 18px rgba(243,212,136,.55),0 2px 0 #7A5418}
 .rv-n .w{display:inline-block;white-space:nowrap}
@@ -455,7 +469,7 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 .rv-p i{font-style:normal;color:var(--muted)}
 .rv-b{display:flex;gap:10px;justify-content:center;margin-top:22px;animation:fade .5s both;animation-delay:var(--d)}
 .rv-b button{border-color:transparent!important;background:color-mix(in srgb,var(--text) 7%,transparent)!important;color:var(--text)!important}
-#rv :focus-visible{outline-color:var(--gold)}
+#rv :focus-visible{outline-color:var(--gold)}.cup3 canvas:focus-visible{border-radius:12px}
 .rv-b a,.rv-b button{min-height:48px;min-width:120px;padding:0 18px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:6px;font-family:var(--hud);font-size:14px;letter-spacing:.12em;color:var(--text2);text-decoration:none}
 .rv-b a{border-color:var(--gold);background:linear-gradient(135deg,rgba(243,212,136,.3),rgba(224,176,74,.08));color:var(--goldLight)}
 /* since-your-last-visit toast */
@@ -479,8 +493,8 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
 [data-theme=light] li:is(.r1,.r2,.r3) .detail{background:var(--s2)}[data-theme=light] .pin.go.go.go{background:#1F45D1;border-color:#1F45D1;color:#fff}
 [data-theme=light] .tm.lead{background:var(--r1)}[data-theme=light] .tm.lead .trk{background:rgba(13,27,76,.18)}[data-theme=light] .tm.lead .trk i{background:var(--b1)}
 @media (prefers-reduced-motion:no-preference){
-  .row,.card,.fb,.pin,.tm,.rc,.hc,.aw,.peer,.pt button,.share,.starbtn,.sh-x,.rv-b a,.rv-b button{transition:transform .12s ease-out}
-  .row:active,.card:active,.fb:active b,.pin:active,.tm:active,.rc:active,.hc:active,.aw:active,.peer:active,.pt button:active,.share:active,.starbtn:active,.sh-x:active,.rv-b a:active,.rv-b button:active,.toast:active{transform:scale(.97)}}
+  .row,.card,.fb,.pin,.tm,.rc,.hc,.aw,.pt button,.share,.starbtn,.sh-x,.rv-b a,.rv-b button{transition:transform .12s ease-out}
+  .row:active,.card:active,.fb:active b,.pin:active,.tm:active,.rc:active,.hc:active,.aw:active,.pt button:active,.share:active,.starbtn:active,.sh-x:active,.rv-b a:active,.rv-b button:active,.toast:active{transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#rv{animation:fade .4s ease-out!important}}
 </style>
 </head>
@@ -510,8 +524,8 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
     <footer>
       <div class="key">Last 5 shifts vs OEE target:
         <span class="form"><i class="W">W</i></span> met <span class="form"><i class="D">D</i></span> within 5% <span class="form"><i class="L">L</i></span> below</div>
-      <div class="key"><i class="rz"></i> Relegation zone: bottom 1% of the table shown</div>
-      <div>Points = 50% OEE vs target + 10% each SBO, QBO, Tag, Kaizen, AM.<br>SBO, QBO and Tag count when raised by the 15th. Kaizen and AM have no deadline: any day of the month counts.<br>A task not due in the period is left out and the others share its 10%.</div>
+      <div class="key"><i class="rz"></i> Relegation zone: the last 1% of the table shown, at least one operator</div>
+      <div>Points = 50% OEE vs target + 10% each SBO, QBO, Tag, Kaizen, AM.<br>Each shift scores on its OEE against target: above target 100, above 80% 90, above 60% 80, above 40% 60, above 20% 40, less 0.<br>SBO, QBO and Tag count when raised by the 15th. Kaizen and AM have no deadline: any day of the month counts.<br>A task not due in the period is left out and the others share its 10%.</div>
       <div id="gen"></div>
     </footer>
   </section>
@@ -600,7 +614,7 @@ const firstDay = () => DY && DY.from < D.from ? DY.from : D.from;
 const span = ([a, b]) => a === b ? day(a) : `${day(a)} to ${day(b)}`;
 const monthEnd = m => iso(Date.UTC(+m.slice(0, 4), +m.slice(5), 0) / 864e5);   // '2026-02' -> '2026-02-28'
 const monthName = (m, month = 'long') => new Date(m + '-01T00:00').toLocaleDateString('en-GB', {month, year: 'numeric'}).toUpperCase();
-const perName = () => per < 0 ? 'SEASON' : plabel || PER[per] || 'CUSTOM DATES';
+const perName = () => per < 0 ? 'SEASON' : plabel || PER[per] || 'CUSTOM';
 const quick = () => { const z = dn(D.asOf), sun = z - (z + 4) % 7, m = D.asOf.slice(0, 7), pm = iso(dn(m + '-01') - 1);   // Sunday weeks, like the report
   return [[PER[2], iso(sun), D.asOf], [PER[3], iso(sun - 7), iso(sun - 1)], [PER[1], iso(z - 27), D.asOf], [PER[0], m + '-01', D.asOf], [PER[4], pm.slice(0, 7) + '-01', pm]] };
 const lastDays = () => [7, 14, 30, 60, 90].map(n => [`LAST ${n} DAYS`, iso(dn(D.asOf) - n + 1), D.asOf]);
@@ -634,33 +648,48 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dy]'
 const DIG = [['sbo', 'SBO'], ['qbo', 'QBO'], ['tag', 'TAG'], ['kz', 'KAIZEN'], ['am', 'AM']];
 const digs = () => DIG.filter(([k]) => D.ops.some(o => o[k]));   // Kaizen and AM are missing in older data
 const due = m => m?.[1] > 0;                                    // a task nobody could do yet is "not due", not 0%
-const FREE = {kz: 1, am: 1}, nd = k => FREE[k] ? 'month open' : 'not due';   // Kaizen and AM have no deadline: any day of the month counts, and the running month counts only once it is done
-const months = (m, hits) => `${hits ? m[0] : Math.round(m[2] * m[1])}/${m[1]}`;   // months done of the months that count
+const FREE = {kz: 1, am: 1}, nd = k => { const m = D.asOf.slice(0, 7); return FREE[k] && per >= 0 && win()[0].slice(0, 7) === m && DY?.due[k]?.includes(iso(dn(m + '-01') - 1).slice(0, 7)) ? 'month open' : 'not due' };   // Kaizen and AM have no deadline: the running month counts only once it is done, and stays open while the task is in use
+const hit = m => Math.round(m[2] * m[1]), months = m => `${hit(m)}/${m[1]}`;   // months hit of the months that count (the scored result, never the number sent)
 const rpm = o => o?.rpm ? `${Math.round(o.rpm)} RPM` : '';   // the average speed run
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const points = (score, hits) => Math.round((hits.length ? .5 * score + 50 * avg(hits) : score) * 10) / 10;   // 50% OEE score, 50% shared by the tasks due
 const inWin = ([a, b]) => { const z = dn(DY.from), i = dn(a) - z, j = dn(b) - z; return r => r[0] >= i && r[0] <= j };
 const sums = (R, inR, n) => { const s = Array(n).fill(0); for (const r of R || []) if (inR(r)) for (let i = 0; i < n; i++) s[i] += r[i + 1]; return s };
-function dayStats(w) {   // {name: figures shaped like data.json} for any dates; left out below the shift minimum, as in the report
-  const key = w.join(), C = DY.cache ??= {}; if (C[key]) return C[key];
-  const inR = inWin(w), days = new Set(Object.values(DY.teams?.all || {}).flat().filter(inR).map(r => r[0])), need = Math.max(1, Math.min(DY.minShifts ?? 4, days.size || 4));
-  const inM = m => m >= w[0].slice(0, 7) && m <= w[1].slice(0, 7), out = {};
-  for (const [n, o] of Object.entries(DY.ops)) {
-    const [rows, score, oee, tgt, up, spd, spdN, run] = sums(o.d, inR, 8); if (rows < need) continue;
-    const f = {shifts: rows, oee: oee / rows, tgt: tgt / rows, oeePct: tgt ? oee / tgt : null, up: up / rows, spdPct: spdN ? spd / spdN : null, rpm: spdN ? run / spdN || null : null, hits: 1}, H = [];   // hits: the first number of a task is months hit, not submissions
-    for (const [k] of DIG) { const M = [...new Set([...DY.due[k] || [], ...o.h?.[k] || []])].filter(inM), h = M.filter(m => o.h?.[k]?.includes(m)).length; f[k] = [h, M.length, M.length ? h / M.length : null]; if (M.length) H.push(h / M.length) }
-    f.dig = avg(H); f.pts = points(score / rows, H); out[n] = f;
-  }
-  return C[key] = out;
+const formOf = R => { const M = new Map(); for (const r of R) { const m = M.get(r[0]) || [0, 0]; m[0] += r[3]; m[1] += r[4]; M.set(r[0], m) }
+  return [...M].sort((x, y) => x[0] - y[0]).slice(-20).map(([, [o, t]]) => t ? res(o / t) : '-').join('') };   // W/D/L per day, oldest first, the last 20
+function scope(w) {   // the days and months of a range, and the shifts needed to be ranked in it (the report's minimum)
+  const C = DY.scope ??= {}; if (C[w]) return C[w];
+  const inR = inWin(w), days = new Set(Object.values(DY.teams?.all || {}).flat().filter(inR).map(r => r[0]));
+  return C[w] = {inR, need: Math.max(1, Math.min(DY.minShifts ?? 4, days.size || 4)), inM: m => m >= w[0].slice(0, 7) && m <= w[1].slice(0, 7)};
 }
-const merge = (o, s) => ({...o, ...s, upPct: o.upT ? s.up / o.upT : null, tie: s.oee});
-function figs(o) {   // an operator's figures in the chosen period, null when not ranked in it; part = only points and OEE are known (daily figures not here yet)
+function stat1({d, h}, {inR, need, inM}) {   // one operator's figures shaped like data.json; low = too few shifts to be ranked
+  const [rows, score, oee, tgt, up, spd, spdN, run] = sums(d, inR, 8), per1 = v => rows ? v / rows : null, f20 = formOf((d || []).filter(inR)), H = [];
+  const f = {shifts: rows, low: rows < need, oee: per1(oee), tgt: per1(tgt), oeePct: tgt ? oee / tgt : null, up: per1(up), spdPct: spdN ? spd / spdN : null, rpm: spdN ? run / spdN || null : null, form: f20.slice(-5), f20};
+  for (const [k] of DIG) { const M = [...new Set([...DY.due[k] || [], ...h?.[k] || []])].filter(inM), n = M.filter(m => h?.[k]?.includes(m)).length; f[k] = [n, M.length, M.length ? n / M.length : null]; if (M.length) H.push(n / M.length) }
+  f.dig = avg(H); f.pts = rows ? points(score / rows, H) : null; return f;
+}
+const dayStats = w => (DY.cache ??= {})[w] ??= Object.fromEntries(Object.entries(DY.ops).map(([n, o]) => [n, stat1(o, scope(w))]));   // {name: figures} for any dates
+const merge = (o, s) => ({...o, ...s, upPct: o.upT && s.up != null ? s.up / o.upT : null, tie: s.oee});
+const picked = () => SEL.line.length + SEL.shift.length > 0, split = o => /\//.test(o.line + o.shift);   // split = seats on more than one line or shift
+function seats(o) {   // with a line or shift chosen: only that part of the history of somebody with several seats, as in the report
+  const S = picked() && DY?.ops[o.n]?.s; if (!S) return null;
+  const K = Object.keys(S).filter(seatIn); if (!K.length || K.length === Object.keys(S).length) return null;
+  return {d: K.flatMap(k => S[k].d), h: Object.fromEntries(DIG.map(([k]) => [k, [...new Set(K.flatMap(x => S[x].h?.[k] || []))]]))};
+}
+function figs(o, whole) {   // an operator's figures in the chosen period, null when not ranked in it; whole = the whole league, whatever line is chosen; part = only points and OEE are known (daily figures not here yet)
+  const seat = !whole && (per < 0 || !late()) && seats(o);
+  if (seat) { const f = stat1(seat, scope(win())); return f.low ? null : {...merge(o, f), seat: 1} }
   if (per < 0) return {...o, tie: o.oee};
   const p = per === CUS ? null : o.per?.[per], d = DY && !late() && (per === CUS || p) ? dayStats(win())[o.n] : null;
-  if (!p && !d) return null;
-  return {...(d ? merge(o, d) : {...o, tie: p[1], part: 1}), ...(p ? {pts: p[0], oeePct: p[1], shifts: p[2]} : {})};   // a ready window keeps the report's own points
+  if (!p && (!d || d.low)) return null;
+  return {...(d ? merge(o, d) : {...o, part: 1, form: '', f20: ''}), ...(p ? {pts: p[0], oeePct: p[1], shifts: p[2], tie: p[3] ?? d?.oee ?? p[1]} : {})};   // a ready window keeps the report's own points and tie-break
 }
-const fld = (k, label, v, on, small = '', cls = '', attr = '') => `<button class="fb${on ? ' on' : ''}${cls}" data-f="${k}" aria-haspopup="dialog" aria-label="${label}: ${esc(v)}${small ? ', ' + small : ''}. Change"${attr}><span>${label}</span><b>${esc(v)}</b>${small ? `<small>${small}</small>` : ''}</button>`;
+const fld = (k, label, v, on, small = '', cls = '', attr = '') => (on ? `<div class="fw${cls}">` : '') + `<button class="fb${on ? ' on' : ''}${cls}" data-f="${k}" aria-haspopup="dialog" aria-label="${label}: ${esc(v)}${small ? ', ' + small : ''}. Change"${attr}><span>${label}</span><b>${esc(v)}</b>${small ? `<small>${small}</small>` : ''}</button>` + (on ? `<button class="fx" type="button" data-x="${k}" aria-label="Clear ${label.toLowerCase()}: ${esc(v)}">×</button></div>` : '');   // in use: the cross puts it back to its default
+let dropVs = null;   // clears the profile's comparison
+document.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; const k = b.dataset.x, host = b.closest('[id]').id;
+  if (k === 'b') return dropVs(host);
+  if (k === 'per') { per = -1; plabel = '' } else if (k === 'met') met = 'pts'; else SEL[k] = [];
+  redraw(); fbtn(host, k)?.focus({preventScroll: true}) });
 const perFld = () => fld('per', 'PERIOD', perName(), per >= 0, span(win()), ' w');
 const perNote = () => per === CUS && win()[1] !== rng[1] ? note(`${upTo()} Later days are added when they arrive.`) : '';
 const fbtn = (id, f = 'per') => $(id).querySelector(`[data-f="${f}"]`);   // a field again after a redraw
@@ -743,17 +772,19 @@ function syncStars() {   // on new data: when a starred operator's rank or point
 // rank inside the current line/shift view: by points as shown (1 dp), then OEE, then name — the league table's own order
 const SEL = {line: [], shift: []};   // chosen lines and shifts (none = all)
 const inSel = (v, k) => !SEL[k].length || v.split('/').some(x => SEL[k].includes(x));   // "LINE 4/LINE 6A" = works both: listed under each
-const inView = o => inSel(o.line, 'line') && inSel(o.shift, 'shift');
+const seatIn = k => { const [l, s] = k.split('|'); return inSel(l, 'line') && inSel(s, 'shift') };
+const inView = o => { const S = DY?.ops[o.n]?.s; return S ? Object.keys(S).some(seatIn) : inSel(o.line, 'line') && inSel(o.shift, 'shift') };
 const selName = (k, many) => SEL[k].length > 2 ? `${SEL[k].length} ${many}` : SEL[k].join(' + ').replace(' + LINE ', ' + ');
 // metric tabs: rank by one measure (% of target, months on target for digital); OVERALL is the league itself
-const MET = () => [['pts', 'OVERALL'], ['oee', 'OEE'], ['spd', 'SPEED'], ['up', 'UPTIME'], ...digs(), ['dig', 'DIGITAL']];
+const MET = () => [['pts', 'OVERALL'], ['oee', 'OEE / TGT'], ['spd', 'SPEED'], ['up', 'UPTIME'], ...digs(), ['dig', 'DIGITAL']];
 let met = 'pts';
 const isDig = k => DIG.some(d => d[0] === k);
 const seasonOnly = () => per >= 0 && per !== CUS && (!DY || late()) && met !== 'pts' && met !== 'oee';   // without the daily figures the ready windows carry points and OEE only
-const mval = o => isDig(met) ? (due(o[met]) ? o[met][2] : null) : {oee: o.oeePct, spd: o.spdPct, up: o.upPct, dig: o.dig}[met];
-const order = (L, f) => L.sort((a, b) => (f ? f(b) - f(a) : 0) || b.pts - a.pts || b.tie - a.tie || a.n.localeCompare(b.n)).map((o, i) => ({...o, pos: i + 1}));   // points as shown (1 dp), then OEE, then name: the league table's own order
-const ranked = ops => { const L = ops.filter(inView).map(figs).filter(Boolean); return met === 'pts' ? order(L) : order(L.filter(o => mval(o) != null), mval) };
+const mval = o => isDig(met) ? (due(o[met]) ? hit(o[met]) : null) : {oee: o.oeePct, spd: o.spdPct, up: o.upPct, dig: o.dig}[met];
+const order = (L, f) => L.sort((a, b) => (f ? f(b) - f(a) : b.pts - a.pts) || b.tie - a.tie || a.n.localeCompare(b.n)).map((o, i) => ({...o, pos: i + 1}));   // points as shown (1 dp) or the measure ranked by, then OEE, then name: the report's own order
+const ranked = ops => { const L = ops.filter(inView).map(o => figs(o)).filter(Boolean); return met === 'pts' ? order(L) : order(L.filter(o => mval(o) != null), mval) };
 const uniq = k => [...new Set(D.ops.flatMap(o => o[k].split('/')))].sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
+const STEPS = 'Each shift scores in steps: above target 100, above 80% of target 90, above 60% 80, above 40% 60, above 20% 40, less 0.';
 const ops1 = n => `${n} operator${n === 1 ? '' : 's'}`;
 function filterBar() {   // period, line, shift and rank-by as one bar; a value that changed slides in
   const host = $('period'), was = [...host.querySelectorAll('b')].map(b => b.textContent), m = MET().find(x => x[0] === met)[1];
@@ -780,7 +811,8 @@ function openMetric() {
   const {bg, close} = openSheet('Rank by', `<div class="sh-h"><h2>RANK BY</h2><button class="sh-x" type="button">CLOSE</button></div>
     <div class="cks" role="radiogroup" aria-label="Rank by">${MET().map(([k, t]) => `<button type="button" class="ck rad" role="radio" aria-checked="${k === met}" data-m="${k}"><i aria-hidden="true"></i><span>${t}</span><small>${MWHY[k]}</small></button>`).join('')}</div>`, () => fbtn('period', 'met'), null, ' fit');
   bg.querySelector('.cks').onclick = e => { const c = e.target.closest('.ck'); if (!c) return; bg.querySelectorAll('.ck').forEach(x => x.setAttribute('aria-checked', x === c));
-    close(false, false, () => { met = c.dataset.m; render(); fbtn('period', 'met')?.focus({preventScroll: true}) }) };
+    close(false, false, () => { met = c.dataset.m === met ? 'pts' : c.dataset.m; render();   // the one in use again: back to OVERALL
+      fbtn('period', 'met')?.focus({preventScroll: true}) }) };
   bg.querySelector('[aria-checked=true]').focus({preventScroll: true});
 }
 const form = f => `<span class="form" aria-label="Last shifts: ${esc(f.split('').join(' '))}">` +
@@ -788,44 +820,45 @@ const form = f => `<span class="form" aria-label="Last shifts: ${esc(f.split('')
 const stat = (label, v, text) => `<div class="stat"><span>${label}</span><div class="bar"><div style="width:${Math.max(0, Math.min(100, (v || 0) * 100))}%"></div></div><b class="${v >= 1 ? 'ok' : ''}">${text}</b></div>`;
 const opHref = (n, vs) => '#op/' + encodeURIComponent(n) + (vs ? '/' + encodeURIComponent(vs) : '');
 const fire = o => { const k = streak(o.f20); return k >= 3 ? `<span class="fire"><span aria-hidden="true">🔥${k}</span><span class="sr">${k} wins in a row</span></span>` : '' };
-const digStat = (s, k, label) => !s[k] ? '' : due(s[k]) ? stat(label, s[k][2], `${pct(s[k][2])} · ${FREE[k] ? months(s[k], s.hits) : (s[k][0] ?? 0) + (s.hits ? '/' + s[k][1] : ' sent')}`) : stat(label, null, nd(k));
+const digStat = (s, k, label) => !s[k] ? '' : due(s[k]) ? stat(label, s[k][2], `${pct(s[k][2])} · ${months(s[k])}`) : stat(label, null, nd(k));
 function detail(o, sea) {   // sea: the season, whatever the period (Starred)
-  const s = sea || o.part ? byName(o.n) : o, f = fire(o), wide = !sea && per >= 0;
+  const s = sea || o.part ? byName(o.n) : o, f = fire(o), wide = !sea && (per >= 0 || o.seat);
   return `<div class="detail">
     ${f || stars[o.n] ? `<div class="dbadges">${f}${f ? `<span>${streak(o.f20)} wins in a row</span>` : ''}${stars[o.n] ? starSvg(1) + '<span>Starred</span>' : ''}</div>` : ''}
-    ${wide ? `<div class="facts" style="margin-top:4px">${esc(perName())}: ${o.shifts} scored shifts, OEE ${pct(o.oeePct)} of target.${o.part ? '<br>The bars below are the whole season.' : ''}</div>` : ''}
+    ${wide ? `<div class="facts" style="margin-top:4px">${esc(perName())}: ${o.shifts} scored shifts, OEE ${pct(o.oeePct)} of target.${o.seat ? '<br>Only the shifts on the line or shift you chose count here.' : ''}${o.part ? '<br>The bars below are the whole season.' : ''}</div>` : ''}
     ${stat('OEE', s.oeePct, `${pct(s.oee)} / ${pct(s.tgt)}`)}
     ${stat('UPTIME', s.upPct, `${s.up == null ? '--' : s.up.toFixed(1)} h`)}
     ${s.spdPct == null ? '' : stat('SPEED', s.spdPct, `${pct(s.spdPct)}${rpm(s) ? ` (${rpm(s)})` : ' rated'}`)}
     ${DIG.map(([k, l]) => digStat(s, k, l)).join('')}
-    <div class="facts">#${o.rank} of ${D.ops.length} overall · ${byName(o.n).shifts} scored shifts${wide ? ' this season' : ''}<br>${esc(o.m)} · ${esc(o.line)} · ${esc(o.shift)} shift<br>Bars show % of target.<br>Digital bars show months on target.</div>
+    <div class="facts">#${o.rank} of ${D.ops.length} overall · ${byName(o.n).shifts} scored shifts${wide ? ' this season' : ''}<br>${esc(o.m)} · ${esc(o.line)} · ${esc(o.shift)} shift<br>Bars show % of target.<br>Digital bars show months hit of months due.</div>
     <div class="acts"><a class="pin go" style="display:inline-grid;place-items:center;text-decoration:none" href="${opHref(o.n)}">Open profile ›</a>
     <button class="pin" data-pin="${esc(o.n)}" aria-pressed="${!!stars[o.n]}">${starSvg(stars[o.n])} ${stars[o.n] ? 'Starred' : 'Star'}</button></div>
   </div>`;
 }
-// ---------- hot and worst: places gained or lost inside the view. Season = against the end of last week; a period = against the same number of days just before it ----------
+// ---------- form rising and form dipping: places gained or lost inside the view. Season = against the end of last week; a period = against the same number of days just before it ----------
+const swing = () => { const V = D.ops.filter(inView); return per < 0 && !(here() && V.some(seats)) };   // season ranks by week come with the standings; with part of somebody's shifts they are worked out
 function movers() {   // {vs, n, list: [{o, pos, d}]}, or {wait} while the daily figures are missing
   const V = D.ops.filter(inView);
-  if (per < 0) {
+  if (swing()) {
     const at = (o, i) => o.rh?.[i] == null ? null : 1 + V.filter(x => x.rh?.[i] != null && x.rh[i] < o.rh[i]).length;
     return {vs: 'since last week', n: V.length, list: V.map(o => { const a = at(o, 6), b = at(o, 7); return {o, pos: b, d: a == null || b == null ? 0 : a - b} })};
   }
   if (!needDays()) return {wait: 1};
-  const [a, b] = win(), end = dn(a) - 1, lo = dn(DY.from); if (end < lo) return {none: 1};
+  const [a, b] = win(), z = dn(D.asOf), end = per < 0 ? z - (z + 4) % 7 - 1 : dn(a) - 1, lo = dn(DY.from); if (end < lo) return {none: 1};
   if (dn(DY.to) < end) return {late: 1};
-  const w0 = [iso(Math.max(lo, end - dn(b) + dn(a))), iso(end)], S = dayStats(w0);
-  const was = new Map(order(V.filter(o => S[o.n]).map(o => merge(o, S[o.n]))).map(o => [o.n, o.pos])), now = order(V.map(figs).filter(Boolean));
-  return {vs: 'against ' + span(w0), n: now.length, list: now.map(o => ({o, pos: o.pos, d: was.has(o.n) ? was.get(o.n) - o.pos : 0}))};
+  const w0 = [per < 0 ? a : iso(Math.max(lo, end - dn(b) + dn(a))), iso(end)], S = o => { const s = seats(o); return s ? stat1(s, scope(w0)) : dayStats(w0)[o.n] };
+  const was = new Map(order(V.filter(o => S(o) && !S(o).low).map(o => merge(o, S(o)))).map(o => [o.n, o.pos])), now = order(V.map(o => figs(o)).filter(Boolean));
+  return {vs: per < 0 ? 'since last week' : 'against ' + span(w0), n: now.length, list: now.map(o => ({o, pos: o.pos, d: was.has(o.n) ? was.get(o.n) - o.pos : 0}))};
 }
 function moversHtml() {
-  const M = movers(), now = win()[1] === D.asOf ? 'RIGHT NOW' : '· ' + esc(perName());
-  if (M.wait) return `<h3 class="lbl">HOT ${now}</h3>` + (dyState === 'fail' ? '<p class="note mvn">Movement in this period needs the daily figures, which could not be loaded. <button class="pin" data-dy="retry">Try again</button></p>' : '<p class="note mvn" role="status"><i class="spin" aria-hidden="true"></i> Loading movement…</p>');
+  const M = movers();
+  if (M.wait) return '<h3 class="lbl">FORM RISING</h3>' + (dyState === 'fail' ? '<p class="note mvn">Movement in this period needs the daily figures, which could not be loaded. <button class="pin" data-dy="retry">Try again</button></p>' : '<p class="note mvn" role="status"><i class="spin" aria-hidden="true"></i> Loading movement…</p>');
   if (M.late) return `<p class="note mvn">${upTo()} Climbers and fallers for this period follow when the rest arrive.</p>`;
   if (M.none) return '<p class="note mvn">There are no earlier dates to compare this period with, so no climbers or fallers.</p>';
   const row = (title, cls, up) => { const L = M.list.filter(x => up ? x.d > 0 : x.d < 0).sort((a, b) => (up ? b.d - a.d || a.pos - b.pos : a.d - b.d || b.pos - a.pos)).slice(0, 5);
-    return L.length ? `<h3 class="lbl">${title} ${now}<small>${M.vs}</small></h3><div class="hot${cls}">` + L.map(({o, pos, d}) => { const k = Math.abs(d);
+    return L.length ? `<h3 class="lbl">${title}<small>places ${up ? 'gained' : 'lost'} ${M.vs}</small></h3><div class="hot${cls}">` + L.map(({o, pos, d}) => { const k = Math.abs(d);
       return `<a class="hc" href="${opHref(o.n)}"><span>#${pos} OF ${M.n}</span><b>${esc(o.n)}</b><em><b><span aria-hidden="true">${up ? '▲' : '▼'}</span><span class="sr">${up ? 'up' : 'down'} </span>${k}</b> place${k > 1 ? 's' : ''} · ${o.pts.toFixed(1)} pts</em></a>` }).join('') + '</div>' : '' };
-  return row('HOT', '', true) + row('WORST', ' cold', false);
+  return row('FORM RISING', '', true) + row('FORM DIPPING', ' cold', false);
 }
 const rowsOn = () => [...$('table').querySelectorAll('.row')].map(r => [r, r.getBoundingClientRect().top]).filter(([, t]) => t > -300 && t < innerHeight + 300);
 const rowTops = () => still ? new Map() : new Map(rowsOn().map(([r, t]) => [r.dataset.n, t]));
@@ -841,11 +874,11 @@ function render() {
   if (!MET().some(m => m[0] === met)) met = 'pts';
   filterBar();
   const league = met === 'pts', wait = per === CUS && !here(), rows = wait ? [] : ranked(D.ops);
-  if (per >= 0) needDays();   // a ready window shows at once from data.json; the rest of its figures follow
+  if (per >= 0 || picked() && D.ops.some(o => split(o) && inView(o))) needDays();   // a ready window shows at once from data.json; the rest of its figures follow
   const cut = league && rows.length >= 5 ? Math.floor(rows.length * .99) : Infinity;   // relegation zone: positions past the 99th percentile (the league only)
   const prevOk = D.prevRanks && D.prevAsOf && D.prevAsOf < D.asOf, since = prevOk ? ' since ' + day(D.prevAsOf) : '';   // prev must be older than asOf
   $('view').textContent = (selName('line', 'LINES') || 'ALL LINES') + (SEL.shift.length ? ' · ' + selName('shift', 'SHIFTS') : '');
-  $('count').textContent = wait ? '' : rows.length + (rows.length === 1 ? ' operator' : ' operators') + (seasonOnly() ? ' · season figures' : ' · ' + span(win()));
+  $('count').textContent = wait ? '' : ops1(rows.length) + (seasonOnly() ? ' · season figures' : ' · ' + span(win())) + (per < 0 && league && prevOk ? ' · ▲▼' + since : '');
   const mv = o => { if (per >= 0 || !prevOk || !league) return ''; const p = D.prevRanks[o.n], d = p == null ? 0 : p - o.rank;   // season rank vs the previous shift-data day
     return p == null ? `<span class="mv new"><span aria-hidden="true">NEW</span><span class="sr">new${since}</span></span>`
       : d ? `<span class="mv${d > 0 ? ' up' : ' down'}"><span aria-hidden="true">${d > 0 ? '▲' + d : '▼' + -d}</span><span class="sr">${d > 0 ? 'up ' + d : 'down ' + -d}${since}</span></span>` : '' };   // same place: nothing shown
@@ -854,7 +887,7 @@ function render() {
   const was = shown === 'league' ? rowTops() : new Map();   // rows on screen glide; a table that was not on screen arrives with the usual entrance
   $('table').className = animL && !was.size ? 'anim' : ''; animL = false;
   const mlabel = MET().find(m => m[0] === met)[1], val = o => league ? `<span${tick(o)}>${o.pts.toFixed(1)}</span><small>PTS</small>`
-    : `<span>${pct(mval(o))}</span><small>${FREE[met] ? months(o[met], o.hits) + ' MONTHS' : isDig(met) ? `${o[met][0] ?? 0}/${o[met][1] ?? 0} ${o.hits ? 'HIT' : 'DONE'}/DUE` : met === 'dig' ? 'DIGITAL' : met === 'spd' && rpm(o) ? `(${rpm(o)})` : 'OF TARGET'}</small>`;
+    : `<span>${isDig(met) ? months(o[met]) : pct(mval(o))}</span><small>${isDig(met) ? 'MONTHS HIT' : met === 'dig' ? 'DIGITAL' : met === 'spd' && rpm(o) ? `(${rpm(o)})` : 'OF TARGET'}</small>`;
   const head = `<div class="thead" aria-hidden="true"><span>#</span><span>OPERATOR</span><span class="th-r"><span>FORM</span><span>${league ? 'PTS' : mlabel}</span></span></div>`;
   $('table').innerHTML = top + (rows.length ? head + '<ol aria-label="' + (league ? 'League table' : 'Ranked by ' + mlabel) + '">' + rows.map((o, i) => { const t = tier(o.pos, rows.length); return `<li style="--i:${i}" class="${t}${stars[o.n] ? ' mine' : ''}${o.pos > cut ? ' rel' + (o.pos === cut + 1 ? ' relstart' : '') : ''}">
       <button class="row" aria-expanded="${open === o.n}" data-n="${esc(o.n)}">
@@ -862,7 +895,7 @@ function render() {
         <span><div class="nm">${esc(o.n)}${stars[o.n] ? starSvg(1) + '<span class="sr">, starred</span>' : ''}</div><div class="sub">${mv(o)}<span>${esc(o.m)}</span></div></span>
         <span class="pts">${form(o.form)}<span class="pv">${val(o)}</span></span>
       </button>${open === o.n ? detail(o) : ''}</li>` }).join('') + '</ol>'
-    : wait ? dyWait('Show the season', 'season') : `<div class="empty">${isDig(met) && D.ops.some(inView) ? FREE[met] ? `No finished month to score ${mlabel} on yet.` : `${mlabel} is not due in this period.` : per < 0 ? 'No operator works this line and shift. Pick another.' : 'No operator has enough scored shifts here. Try longer dates or another line.'}</div>`);
+    : wait ? dyWait('Show the season', 'season') : `<div class="empty">${isDig(met) && D.ops.some(inView) ? nd(met) === 'month open' ? `No finished month to score ${mlabel} on yet.` : `${mlabel} is not due in this period.` : per < 0 ? 'No operator works this line and shift. Pick another.' : 'No operator has enough scored shifts here. Try longer dates or another line.'}</div>`);
   glide(was);
   if (tickFrom) { countUp($('table')); tickFrom = null }   // only the rows whose season points changed carry data-count
 }
@@ -871,16 +904,16 @@ let tickFrom = null;
 const tick = o => { const f = per < 0 ? tickFrom?.[o.n] : null; return f != null && f !== o.pts ? ` data-count="${o.pts}" data-from="${f}"` : '' };
 
 // ---------- awards: operator of the week (last full week) and of the month (last full month) ----------
-function award(w) {   // best points in window w across the whole league; ties by OEE % of target, then name
+function award(w) {   // best points in window w across the whole league; ties by OEE, then name, as in the report
   if (!D.periods?.[w]) return null;
-  const c = D.ops.filter(o => o.per?.[w]).sort((a, b) => b.per[w][0] - a.per[w][0] || b.per[w][1] - a.per[w][1] || a.n.localeCompare(b.n))[0];
+  const c = D.ops.filter(o => o.per?.[w]).sort((a, b) => b.per[w][0] - a.per[w][0] || (b.per[w][3] ?? b.per[w][1]) - (a.per[w][3] ?? a.per[w][1]) || a.n.localeCompare(b.n))[0];
   if (!c) return null;
   const pw = D.periods[w], mon = new Date(pw[0] + 'T00:00').toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
   return {o: c, p: c.per[w], key: pw[0], t: w === 3 ? 'OPERATOR OF THE WEEK' : 'OPERATOR OF THE MONTH', when: w === 3 ? `${day(pw[0])} to ${day(pw[1] || D.asOf)}` : mon, k: w === 3 ? 'opl-seen-week' : 'opl-seen-month'};
 }
 function awardsHtml() {
   const A = [award(3), award(4)].filter(Boolean);
-  return A.length ? '<div class="awards">' + A.map(a => `<a class="aw" href="${opHref(a.o.n)}"><img ${TROPHY}><span>${a.t}</span><b>${esc(a.o.n)}</b><em>${a.p[0].toFixed(1)} pts · ${pct(a.p[1])} OEE</em><small>${esc(a.when)}</small></a>`).join('') + '</div>' : '';
+  return A.length ? '<div class="awards">' + A.map(a => `<a class="aw" href="${opHref(a.o.n)}"><img ${TROPHY}><span>${a.t}</span><b>${esc(a.o.n)}</b><em>${a.p[0].toFixed(1)} pts · ${pct(a.p[1])} of OEE target</em><small>${esc(a.when)}</small></a>`).join('') + '</div>' : '';
 }
 let rvOpen = false;
 function reveal() {   // once per phone per new award; the month wins when both are new, the week shows next time. Returns true when shown
@@ -894,15 +927,18 @@ function reveal() {   // once per phone per new award; the month wins when both 
   const d = (still ? 0 : .7 + i * .045).toFixed(2) + 's';   // points and buttons fade in once the name is spelled out
   const el = document.createElement('div');
   el.id = 'rv'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'rv-t'); el.setAttribute('aria-describedby', 'rv-nm rv-pp'); el.style.setProperty('--d', d);
-  el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="rv-c"><img ${TROPHY}><p class="rv-t" id="rv-t">${A.t}</p><p class="rv-d">${esc(A.when)}</p>
+  el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="rv-c"><div class="cup3"><img ${TROPHY}><canvas tabindex="-1" role="img" aria-label="The trophy in 3D. Drag it or use the arrow keys to turn it."></canvas></div><p class="rv-h" aria-hidden="true">Drag to turn the trophy</p><p class="rv-t" id="rv-t">${A.t}</p><p class="rv-d">${esc(A.when)}</p>
     <h2 class="rv-n" id="rv-nm"><span aria-hidden="true">${name}</span><span class="sr">${esc(n)}</span></h2>
-    <p class="rv-p" id="rv-pp"><span>${A.p[0].toFixed(1)} PTS</span><i aria-hidden="true">·</i><span>${pct(A.p[1])} OEE OF TARGET</span><i aria-hidden="true">·</i><span>${A.p[2]} SHIFTS</span></p>
+    <p class="rv-p" id="rv-pp"><span>${A.p[0].toFixed(1)} PTS</span><i aria-hidden="true">·</i><span>${pct(A.p[1])} OF OEE TARGET</span><i aria-hidden="true">·</i><span>${A.p[2]} SHIFTS</span></p>
     <div class="rv-b"><a href="${opHref(n)}">SEE PROFILE</a><button type="button">CLOSE</button></div></div>`;
   document.body.append(el); document.documentElement.style.overflow = 'hidden'; inert(true);
   history.pushState({rv: 1}, '');   // Android Back closes the reveal, not the page
-  const go = el.querySelector('.rv-b a'), x = el.querySelector('.rv-b button'), stop = confetti(el.querySelector('canvas'));
+  const go = el.querySelector('.rv-b a'), x = el.querySelector('.rv-b button'), stop = confetti(el.querySelector('canvas')), box = el.querySelector('.cup3'), cv = box.querySelector('canvas');
+  let stop3 = () => {};   // the 3D trophy replaces the picture when it is ready; without WebGL2 the picture stays
+  cv.addEventListener('webglcontextlost', () => { box.classList.remove('on'); cv.tabIndex = -1 });
+  import('./trophy3d.js').then(m => { if (!el.isConnected) return; stop3 = m.trophy3d(cv, {still, onTurn: () => box.classList.add('held')}); box.classList.add('on'); cv.tabIndex = 0 }).catch(() => {});
   const close = (nav, popped, then) => { if (!el.isConnected) return;
-    stop(); el.remove(); document.documentElement.style.overflow = ''; inert(false); rvOpen = false;
+    stop(); stop3(); el.remove(); document.documentElement.style.overflow = ''; inert(false); rvOpen = false;
     removeEventListener('hashchange', onNav); removeEventListener('popstate', onPop); document.removeEventListener('keydown', key);
     if (!popped && history.state?.rv) { if (then) addEventListener('popstate', then, {once: true}); history.back() } else then?.();   // drop our history entry first, then navigate
     if (!nav) prev?.focus?.(); toastStars() };
@@ -911,7 +947,7 @@ function reveal() {   // once per phone per new award; the month wins when both 
   x.onclick = () => close();
   go.onclick = e => { e.preventDefault(); close(true, false, () => { location.hash = opHref(n) }) };   // also works when the profile is already the current hash
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); close() }
-    else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === go ? x : go).focus() } };   // focus stays inside
+    else if (e.key === 'Tab') { e.preventDefault(); const F = [cv, go, x].filter(b => b.tabIndex >= 0), i = F.indexOf(document.activeElement); F[(i + (e.shiftKey ? F.length - 1 : 1)) % F.length].focus() } };   // focus stays inside
   document.addEventListener('keydown', key);
   x.focus();
   return true;
@@ -957,7 +993,7 @@ function renderStars(anim) {
   $('stars').className = anim ? 'anim-s' : '';
   const list = Object.keys(stars).map(byName).filter(Boolean).sort((a, b) => a.rank - b.rank);
   const gone = Object.keys(stars).filter(n => !byName(n)).map(n => `<div class="card" style="grid-template-columns:1fr auto;padding-left:12px"><span><div class="nm">${esc(n)}</div><div class="move">Not in the current standings</div></span><button class="pin" data-gone="${esc(n)}">Remove</button></div>`).join('');
-  $('starcount').textContent = list.length ? list.length + ' starred' : '';
+  $('starcount').textContent = list.length ? list.length + ' starred · season figures' : '';
   $('stars').innerHTML = list.length || gone ? list.map(o => {
     const s = stars[o.n], p = s.prev, dr = p ? p.rank - o.rank : 0, dp = p ? Math.round((o.pts - p.pts) * 10) / 10 : 0;
     const move = !p ? `No change since you starred (${date(s.cur.asOf)})` :
@@ -983,16 +1019,21 @@ $('stars').onclick = e => {
 };
 
 // ---------- operator profile (the report's Operator Performance page) ----------
-const dg = k => Object.assign(o => due(o[k]) ? o[k][2] : null, {dig: 1, nd: nd(k).toUpperCase()});   // a task's hit rate, null when not due
+const dg = k => Object.assign(o => due(o[k]) ? o[k][2] : null, {dig: 1, nd: nd(k).replace('month ', '').toUpperCase()});   // a task's hit rate, null when not due
 const axes = () => [['OEE', o => o.oeePct], ['UPTIME', o => o.upPct], ['SPEED', o => o.spdPct], ...digs().map(([k, l]) => [l, dg(k)])];
 const cl = v => Math.min(Math.max(v ?? 0, 0), 1.25), f1 = v => v.toFixed(1);
-function radar(a, b) {   // 125% is the outer ring, 100% (target) the dashed one, like the report
+const HUB = .12, rad = v => HUB + (1 - HUB) * cl(v) / 1.25;   // 0% sits on a small hub, so a zero still shows as a corner; 125% is the outer ring (the report's radar does the same)
+function radar(a, b) {   // banded rings every 25%, the target (100%) dashed; fills first, then edges, then dots, so neither side hides the other
   const AX = axes(), cx = 180, cy = 168, R = 104, ang = i => -Math.PI / 2 + i * 2 * Math.PI / AX.length;
   const pt = (i, k) => f1(cx + R * k * Math.cos(ang(i))) + ',' + f1(cy + R * k * Math.sin(ang(i)));
-  const ring = (k, dash) => `<polygon points="${AX.map((_, i) => pt(i, k)).join(' ')}" fill="none" ${dash ? 'stroke="var(--text2)" stroke-opacity=".8" stroke-width="1.2" stroke-dasharray="5 4"' : 'stroke="var(--line)"'}/>`;
-  const poly = (o, col, r) => { const P = AX.flatMap(([, f], i) => f(o) == null ? [] : [pt(i, .8 * cl(f(o)))]);   // an axis without data is skipped, not drawn as 0%
-    return `<g class="poly${col === 'var(--vs)' ? ' b' : ''}"><polygon points="${P.join(' ')}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
-      P.map(p => { const [x, y] = p.split(','); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>` }).join('') + '</g>' };
+  const loop = v => 'M' + AX.map((_, i) => pt(i, rad(v))).join('L') + 'Z';
+  const bands = [1.25, .75, .25].map(v => `<path d="${loop(v)}${loop(v - .25)}" fill="var(--text)" fill-opacity=".055" fill-rule="evenodd"/>`).join('') + `<path d="${loop(1.25)}" fill="none" stroke="var(--line)"/>`;
+  const target = `<path d="${loop(1)}" fill="none" stroke="var(--text2)" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+  const at = o => AX.flatMap(([, f], i) => f(o) == null ? [] : [pt(i, rad(f(o)))]);   // an axis without data is skipped, not drawn as 0%
+  const layer = (o, kind) => { const P = at(o), col = o === b ? 'var(--vs)' : 'var(--cyan)', cls = `poly${o === b ? ' b' : ''}`;
+    return `<g class="${cls}">` + (kind === 'dot' ? P.map(p => { const [x, y] = p.split(','); return `<circle cx="${x}" cy="${y}" r="4" fill="${col}" stroke="var(--s2)" stroke-width="1.5"/>` }).join('')
+      : `<polygon points="${P.join(' ')}" ${kind === 'fill' ? `fill="${col}" fill-opacity="${o === b ? .5 : b ? .3 : .26}"` : `fill="none" stroke="${col}" stroke-width="2.25" stroke-linejoin="round"`}/>`) + '</g>' };
+  const side = b ? [b, a] : [a], shape = ['fill', 'edge', 'dot'].map(k => side.map(o => layer(o, k)).join('')).join('');
   const labels = AX.map(([name, f], i) => {
     const c = Math.cos(ang(i)), s = Math.sin(ang(i)), x = f1(cx + (R + 12) * c), y = cy + (R + 12) * s + (s < -.7 ? -18 : s > .7 ? 10 : -4);
     const anchor = c > .1 ? 'start' : c < -.1 ? 'end' : 'middle', v = f(a);
@@ -1002,48 +1043,55 @@ function radar(a, b) {   // 125% is the outer ring, 100% (target) the dashed one
       (name === 'SPEED' && rpm(a) ? `<text x="${x}" y="${f1(y + 29)}" text-anchor="${anchor}" font-size="11" fill="var(--text2)">(${b && rpm(b) ? `${Math.round(a.rpm)} | ${Math.round(b.rpm)}) <tspan x="${x}" dy="12">RPM</tspan>` : rpm(a) + ')'}</text>` : '');
   }).join('');
   const alt = AX.map(([n, f]) => `${n} ${pct(f(a))}${b ? ' against ' + pct(f(b)) : ''}`).join(', ');
-  return `<svg viewBox="0 0 360 336" role="img" aria-label="Percent of target. ${esc(alt)}">${ring(.4)}${ring(.8, 1)}${ring(1)}` +
-    AX.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 1).replace(',', '" y2="')}" stroke="var(--line)"/>`).join('') +
-    (b ? poly(b, 'var(--vs)', 3) : '') + poly(a, 'var(--cyan)', 3.5) + labels +
+  return `<svg viewBox="0 0 360 336" role="img" aria-label="Percent of target. ${esc(alt)}">${bands}` +
+    AX.map((_, i) => `<line x1="${pt(i, HUB).replace(',', '" y1="')}" x2="${pt(i, 1).replace(',', '" y2="')}" stroke="var(--line)"/>`).join('') +
+    target + shape + labels +
     `<line x1="262" y1="326" x2="282" y2="326" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="5 4"/><text x="288" y="330" font-size="11" font-weight="600" letter-spacing="1" fill="var(--text2)">TARGET</text></svg>`;
 }
-function coreRing(a, b, g, N) {   // g: gold tier, the arc and rank turn gold; N = operators ranked
+const p1d = o => o.pts == null ? '--' : o.pts.toFixed(1), METAL = {r2: 'var(--silver)', r3: 'var(--bronze)'};
+function coreRing(a, b, tr, N) {   // tr: the tier, as in the league table: gold, silver, bronze, gold for the rest of the top 10%; N = operators ranked
   const r = 84, C = 2 * Math.PI * r, arc = (p, col, w, op) => `<circle class="arc" style="--c:${f1(C)}" cx="100" cy="100" r="${r}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-dasharray="${f1(C)} ${f1(C)}" stroke-dashoffset="${f1(C * (1 - Math.min(Math.max(p / 100, 0), 1)))}" transform="rotate(-90 100 100)"/>`;
-  const rankCol = g ? 'var(--goldLight)' : 'var(--text)', y = b ? 92 : 98;
+  const g = !!tr, mt = METAL[tr], rankCol = mt || (g ? 'var(--goldLight)' : 'var(--text)'), y = b ? 92 : 98, cnt = a.pts == null ? '' : `data-count="${a.pts}" `;
   let tick = '';
-  if (b) { const t = -Math.PI / 2 + 2 * Math.PI * Math.min(b.pts / 100, 1); tick = `<line x1="${f1(100 + 76 * Math.cos(t))}" y1="${f1(100 + 76 * Math.sin(t))}" x2="${f1(100 + 92 * Math.cos(t))}" y2="${f1(100 + 92 * Math.sin(t))}" stroke="var(--vs)" stroke-width="3"/>` }
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="${a.pts.toFixed(1)} points, rank ${a.rank} of ${N}${b ? `. Compared: ${b.pts.toFixed(1)} points, rank ${b.rank}` : ''}">
+  if (b?.pts != null) { const t = -Math.PI / 2 + 2 * Math.PI * Math.min(b.pts / 100, 1); tick = `<line x1="${f1(100 + 76 * Math.cos(t))}" y1="${f1(100 + 76 * Math.sin(t))}" x2="${f1(100 + 92 * Math.cos(t))}" y2="${f1(100 + 92 * Math.sin(t))}" stroke="var(--vs)" stroke-width="3"/>` }
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${p1d(a)} points, ${a.rank ? `rank ${a.rank} of ${N}` : 'not ranked'}${b ? `. Compared: ${p1d(b)} points${b.rank ? ', rank ' + b.rank : ''}` : ''}">
     ${g ? '<defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gr0)"/><stop offset=".5" stop-color="var(--goldF)"/><stop offset="1" stop-color="var(--gr1)"/></linearGradient></defs>' : ''}
-    <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/>${b ? arc(b.pts, 'var(--vs)', 16, .16) : ''}${arc(a.pts, g ? 'url(#gr)' : 'var(--cyan)', g ? 9 : 7, 1)}${tick}` +
+    <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/>${b ? arc(b.pts, 'var(--vs)', 16, .16) : ''}${arc(a.pts, mt || (g ? 'url(#gr)' : 'var(--cyan)'), g ? 9 : 7, 1)}${tick}` +
     (b ? `<line x1="100" y1="${y - 22}" x2="100" y2="${y + 3}" stroke="var(--text2)" stroke-opacity=".6" stroke-width="1.2"/>
-      <text data-count="${a.pts}" x="93" y="${y}" text-anchor="end" font-size="27" font-weight="600" fill="var(--text)">${a.pts.toFixed(1)}</text><text x="107" y="${y}" font-size="27" font-weight="600" fill="var(--vs)">${b.pts.toFixed(1)}</text>`
-      : `<text data-count="${a.pts}" x="100" y="${y}" text-anchor="middle" font-size="40" font-weight="600" fill="${g ? 'var(--goldHi)' : 'var(--text)'}">${a.pts.toFixed(1)}</text>`) +
+      <text ${cnt}x="93" y="${y}" text-anchor="end" font-size="27" font-weight="600" fill="var(--text)">${p1d(a)}</text><text x="107" y="${y}" font-size="27" font-weight="600" fill="var(--vs)">${p1d(b)}</text>`
+      : `<text ${cnt}x="100" y="${y}" text-anchor="middle" font-size="40" font-weight="600" fill="${mt || (g ? 'var(--goldHi)' : 'var(--text)')}">${p1d(a)}</text>`) +
     `<text x="100" y="${y + 16}" text-anchor="middle" font-size="10" letter-spacing="3" fill="var(--text2)">POINTS</text>
-    <text x="100" y="${y + 34}" text-anchor="middle" font-size="13" font-weight="600" fill="${rankCol}">RANK ${a.rank} OF ${N}</text>` +
-    (b ? `<text x="100" y="${y + 51}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vs)">RANK ${b.rank}</text>` : '') + '</svg>';
+    <text x="100" y="${y + 34}" text-anchor="middle" font-size="13" font-weight="600" fill="${rankCol}">${a.rank ? `RANK ${a.rank} OF ${N}` : 'NOT RANKED'}</text>` +
+    (b?.rank ? `<text x="100" y="${y + 51}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vs)">RANK ${b.rank}</text>` : '') + '</svg>';
 }
 function tiles(a, b) {
-  const n0 = v => v == null ? '--' : Math.round(v), T = o => [
-    ['OEE %', o.oee * 100, o.tgt * 100], ['UPTIME HRS / SHIFT', o.up, o.upT], ['SPEED % OF RATED', o.spdPct == null ? null : o.spdPct * 100, 100, '', rpm(o)],
-    ...digs().map(([k, l]) => FREE[k] ? [`${l} MONTHS DONE`, due(o[k]) ? +months(o[k], o.hits).split('/')[0] : 0, o[k]?.[1], due(o[k]) ? '' : nd(k)] : [`${l} ${o.hits ? 'HIT' : 'DONE'} / DUE`, o[k]?.[0], o[k]?.[1], due(o[k]) ? '' : nd(k)])];
+  const n0 = v => v == null ? '--' : Math.round(v), n1 = v => Math.abs(v - Math.round(v)) < .05 ? Math.round(v) : v.toFixed(1), T = o => [
+    ['OEE %', o.oee == null ? null : o.oee * 100, o.tgt == null ? null : o.tgt * 100], ['UPTIME HRS / SHIFT', o.up, o.upT], ['SPEED % OF RATED', o.spdPct == null ? null : o.spdPct * 100, 100, '', rpm(o)],
+    ...digs().map(([k, l]) => [`${l} MONTHS HIT`, due(o[k]) ? o[k][2] * o[k][1] : 0, o[k]?.[1], due(o[k]) ? '' : nd(k), '', 1])];   // a line average can be 7.6 months
   const B = b && T(b);
-  return T(a).map(([l, v, t, no, x], i) => `<div class="tile"><span>${l}</span><b>${no ? `<i>${no}</i>` : `${n0(v)}<i>/${n0(t)}${x ? ` (${x})` : ''}</i>`}</b>${B ? `<small>${B[i][3] || `${n0(B[i][1])}/${n0(B[i][2])}${B[i][4] ? ` (${B[i][4]})` : ''}`}</small>` : ''}</div>`).join('');
+  return T(a).map(([l, v, t, no, x, d], i) => `<div class="tile"><span>${l}</span><b>${no ? `<i>${no}</i>` : `${(d ? n1 : n0)(v)}<i>/${n0(t)}${x ? `<u>(${x})</u>` : ''}</i>`}</b>${B ? `<small>${B[i][3] || `${(d ? n1 : n0)(B[i][1])}/${n0(B[i][2])}${B[i][4] ? ` (${B[i][4]})` : ''}`}</small>` : ''}</div>`).join('');
 }
-function strip(a, b) {   // last 8 Sunday weeks of OEE % of target as a line; no shifts = gap, shifts but none run = STOP under the week, not a bad week
-  const wk = (o, i) => { const w = o.wk?.[i]; return !w ? null : {sh: w[0], run: w[1], r: w[2], stop: w[0] > 0 && w[1] === 0 && w[2] == null} };
-  const n = D.weeks.length, l = 40, r = 330, t = 22, bt = 132, x = i => f1(l + (r - l) * i / Math.max(n - 1, 1)), W = o => D.weeks.map((_, i) => wk(o, i)), A = W(a), B = b && W(b);
+function weeksTo(end) {   // the 8 Sunday weeks up to a past day, from the daily figures (they do not say when a machine stood still: such a week is a gap)
+  const e = dn(end), sun = e - (e + 4) % 7, W = Array.from({length: 8}, (_, i) => sun - 7 * (7 - i));
+  const one = o => W.map(s => { const [n, , oee, tgt] = sums(DY.ops[o.n]?.d, inWin([iso(s), iso(Math.min(s + 6, e))]), 4); return n && tgt ? [n, n, oee / tgt] : null });
+  return {weeks: W.map(iso), of: o => o.group ? mid(o.group.map(one)) : one(o)};
+}
+const mid = L => D.weeks.map((_, i) => { const r = avg(L.map(w => w?.[i]?.[2]).filter(v => v != null)); return r == null ? null : [1, 1, r] });   // a group's week: the average of its people
+function strip(a, b, {weeks, of} = {weeks: D.weeks, of: o => o.group ? mid(o.group.map(x => x.wk)) : o.wk}) {   // 8 Sunday weeks of OEE % of target as a line; no shifts = gap, shifts but none run = STOP under the week, not a bad week
+  const wk = w => { return !w ? null : {sh: w[0], run: w[1], r: w[2], stop: w[0] > 0 && w[1] === 0 && w[2] == null} };
+  const n = weeks.length, l = 40, r = 330, t = 22, bt = 132, x = i => f1(l + (r - l) * i / Math.max(n - 1, 1)), W = o => weeks.map((_, i) => wk(of(o)?.[i])), A = W(a), B = b && W(b);
   const V = [...A, ...(B || [])].map(w => w?.r).filter(v => v != null), lo = Math.max(0, Math.min(.8, Math.floor((Math.min(...V, 1) - .1) * 10) / 10)), hi = Math.max(1.1, Math.ceil((Math.max(...V, 1) + .05) * 10) / 10);   // fit the scale to the data, target always in view
   const y = v => f1(bt - (bt - t) * (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo));
   const grid = [...new Set([lo, 1, hi])].map(v => `<line x1="${l}" y1="${y(v)}" x2="${r}" y2="${y(v)}" stroke="${v === 1 ? 'var(--text2)' : 'var(--line)'}" stroke-opacity="${v === 1 ? .8 : 1}" stroke-dasharray="${v === 1 ? '5 4' : '3 3'}"/><text x="${l - 8}" y="${f1(+y(v) + 4)}" text-anchor="end" font-size="12" fill="var(--text2)">${Math.round(v * 100)}%</text>`).join('');
-  const lbls = D.weeks.map((d, i) => `<text x="${x(i)}" y="156" text-anchor="middle" font-size="11" fill="var(--text2)">${esc(day(d).toUpperCase())}</text>`).join('');
+  const lbls = weeks.map((d, i) => `<text x="${x(i)}" y="156" text-anchor="middle" font-size="11" fill="var(--text2)">${esc(day(d).toUpperCase())}</text>`).join('');
   const line = (S, col) => { let d = '', pen = false; S.forEach((w, i) => { if (w?.r == null) { pen = false; return } d += (pen ? 'L' : 'M') + x(i) + ' ' + y(w.r); pen = true });
     return (d ? `<path class="arc" style="--c:100" pathLength="100" stroke-dasharray="100 100" d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : '') +
       S.map((w, i) => w?.r == null ? '' : `<circle class="tl-d" cx="${x(i)}" cy="${y(w.r)}" r="${i === n - 1 ? 4.5 : 3.5}" fill="${col}"/>`).join('') };
   const vals = (S, col, last) => S.map((w, i) => w?.r == null || (last && i < S.reduce((k, v, j) => v?.r == null ? k : j, -1)) ? ''
     : `<text x="${x(i)}" y="${f1(+y(w.r) - 9)}" text-anchor="middle" font-size="11" font-weight="600" fill="${col}">${pct(w.r)}</text>`).join('');   // last = only the latest value (compare view)
   const stops = A.map((w, i) => w?.stop ? `<text x="${x(i)}" y="${bt - 4}" text-anchor="middle" font-size="10" letter-spacing=".5" fill="var(--text2)">STOP</text>` : '').join('');
-  const val = w => !w ? 'no shifts' : w.stop ? 'stopped' : `${pct(w.r)}, ${w.run} of ${w.sh} shifts ran`;
-  const alt = D.weeks.map((d, i) => `${day(d)}: ${val(A[i])}${b ? ' against ' + val(B[i]) : ''}`).join('; ');
+  const val = w => !w ? 'no scored shifts' : w.stop ? 'stopped' : `${pct(w.r)}, ${w.run} of ${w.sh} shifts ran`;
+  const alt = weeks.map((d, i) => `${day(d)}: ${val(A[i])}${b ? ' against ' + val(B[i]) : ''}`).join('; ');
   return `<svg viewBox="0 0 352 164" role="img" aria-label="OEE percent of target by week, dashed line is target. ${esc(alt)}">${grid}${lbls}${stops}${B ? line(B, 'var(--vs)') + vals(B, 'var(--vs)', 1) : ''}${line(A, 'var(--cyan)')}${vals(A, 'var(--text)', !!B)}</svg>`;
 }
 // trophy cabinet: season badges worked out from the whole league
@@ -1092,7 +1140,7 @@ function timeline(a, b) {   // season rank at each of the 8 week ends; #1 at the
   return `<svg viewBox="0 0 352 164" role="img" aria-label="Season rank by week. ${esc(alt)}">${grid}${lbls}${b?.rh ? path(b.rh, 'var(--vs)') + tag(b.rh, 'var(--vs)', 20) : ''}${path(a.rh, 'var(--cyan)')}${tag(a.rh, 'var(--text)', -9)}</svg>`;
 }
 function h2hData(a, b) {   // who wins each category; higher is better, no data loses, equal is a draw
-  const C = [['OEE', o => o.oeePct], ['UPTIME', o => o.upPct], ['SPEED', o => o.spdPct], ...digs().map(([k, l]) => [l, dg(k)]), ['POINTS', o => o.pts]];
+  const C = [['OEE / TGT', o => o.oeePct], ['UPTIME', o => o.upPct], ['SPEED', o => o.spdPct], ...digs().map(([k, l]) => [l, dg(k)]), ['POINTS', o => o.pts]];
   const rows = C.filter(([, f]) => !f.dig || f(a) != null || f(b) != null).map(([c, f]) => { const p = f(a), q = f(b), fmt = v => c === 'POINTS' ? (v == null ? '--' : v.toFixed(1)) : pct(v);
     const run = o => c === 'SPEED' && rpm(o) ? `(${rpm(o)})` : ''; return {c, p, q, x: fmt(p), y: fmt(q), xs: run(a), ys: run(b), w: p == null ? (q == null ? 0 : 2) : q == null || p > q ? 1 : p < q ? 2 : 0} });
   const wa = rows.filter(r => r.w === 1).length, wb = rows.filter(r => r.w === 2).length;
@@ -1177,30 +1225,38 @@ function openSheet(label, html, back, keys, cls = '') {   // back() returns the 
 }
 // ---------- calendar (Sunday weeks, like the report): onDay(iso) on a tap; draw() after the choice changed ----------
 function calendar(box, {from, to, sel, has, onDay}) {   // sel() = [first, last] chosen; has(iso) = the day can be picked
-  let m = sel()[1].slice(0, 7), cur = sel()[1];
+  let m = sel()[1].slice(0, 7), cur = sel()[1], pick = false;   // pick: choosing the year and month instead of a day
   const step = n => { const d = new Date(m + '-01T00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); m = d.toISOString().slice(0, 7) };
   const draw = focus => {
     const z = dn(m + '-01'), [a, b] = sel(), n = +monthEnd(m).slice(8);
+    const y = m.slice(0, 4), my = `<button type="button" class="my" data-my aria-expanded="${pick}" aria-label="${monthName(m)}. ${pick ? 'Back to the days' : 'Change month or year'}">${monthName(m)}</button>`;
+    if (pick) { const Y = []; for (let i = +from.slice(0, 4); i <= +to.slice(0, 4); i++) Y.push(i);
+      box.innerHTML = `<div class="cal-h">${my}</div><div class="ym" role="group" aria-label="Year">${Y.map(i => `<button type="button" data-y="${i}" aria-pressed="${i === +y}">${i}</button>`).join('')}</div>
+        <div class="ym" role="group" aria-label="Month">${Array.from({length: 12}, (_, i) => { const v = `${y}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" data-m="${v}" aria-label="${monthName(v)}" aria-pressed="${v === m}"${v < from.slice(0, 7) || v > to.slice(0, 7) ? ' disabled' : ''}>${monthName(v, 'short').slice(0, 3)}</button>` }).join('')}</div>`;
+      if (focus) box.querySelector(focus === true ? '[data-m][aria-pressed=true]' : focus)?.focus(); return }
     if (cur.slice(0, 7) !== m) cur = [to, from].find(d => d.slice(0, 7) === m) || m + '-01';   // the one day Tab reaches
-    box.innerHTML = `<div class="cal-h"><button type="button" data-st="-1" aria-label="Previous month"${m <= from.slice(0, 7) ? ' disabled' : ''}>‹</button><span role="status">${monthName(m)}</span><button type="button" data-st="1" aria-label="Next month"${m >= to.slice(0, 7) ? ' disabled' : ''}>›</button></div>
+    box.innerHTML = `<div class="cal-h"><button type="button" data-st="-1" aria-label="Previous month"${m <= from.slice(0, 7) ? ' disabled' : ''}>‹</button>${my}<span class="sr" role="status">${monthName(m)}</span><button type="button" data-st="1" aria-label="Next month"${m >= to.slice(0, 7) ? ' disabled' : ''}>›</button></div>
       <div class="cal-g">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span aria-hidden="true">${d}</span>`).join('')}${Array.from({length: n}, (_, i) => { const d = iso(z + i), on = d === a || d === b, off = d < from || d > to || !has(d);
         return `<button type="button" data-d="${d}"${i ? '' : ` style="grid-column:${(z + 4) % 7 + 1}"`} class="${on ? 'end' : d > a && d < b ? 'in' : ''}" aria-label="${date(d)}" aria-pressed="${d >= a && d <= b}" tabindex="${d === cur ? 0 : -1}"${off ? ' disabled' : ''}>${i + 1}</button>` }).join('')}</div>`;
-    if (focus) (box.querySelector(`[data-d="${cur}"]:not(:disabled)`) || box.querySelector('[data-d]:not(:disabled)'))?.focus();
+    if (focus) (focus !== true && box.querySelector(focus) || box.querySelector(`[data-d="${cur}"]:not(:disabled)`) || box.querySelector('[data-d]:not(:disabled)'))?.focus();
   };
   box.className = 'cal';
-  box.onclick = e => { const s = e.target.closest('[data-st]'), d = e.target.closest('[data-d]');
+  box.onclick = e => { const t = e.target.closest('[data-my],[data-y],[data-m]');
+    if (t) { if (t.dataset.y) { const v = t.dataset.y + m.slice(4); m = v < from ? from.slice(0, 7) : v > to ? to.slice(0, 7) : v; return draw(`[data-y="${t.dataset.y}"]`) }
+      if (t.dataset.m) { m = t.dataset.m; pick = false } else pick = !pick; return draw(pick ? true : '[data-my]') }
+    const s = e.target.closest('[data-st]'), d = e.target.closest('[data-d]');
     if (s) { step(+s.dataset.st); draw(); (box.querySelector(`[data-st="${s.dataset.st}"]:not(:disabled)`) || box.querySelector('[data-st]:not(:disabled)'))?.focus() } else if (d) { cur = d.dataset.d; onDay(cur); if (box.isConnected) draw(true) } };
   box.onkeydown = e => { const k = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7}[e.key]; if (!k || !e.target.dataset.d) return;
     e.preventDefault(); let d = dn(e.target.dataset.d) + k; while (d > dn(from) && d < dn(to) && !has(iso(d))) d += Math.sign(k);
     if (d < dn(from) || d > dn(to)) return; cur = iso(d); m = cur.slice(0, 7); draw(true) };
-  draw(); return {show(d) { cur = d; m = d.slice(0, 7); draw() }};
+  draw(); return {show(d) { pick = false; cur = d; m = d.slice(0, 7); draw() }};
 }
 function openPeriod(id) {   // ready periods apply at once; a custom range applies with the button
   needDays();   // most choices need them: start now
   const lo = firstDay(), hi = D.asOf; let [a, b] = per === CUS ? rng : win(), end = 0;   // end: 0 = the next tap sets FROM, 1 = TO
   a = a < lo ? lo : a;
   const months = []; for (let m = hi.slice(0, 7); m >= lo.slice(0, 7); m = iso(dn(m + '-01') - 1).slice(0, 7)) months.push([monthName(m), m + '-01', monthEnd(m), monthName(m, 'short').slice(0, 3) + (m.slice(0, 4) === hi.slice(0, 4) ? '' : ' ' + m.slice(0, 4))]);
-  const now = perName(), TABS = ['READY', 'MONTHS', 'OWN DATES'], tile = ([t, x, y, s], cls) => `<button type="button" class="${cls}" aria-pressed="${t === now}" data-r="${x},${y}" data-l="${esc(t)}">${s ? esc(s) : `${esc(t)}<span>${span([x, y > hi ? hi : y])}</span>`}</button>`;
+  const now = perName(), TABS = ['READY', 'MONTHS', 'CUSTOM'], tile = ([t, x, y, s], cls) => `<button type="button" class="${cls}" aria-pressed="${t === now}" data-r="${x},${y}" data-l="${esc(t)}">${s ? esc(s) : `${esc(t)}<span>${span([x, y > hi ? hi : y])}</span>`}</button>`;
   const ready = [...quick().slice(0, 2), ...[3, 4].map(i => quick()[i]), quick()[2], ...lastDays()].filter(p => p[2] >= lo);
   let tab = per === CUS && !plabel ? 2 : months.some(m => m[0] === now) ? 1 : 0;
   const {bg, close} = openSheet('Period', `<div class="sh-h"><h2>PERIOD</h2><button class="sh-x" type="button">CLOSE</button></div>
@@ -1214,27 +1270,29 @@ function openPeriod(id) {   // ready periods apply at once; a custom range appli
   bg.querySelector('.stabs').onclick = e => { const b = e.target.closest('[data-p]'); if (b) show(+b.dataset.p) };
   bg.querySelector('.stabs').onkeydown = e => { const k = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (k) { e.preventDefault(); show(tab + k, true) } };
   const go = (x, y, l) => close(true, false, () => { setRange(x, y, l); redraw(); fbtn(id)?.focus({preventScroll: true}) });
+  const season = () => go(D.from, hi, ''), same = () => per === CUS && !plabel && a === rng[0] && b === rng[1];
   const head = () => { bg.querySelector('.ft').innerHTML = [['FROM', a], ['TO', b]].map(([l, d], i) => `<button type="button" data-e="${i}" aria-pressed="${end === i}"><span>${l}</span>${esc(day(d))} ${d.slice(0, 4)}</button>`).join('');
-    const n = dn(b) - dn(a) + 1; $('papply').textContent = `Show ${span([a, b])} (${n} day${n > 1 ? 's' : ''})` };
+    const n = dn(b) - dn(a) + 1; $('papply').textContent = same() ? 'Clear these dates' : `Show ${span([a, b])} (${n} day${n > 1 ? 's' : ''})` };
   const cal = calendar(bg.querySelector('#cal'), {from: lo, to: hi, sel: () => [a, b], has: () => true, onDay(d) {
     if (end === 0) { a = d; if (b < d) b = d; end = 1 } else if (d < a) a = d; else { b = d; end = 0 } head() }});   // a second tap before FROM moves FROM
   head();
   bg.querySelector('.ps').addEventListener('click', e => { const c = e.target.closest('[data-r]'), f = e.target.closest('[data-e]');
-    if (c) go(...c.dataset.r.split(','), c.dataset.l === 'SEASON' ? '' : c.dataset.l);
+    if (c) c.getAttribute('aria-pressed') === 'true' ? season() : go(...c.dataset.r.split(','), c.dataset.l === 'SEASON' ? '' : c.dataset.l);   // the one in use again: back to the season
     else if (f) { end = +f.dataset.e; head(); cal.show(end ? b : a); bg.querySelector(`[data-e="${end}"]`).focus() } });
-  $('papply').onclick = () => go(a, b, '');
+  $('papply').onclick = () => same() ? season() : go(a, b, '');
   show(tab); bg.querySelector(`#pp${tab}`).focus({preventScroll: true});
 }
 
 // ---------- searchable operator picker: a search box and a listbox ----------
-function openPicker(btn, cur, none, pick) {
-  const label = esc(btn.dataset.label);
+function openPicker(btn, cur, none, pick, first) {   // first: {t: heading, has(o), quick: [[value, title, name]]} = groups shown on top
+  const label = esc(btn.dataset.label), line1 = o => first?.has(o) ? '' : o.line.split('/')[0];
   const {bg, close} = openSheet(btn.dataset.label, `<div class="sh-h"><input id="sq" type="search" role="combobox" aria-expanded="true" aria-controls="sl" aria-autocomplete="list" autocomplete="off" enterkeyhint="go" placeholder="Name, machine or line" aria-label="Search by name, machine or line"><button class="sh-x" type="button">CLOSE</button><p class="sr" role="status" id="sc"></p></div><div id="sl" role="listbox" aria-label="${label}"></div>`,
     () => $('v-op').querySelector(`[data-pick="${btn.dataset.pick}"]`) || btn,   // a refresh may have rebuilt the button
     e => key(e));
   const q = bg.querySelector('#sq'), list = bg.querySelector('#sl'), xb = bg.querySelector('.sh-x');
   let items = [], act = 0, dT = 0;
-  const choose = v => { if (v === cur) return close(); pickFocus = btn.dataset.pick; close(false, false, () => pick(v)) };
+  const choose = v => { if (v === cur) { if (!v || !none) return close(); v = '' }   // the one in use again: no comparison
+    pickFocus = btn.dataset.pick; close(false, false, () => pick(v)) };
   const move = i => { if (!items.length) return; act = Math.max(0, Math.min(items.length - 1, i));
     list.querySelector('.act')?.classList.remove('act'); const el = $('po' + act); el.classList.add('act'); el.scrollIntoView({block: 'nearest'}); q.setAttribute('aria-activedescendant', el.id) };
   const draw = () => {
@@ -1242,11 +1300,12 @@ function openPicker(btn, cur, none, pick) {
     items = [];
     const opt = (v, html, cls = '') => `<div role="option" id="po${items.push(v) - 1}" class="opt${cls}" aria-selected="${v === cur}">${html}</div>`;
     const h = (none && !s ? opt('', '<b>No comparison</b><small>Show this operator alone</small>') : '') +
-      [...new Set(ops.map(o => o.line.split('/')[0]))].sort(numSort).map((l, k) => `<div role="group" aria-labelledby="pg${k}"><div class="og" id="pg${k}">${esc(l)}</div>` +
-        ops.filter(o => o.line.split('/')[0] === l).sort((p, r) => p.n.localeCompare(r.n)).map(o =>
+      (first?.quick && !s ? `<div role="group" aria-labelledby="pgq"><div class="og" id="pgq">QUICK PICKS</div>${first.quick.map(([v, t, n]) => opt(v, `<b>${esc(t)}</b><small>${esc(n)}</small>`)).join('')}</div>` : '') +
+      [...new Set(ops.map(line1))].sort(numSort).map((l, k) => `<div role="group" aria-labelledby="pg${k}"><div class="og" id="pg${k}">${esc(l || first.t)}</div>` +
+        ops.filter(o => line1(o) === l).sort((p, r) => p.n.localeCompare(r.n)).map(o =>
           opt(o.n, `<b>${esc(o.n)}</b><small>#${o.rank} · ${o.pts.toFixed(1)} pts · ${esc(o.m)}</small>`, tier(o.rank, D.ops.length) ? ' g' : '')).join('') + '</div>').join('');
     list.innerHTML = h || '<p class="sh-none">No operator matches.</p>';
-    const c = items.length - (none && !s ? 1 : 0); bg.querySelector('#sc').textContent = `${c} operator${c === 1 ? '' : 's'}`;
+    const c = ops.length; bg.querySelector('#sc').textContent = `${c} operator${c === 1 ? '' : 's'}`;
     q.removeAttribute('aria-activedescendant');
     move(s ? 0 : items.indexOf(cur));
   };
@@ -1260,25 +1319,35 @@ function openPicker(btn, cur, none, pick) {
   draw(); q.focus();
 }
 
-let mate = '', mateOf = '';   // who the performance card compares with, and for whom that was picked
+function lineAvg(line, L) {   // the average of the people ranked on a line, as in the report's comparison
+  const G = L.filter(o => o.line.split('/').includes(line)); if (!G.length) return null;
+  const m = f => avg(G.map(f).filter(v => v != null)), o = {n: 'Line average · ' + line, m: ops1(G.length), line, shift: '', form: '', rank: null, group: G};
+  for (const k of ['pts', 'oee', 'tgt', 'up', 'upT', 'spdPct', 'rpm']) o[k] = m(x => x[k]);
+  for (const [k] of digs()) { const t = m(x => x[k]?.[1]); o[k] = [null, t && Math.round(t), t ? m(x => due(x[k]) ? x[k][2] : null) : null] }
+  return {...o, oeePct: o.tgt ? o.oee / o.tgt : null, upPct: o.upT ? o.up / o.upT : null};
+}
+let holdAt = null;   // the performance card's place on the screen while its own button changes the comparison
 function renderOp(name, vs) {
   const missing = name && !byName(name);   // a link to someone no longer ranked must not show another person's numbers as theirs
-  const sa = byName(name) || byName(store.get('opl-last')) || Object.keys(stars).map(byName).find(Boolean) || D.ops[0], sb = vs && vs !== sa.n ? byName(vs) : null;
+  const sa = byName(name) || byName(store.get('opl-last')) || Object.keys(stars).map(byName).find(Boolean) || D.ops[0], line = vs?.startsWith('avg:') ? vs.slice(4) : '', sb = line ? null : vs && vs !== sa.n ? byName(vs) : null;
   if (!missing) store.set('opl-last', sa.n);
   // the chosen period's own figures once the daily figures are here; the season otherwise, and it says so
-  const ok = per >= 0 && here(), L = ok ? order(D.ops.map(figs).filter(Boolean)) : [], at = o => { const i = L.findIndex(x => x.n === o?.n); return i < 0 ? null : {...L[i], rank: i + 1} };
-  const pa = at(sa), pb = at(sb), use = ok && pa && (!sb || pb), a = use ? pa : sa, b = use ? pb : sb, N = use ? L.length : D.ops.length, pl = use ? perName() : 'SEASON';
-  const why = per < 0 || use ? '' : DY && late() ? upTo() + ' Showing the season.' : ok ? `${esc((pa ? sb : sa).n)} has too few scored shifts in this period. Showing the season.` : dyState === 'fail' ? 'The daily figures could not be loaded. Showing the season. <button class="pin" data-dy="retry">Try again</button>' : '<i class="spin" aria-hidden="true"></i> Loading this period…';
-  const key = [a.n, b?.n, pl, win()].join('|'), anim = key !== lastOp; lastOp = key;   // animate a new operator or comparison, not a star toggle or refresh
+  const use = per >= 0 && here(), L = order(D.ops.map(o => figs(o, true)).filter(Boolean)), S = use ? dayStats(win()) : null;   // always the whole league, whatever line or shift is chosen
+  const at = o => { if (!o || !use) return o; const i = L.findIndex(x => x.n === o.n); return i < 0 ? {...merge(o, S[o.n] || stat1({}, scope(win()))), rank: null} : {...L[i], rank: i + 1} };   // below the shift minimum: its own figures, not ranked
+  const a = at(sa), b = line ? lineAvg(line, use ? L : D.ops) : at(sb), bKey = line && b ? vs : b?.n, N = use ? L.length : D.ops.length, pl = use ? perName() : 'SEASON';
+  const few = [a, b].filter(o => o && o.low).map(o => `${esc(o.n)} has ${o.shifts ? `only ${o.shifts} scored shift${o.shifts > 1 ? 's' : ''}` : 'no scored shifts'} in this period: not ranked.`).join(' ');
+  const why = per < 0 ? '' : use ? few : DY && late() ? upTo() + ' Showing the season.' : dyState === 'fail' ? 'The daily figures could not be loaded. Showing the season. <button class="pin" data-dy="retry">Try again</button>' : '<i class="spin" aria-hidden="true"></i> Loading this period…';
+  const past = use && win()[1] < D.asOf;
+  const key = [a.n, bKey, pl, win()].join('|'), anim = key !== lastOp; lastOp = key;   // animate a new operator or comparison, not a star toggle or refresh
   $('v-op').className = anim ? 'anim' : '';
-  const tr = tier(a.rank, N), g = !!tr, H = b && h2hData(a, b);
+  const tr = a.rank ? tier(a.rank, N) : '', g = !!tr, H = b && h2hData(a, b);
   const TL = {r1: 'LEAGUE LEADER', r2: 'TOP 3', r3: 'TOP 3', elite: 'TOP 10%'}, tl = timeline(a, b);
   $('v-op').innerHTML = `${missing ? `<div class="empty" style="margin-top:12px">${esc(name)} is not in the current standings. Showing ${esc(a.n)} instead.</div>` : ''}
-    <div class="plate${g ? ' goldp' : ''}">${avatar}<div style="flex:1;min-width:0"><h2>${esc(a.n)}</h2>${g ? `<p class="tl">#${a.rank} · ${TL[tr]}</p>` : ''}<p>${esc(a.m)} · ${esc(a.line)} · ${esc(a.shift)} shift</p></div>
+    <div class="plate${g ? ' goldp' : ''}${METAL[tr] ? ' ' + tr + 'p' : ''}">${avatar}<div style="flex:1;min-width:0"><h2>${esc(a.n)}</h2>${g ? `<p class="tl">#${a.rank} · ${TL[tr]}</p>` : ''}<p>${esc(a.m)} · ${esc(a.line)} · ${esc(a.shift)} shift</p></div>
       <button class="starbtn" id="opstar" aria-pressed="${!!stars[a.n]}" aria-label="${stars[a.n] ? 'Remove star' : 'Star this operator'}">${starSvg(stars[a.n])}</button></div>
-    <div class="fbar" id="operiod">${fld('a', 'OPERATOR', a.n, 0, '', '', ' data-pick="a" data-label="Pick operator"')}${fld('b', 'COMPARE WITH', b ? b.n : 'No comparison', 0, '', b ? ' vs' : '', ' data-pick="b" data-label="Compare with"')}${perFld()}</div>${perNote()}${why ? `<p class="note" role="status">${why}</p>` : ''}
+    <div class="fbar" id="operiod">${fld('a', 'OPERATOR', a.n, 0, '', '', ' data-pick="a" data-label="Pick operator"')}${fld('b', 'COMPARE WITH', b ? b.n : 'No comparison', b ? 1 : 0, '', b ? ' vs' : '', ' data-pick="b" data-label="Compare with"')}${perFld()}</div>${perNote()}${why ? `<p class="note" role="status">${why}</p>` : ''}
     ${b ? `<div class="legend"><span><i></i>${esc(a.n)}</span><span><i class="b"></i>${esc(b.n)}</span></div>` : ''}
-    <div class="panel"><h3>POINTS · ${esc(pl)}</h3><div class="ring">${coreRing(a, b, g, N)}</div><div style="text-align:center;margin-top:4px">${form(a.form)}</div></div>
+    <div class="panel"><h3>POINTS · ${esc(pl)}</h3><div class="ring">${coreRing(a, b, tr, N)}</div><div style="text-align:center;margin-top:4px">${form(a.form)}</div></div>
     ${H ? `<div class="panel h2h"><h3>HEAD TO HEAD · ${esc(pl)}</h3><p class="hl">${esc(H.head)}</p><div class="sc" aria-hidden="true"><span class="a">${H.wa}</span> – <span class="b">${H.wb}</span></div>
       <table><thead><tr><th scope="col">${esc(a.n)}</th><th scope="col"><span class="sr">Category</span></th><th scope="col">${esc(b.n)}</th></tr></thead><tbody>${H.rows.map(r =>
         `<tr><td class="${r.w === 1 ? 'win' : ''}">${r.x}${r.xs ? ` <small>${r.xs}</small>` : ''}${r.w === 1 ? '<span class="sr"> (wins)</span>' : ''}</td><th scope="row">${r.c}</th><td class="${r.w === 2 ? 'win' : ''}">${r.y}${r.ys ? ` <small>${r.ys}</small>` : ''}${r.w === 2 ? '<span class="sr"> (wins)</span>' : ''}</td></tr>`).join('')}</tbody></table>
@@ -1286,22 +1355,21 @@ function renderOp(name, vs) {
     <div class="panel">${cabinet(sa)}${b ? '' : '<button class="share" id="share">SHARE CARD</button>'}</div>
     <div class="panel" id="pvt"></div>
     ${tl ? `<div class="panel"><h3>SEASON TIMELINE · RANK BY WEEK</h3>${tl}</div>` : ''}
-    <div class="panel"><h3>LAST 8 WEEKS · OEE % OF TARGET</h3>${strip(a, b)}</div>
+    <div class="panel"><h3>${past ? `8 WEEKS TO ${day(win()[1]).toUpperCase()}` : 'LAST 8 WEEKS'} · OEE % OF TARGET</h3>${strip(a, b, past ? weeksTo(win()[1]) : undefined)}</div>
     <div class="panel" style="background:none;border:0;padding:0"><h3>ACTUAL / TARGET · ${esc(pl)}</h3><div class="tiles">${tiles(a, b)}</div></div>
-    ${note(`${a.shifts} scored shifts ${use ? 'in this period' : 'this season'}.`, 'Points = 50% OEE vs target + 10% each SBO, QBO, Tag, Kaizen, AM.', a.hits ? 'Digital tiles show months hit against months due.' : 'Digital tiles show submissions done against months due.')}`;
+    ${note(`${a.shifts} scored shifts ${use ? 'in this period' : 'this season'}.`, 'Points = 50% OEE vs target + 10% each SBO, QBO, Tag, Kaizen, AM.', STEPS, 'Digital tiles show months hit of months due.', 'Ranks are in the whole league.', ...(/,/.test(a.m) ? ['Two machines on one day count as two shifts.'] : []))}`;
   fbtn('operiod').onclick = () => openPeriod('operiod');
-  // the performance card compares on its own with anybody who runs the same machine
-  const own = a.m.split(', '), mates = D.ops.filter(o => o.n !== a.n && o.m.split(', ').some(m => own.includes(m))).sort((p, q) => p.rank - q.rank);
-  if (mateOf !== a.n || !mates.some(o => o.n === mate)) { mateOf = a.n; mate = '' }
-  const card = again => { const c = mate ? (use ? at(byName(mate)) : byName(mate)) : b, el = $('pvt');
-    el.innerHTML = `<h3>PERFORMANCE VS TARGET · ${esc(pl)}</h3>${mates.length ? `<p class="pl">Compare with others on ${esc(a.m)}</p><div class="peers" role="group" aria-label="Compare with others on ${esc(a.m)}">${[null, ...mates].map(o => { const out = o && use && !at(o);
-      return `<button class="peer" data-mate="${o ? esc(o.n) : ''}" aria-pressed="${(o?.n || '') === mate}"${out ? ' disabled' : ''}>${o ? `${esc(o.n)}<small>${out ? 'too few shifts' : `#${(use ? at(o) : o).rank}${own.length > 1 || o.m !== a.m ? ' · ' + esc(o.m) : ''}`}</small>` : b ? `${esc(b.n)}<small>chosen above</small>` : 'Nobody<small>just this operator</small>'}</button>` }).join('')}</div>` : `<p class="pl">Nobody else in the league runs ${esc(a.m)}.</p>`}
-      ${c ? `<div class="legend"><span><i></i>${esc(a.n)}</span><span><i class="b"></i>${esc(c.n)}</span></div>` : ''}<div${again && !still ? ' class="anim"' : ''}>${radar(a, c)}</div>`;
-    if (again) el.querySelector(`[data-mate="${CSS.escape(mate)}"]`)?.focus({preventScroll: true}) };
-  $('pvt').onclick = e => { const m = e.target.closest('[data-mate]'); if (m && m.dataset.mate !== mate) { const x = $('pvt').querySelector('.peers').scrollLeft; mate = m.dataset.mate; card(true); $('pvt').querySelector('.peers').scrollLeft = x } };
-  card();
+  // the performance card: the same comparison as the filter bar, with the people on the same machine first in the list
+  const own = a.m.split(', '), mates = {t: 'SAME MACHINE · ' + a.m, has: o => o.n !== a.n && o.m.split(', ').some(m => own.includes(m))}, who = o => `<b>${esc(o.n)}</b><span>${esc(o.m)}${o.shift ? ' · ' + esc(o.shift) : ''}</span>`;
+  $('pvt').innerHTML = `<h3>PERFORMANCE VS TARGET · ${esc(pl)}</h3><div class="vsr"><div class="vs1">${who(a)}</div><i>VS</i>${b
+    ? `<div class="fw"><button class="fb vs" type="button" data-pick="c" data-label="Compare with" aria-haspopup="dialog" aria-label="Compare with: ${esc(b.n)}. Change">${who(b)}</button><button class="fx" type="button" data-x="b" aria-label="Clear compare with: ${esc(b.n)}">×</button></div>`
+    : '<button class="fb add" type="button" data-pick="c" data-label="Compare with" aria-haspopup="dialog"><b>＋ Compare</b><span>Pick an operator</span></button>'}</div>${radar(a, b)}`;
+  const top = L.find(o => o.n !== a.n), best = L.find(mates.has), lead = L[0]?.n === a.n;   // the report's ready comparisons, for the period shown
+  const quick = [top && [top.n, lead ? 'Next best' : 'League leader', top.n], best && [best.n, 'Best on ' + (best.m.split(', ').find(m => own.includes(m)) || best.m), best.n], ...a.line.split('/').map(l => ['avg:' + l, 'Line average', l])].filter(Boolean);
+  const swap = (v, from) => { if (from === 'pvt') holdAt = $('pvt').offsetTop - scrollY; pickFocus = from === 'pvt' ? 'c' : 'b'; location.replace(opHref(a.n, v)) };
+  dropVs = from => swap('', from);
   $('v-op').querySelectorAll('[data-pick]').forEach(el => { const isA = el.dataset.pick === 'a';
-    el.onclick = () => openPicker(el, isA ? a.n : b?.n || '', !isA, v => location.replace(isA ? opHref(v, b?.n) : opHref(a.n, v))) });   // replace: one Back returns to the league
+    el.onclick = () => openPicker(el, isA ? a.n : bKey || '', !isA, v => isA ? location.replace(opHref(v, bKey)) : swap(v, el.dataset.pick === 'c' ? 'pvt' : ''), isA ? null : {...mates, quick}) });   // replace: one Back returns to the league
   $('share').onclick = () => b
     ? sharePng('opl-head-to-head.png', 'HEAD TO HEAD', (K, x) => {
         const A = K.T.cyan, B = K.T.vs, L = 300, R = 780, won = H.wa > H.wb ? 1 : H.wb > H.wa ? 2 : 0;
@@ -1309,8 +1377,8 @@ function renderOp(name, vs) {
         x.fillStyle = A; x.fillRect(90, 356, 6, 120); x.fillStyle = B; x.fillRect(984, 356, 6, 120);
         K.wrap(a.n.toUpperCase(), 130, 400, 44, K.T.text, 340);
         K.wrap(b.n.toUpperCase(), 950, 400, 44, K.T.text, 340, {align: 'right'});
-        K.text(`#${a.rank} · ${a.pts.toFixed(1)} PTS`, 130, 500, 26, A, {align: 'left', max: 340});
-        K.text(`${b.pts.toFixed(1)} PTS · #${b.rank}`, 950, 500, 26, B, {align: 'right', max: 340});
+        K.text(`${a.rank ? `#${a.rank} · ` : ''}${p1d(a)} PTS`, 130, 500, 26, A, {align: 'left', max: 340});
+        K.text(`${p1d(b)} PTS${b.rank ? ` · #${b.rank}` : ''}`, 950, 500, 26, B, {align: 'right', max: 340});
         K.rr(470, 372, 140, 140, 70, K.T.bg, K.gold, 4); K.text('VS', 540, 458, 44, K.T.goldLight, {ls: 2});
         K.text(String(H.wa), 430, 600, 64, won === 1 ? K.T.goldLight : K.T.text2, {align: 'right'});
         K.text('–', 540, 596, 52, K.T.muted); K.text(String(H.wb), 650, 600, 64, won === 2 ? K.T.goldLight : K.T.text2, {align: 'left'});
@@ -1320,16 +1388,16 @@ function renderOp(name, vs) {
           K.text(r.c, 540, Y + 11, 20, K.T.text2, {ls: 4});
           K.rr(520 - 230, Y + 20, 230, 12, 6, K.T.line); K.rr(560, Y + 20, 230, 12, 6, K.T.line);
           if (wA) K.rr(520 - wA, Y + 20, wA, 12, 6, r.w === 1 ? K.gold : 'rgba(34,211,238,.55)');
-          if (wB) K.rr(560, Y + 20, wB, 12, 6, r.w === 2 ? K.gold : 'rgba(129,140,248,.6)');
+          if (wB) K.rr(560, Y + 20, wB, 12, 6, r.w === 2 ? K.gold : 'rgba(236,72,153,.6)');
           K.text(r.x, 90, Y + 34, z, r.w === 1 ? K.T.goldLight : K.T.text, {align: 'left', max: 180, w: r.w === 1 ? 700 : 500});
           K.text(r.y, 990, Y + 34, z, r.w === 2 ? K.T.goldLight : K.T.text, {align: 'right', max: 180, w: r.w === 2 ? 700 : 500});
         });
       })
     : sharePng('opl-card.png', 'OPERATOR CARD', (K, x) => {
-        const acc = g ? K.T.goldLight : K.T.cyan, ring = g ? K.gold : K.T.cyan;
+        const mt = METAL[tr] && tok(METAL[tr].slice(4, -1)), acc = mt || (g ? K.T.goldLight : K.T.cyan), ring = mt || (g ? K.gold : K.T.cyan);
         // rank medallion
         x.beginPath(); x.arc(240, 470, 128, 0, 7); x.fillStyle = K.T.card; x.fill(); x.lineWidth = 10; x.strokeStyle = ring; x.stroke();
-        K.text('#' + a.rank, 240, 492, 96, acc, {w: 700, max: 220}); K.text(`OF ${N}`, 240, 540, 26, K.T.text2, {ls: 4});
+        K.text(a.rank ? '#' + a.rank : '--', 240, 492, 96, acc, {w: 700, max: 220}); K.text(a.rank ? `OF ${N}` : 'NOT RANKED', 240, 540, 26, K.T.text2, {ls: 4});
         // name and details
         const ny = K.wrap(a.n.toUpperCase(), 410, 420, 62, g ? K.T.goldLight : K.T.text, 590);
         K.text(`${a.m} · ${a.line}`, 410, ny + 50, 28, K.T.text2, {align: 'left', max: 590, w: 500});
@@ -1338,7 +1406,7 @@ function renderOp(name, vs) {
           K.rr(410, ny + 112, tw, 42, 21, 'rgba(224,176,74,.16)', 'rgba(243,212,136,.6)'); K.text(t, 410 + tw / 2, ny + 141, 22, K.T.goldLight, {ls: 3}) }
         // points band with the last five shifts
         K.rr(90, 650, 900, 150, 22, K.T.card, K.T.line);
-        K.text('POINTS', 130, 700, 24, K.T.text2, {align: 'left', ls: 4}); K.text(a.pts.toFixed(1), 128, 778, 84, acc, {align: 'left', w: 700, max: 300});
+        K.text('POINTS', 130, 700, 24, K.T.text2, {align: 'left', ls: 4}); K.text(p1d(a), 128, 778, 84, acc, {align: 'left', w: 700, max: 300});
         K.text('LAST 5 SHIFTS', 950, 700, 24, K.T.text2, {align: 'right', ls: 4});
         const FC = {W: '#34D399', D: '#FBBF24', L: '#FB7185'};
         [...a.form].forEach((ch, i) => { const X = 950 - (a.form.length - i) * 66 + 6; K.rr(X, 724, 56, 56, 10, FC[ch] || K.T.line); if (FC[ch]) K.text(ch, X + 28, 764, 30, '#080B11', {w: 700}) });
@@ -1354,14 +1422,13 @@ function renderOp(name, vs) {
         else K.text('NO BADGES YET', 540, 1204, 22, K.T.muted, {ls: 4});
       });
   if (anim) { countUp($('v-op')); gate($('v-op')) }
-  $('opstar').onclick = () => { toggleStar(a.n); renderOp(a.n, b?.n); $('opstar').focus() };
+  $('opstar').onclick = () => { toggleStar(a.n); renderOp(a.n, bKey); $('opstar').focus() };
   if (pickFocus) { $('v-op').querySelector(`[data-pick="${pickFocus}"]`)?.focus({preventScroll: true}); pickFocus = '' }   // the picker's button was rebuilt
 }
 
 // ---------- teams: plant overall, shift league, line league, match reports ----------
 const numSort = (a, b) => a.localeCompare(b, 'en', {numeric: true});
 const p1 = v => v == null ? '--' : (v * 100).toFixed(1) + '%';
-const vsT = x => `OEE ${p1(x.e)}, target ${p1(x.t)}`;
 const res = r => r >= 1 ? 'W' : r >= .95 ? 'D' : 'L';   // the league's own rule: met target, within 5%, below
 // sub-tabs like a football app's club page: a sliding underline, swipe or tap to move, the panel slides in from that side
 const TSUB = ['PLANT', 'SHIFTS', 'LINES', 'MATCH REPORT'];
@@ -1394,23 +1461,26 @@ function matchReport() {
   const bar = `<div class="mdn"><button class="nav" data-md="${near(-1) || ''}" data-s="-1" aria-label="Previous match day"${near(-1) ? '' : ' disabled'}>‹</button>
     <div class="fbar" style="margin:0"><button class="fb w" data-md="pick" aria-haspopup="dialog" aria-label="Match day: ${date(d)}. Change the day"><span>MATCH DAY</span><b>${esc(date(d).toUpperCase())}</b></button></div><button class="nav" data-md="${near(1) || ''}" data-s="1" aria-label="Next match day"${near(1) ? '' : ' disabled'}>›</button></div>`;
   if (!ok) return bar + dyWait('Latest day', 'latest');
-  const at = ready ? 0 : dn(d) - dn(DY.from), S = D.ops.map(o => { if (ready) return o.ls?.[0] === d && o.ls[1] != null ? {o, r: o.ls[1], m: o.ls[2], e: o.ls[3], t: o.ls[4]} : null;
-    const x = DY.ops[o.n]?.d.find(x => x[0] === at); return x && x[4] ? {o, r: x[3] / x[4], m: o.m.includes(',') ? '' : o.m, e: x[3] / x[1], t: x[4] / x[1]} : null }).filter(Boolean);   // the daily figures do not name the machine: shown only when it can be just one
+  const at = ready ? 0 : dn(d) - dn(DY.from), S = D.ops.map(o => { if (ready) return o.ls?.[0] === d && o.ls[1] != null ? {o, r: o.ls[1], m: o.ls[2]} : null;
+    const x = DY.ops[o.n]?.d.find(x => x[0] === at); return x && x[4] ? {o, r: x[3] / x[4], m: o.m.includes(',') ? '' : o.m} : null }).filter(Boolean);   // the daily figures do not name the machine: shown only when it can be just one
+  if (D.ops.some(o => split(o) && (ready ? o.ls?.[0] === d : 1))) needDays();
+  const i0 = DY ? dn(d) - dn(DY.from) : 0, on = (s, l) => { const Z = DY && d <= DY.to && DY.ops[s.o.n]?.s; if (!Z) return s.o.line.split('/').includes(l) ? s : null;
+    const x = sums(Object.keys(Z).filter(k => k.split('|')[0] === l).flatMap(k => Z[k].d), r => r[0] === i0, 4); return x[3] ? {...s, r: x[2] / x[3]} : null };
   const lines = [...new Set(S.flatMap(s => s.o.line.split('/')))].sort(numSort);
   return bar + (lines.length ? lines.map(l => {
-    const ps = S.filter(s => s.o.line.split('/').includes(l)).sort((a, b) => b.r - a.r || a.o.n.localeCompare(b.o.n)), c = {W: 0, D: 0, L: 0}, M = ps[0], mc = D.teams?.line?.find(t => t.n === l)?.mc, got = ps.every(s => s.t);
+    const ps = S.map(s => on(s, l)).filter(Boolean).sort((a, b) => b.r - a.r || a.o.n.localeCompare(b.o.n)), c = {W: 0, D: 0, L: 0};
+    if (!ps.length) return '';
     ps.forEach(s => c[res(s.r)]++);
-    return `<div class="panel mr"><h3>${esc(l)}${mc ? `<small>${mc} machines</small>` : ''}</h3>${got ? `<p class="lt2">Average OEE <b>${p1(avg(ps.map(s => s.e)))}</b> against a target of <b>${p1(avg(ps.map(s => s.t)))}</b></p>` : ''}<div class="score"><span aria-hidden="true"><span class="wt">W ${c.W}</span> · <span class="dt">D ${c.D}</span> · <span class="lt">L ${c.L}</span></span><span class="sr">${c.W} won, ${c.D} drawn, ${c.L} lost</span></div>
-      <a class="rc ttl" href="${opHref(M.o.n)}"><span>MAN OF THE MATCH</span><b>${avatar}${esc(M.o.n)}</b><em>${p1(M.r)} of target${M.m ? ' · ' + esc(M.m) : ''}${M.t ? `<br>${vsT(M)}` : ''}</em></a>
-      <div class="mrl">${ps.map(x => { const {o, r, m} = x, w = res(r);
-        return `<a href="${opHref(o.n)}"><span class="form" aria-hidden="true"><i class="${w}">${w}</i></span><span>${esc(o.n)}<span class="sr">, ${w === 'W' ? 'won' : w === 'D' ? 'drew' : 'lost'}</span>${m || x.t ? `<small class="mm">${[m && esc(m), x.t && vsT(x)].filter(Boolean).join(' · ')}</small>` : ''}</span><b>${p1(r)}<small>of target</small></b></a>` }).join('')}</div></div>` }).join('')
+    return `<div class="panel mr"><h3>${esc(l)}<span class="score"><span aria-hidden="true"><span class="wt">W ${c.W}</span> · <span class="dt">D ${c.D}</span> · <span class="lt">L ${c.L}</span></span><span class="sr">${c.W} won, ${c.D} drawn, ${c.L} lost</span></span></h3>
+      <div class="mrl">${ps.map(({o, r, m}, i) => { const w = res(r);
+        return `<a href="${opHref(o.n)}"${i ? '' : ' class="ttl"'}><span class="form" aria-hidden="true"><i class="${w}">${w}</i></span><span>${esc(o.n)}<span class="sr">, ${w === 'W' ? 'won' : w === 'D' ? 'drew' : 'lost'}</span>${i ? m ? `<small class="mm">${esc(m)}</small>` : '' : `<small class="mm">MAN OF THE MATCH${m ? ' · ' + esc(m) : ''}</small>`}</span><b>${p1(r)}</b></a>` }).join('')}</div></div>` }).join('')
     : `<div class="empty">${D.ops.some(o => o.ls) || DY ? 'Nobody was scored on this day.' : 'Match reports appear with the next data update.'}</div>`);
 }
 function pickMatchDay() {
   needDays();
-  const d = mday || D.asOf, {bg, close} = openSheet('Match day', '<div class="sh-h"><h2>MATCH DAY</h2><button class="sh-x" type="button">CLOSE</button></div><div class="ps"><div id="cal"></div><p class="note">Days when nobody was scored are dimmed.</p></div>', () => $('teams').querySelector('[data-md=pick]'), null, ' fit');
+  const d = mday || D.asOf, {bg, close} = openSheet('Match day', `<div class="sh-h"><h2>MATCH DAY</h2><button class="sh-x" type="button">CLOSE</button></div><div class="ps"><div id="cal"></div><p class="note">Dimmed: nobody was scored.${mday ? ' Tap the chosen day again for the latest one.' : ''}</p></div>`, () => $('teams').querySelector('[data-md=pick]'), null, ' fit');
   const ok = () => DY && new Set(matchDays()); let S = ok();
-  calendar(bg.querySelector('#cal'), {from: firstDay(), to: D.asOf, sel: () => [d, d], has: x => { S ||= ok(); return !S || S.has(x) }, onDay: x => close(true, false, () => setMatch(x))});
+  calendar(bg.querySelector('#cal'), {from: firstDay(), to: D.asOf, sel: () => [d, d], has: x => { S ||= ok(); return !S || S.has(x) }, onDay: x => close(true, false, () => setMatch(x === mday ? D.asOf : x))});
   bg.querySelector(`[data-d="${d}"]`)?.focus();
 }
 function setMatch(d, back = '[data-md=pick]') { mday = d === D.asOf ? '' : d; renderTeams(true); const el = $('teams').querySelector(back); (el?.disabled ? $('teams').querySelector('[data-md=pick]') : el)?.focus({preventScroll: true}) }
@@ -1424,7 +1494,7 @@ function renderTeams(anim) {
   const T = D.teams, P = T?.all?.[0], el = $('teams');
   el.className = anim ? 'anim' : '';
   if (!P) { el.innerHTML = '<div class="empty" style="margin-top:12px">Team figures appear with the next data update.</div>'; return }
-  if (tsub === 3 || (per === CUS && !here())) { tabBar(); el.innerHTML = tsub === 3 ? matchReport() + note('Match report: W met target, D within 5%, L below.') : `<div style="margin-top:12px">${dyWait('Show the season', 'season')}</div>`; return }
+  if (tsub === 3 || (per === CUS && !here())) { tabBar(); el.innerHTML = tsub === 3 ? matchReport() + note('% = OEE against target. W met it, D within 5%, L below.') : `<div style="margin-top:12px">${dyWait('Show the season', 'season')}</div>`; return }
   const {p: pp, w: pw, pva: ppva} = teamFig(P, 'all'), lbl = esc(perName());
   const r = 84, C = 2 * Math.PI * r, on = pp >= 1;
   const ring = `<svg viewBox="0 0 200 200" role="img" aria-label="Plant OEE ${p1(pp)} of target, ${lbl.toLowerCase()}"><circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/>` +
@@ -1450,7 +1520,7 @@ function renderTeams(anim) {
   const panes = [hero, league(T.shift, 'shift', 'SHIFT LEAGUE · % OF TARGET'), league(T.line, 'line', 'LINE LEAGUE · % OF TARGET')];
   tabBar();
   el.innerHTML = panes[tsub] +
-    note('Teams are ranked on performance only: OEE as % of target for the period.', 'Digital tasks (SBO, QBO, Tag, Kaizen, AM) do not count for teams.', 'PVA (planned vs actual) is tonnes made against tonnes planned.', 'The plan is each machine\'s output at its OEE target.');
+    note('Teams are ranked on performance only: OEE as % of target for the period.', 'Digital tasks (SBO, QBO, Tag, Kaizen, AM) do not count for teams.', 'PVA (planned vs actual) is tonnes made against tonnes planned.', 'The plan is what each machine makes at its OEE target, not the production schedule.');
   if (anim) { countUp(el); gate(el) }
 }
 $('tperiod').onclick = e => { if (e.target.closest('[data-f]')) openPeriod('tperiod') };
@@ -1477,7 +1547,7 @@ function route(nav) {   // nav = true: the user moved (hash change); 'draw': ano
   const first = !shown || nav === 'draw';
   if (nav === true || first) { animL = true; lastOp = '' }
   if (t === 'league') render(); else if (t === 'teams') renderTeams(nav === true || first); else if (t === 'starred') renderStars(nav === true || first); else renderOp(n, vs);
-  if (nav === true) { if (shown === 'league' && t !== 'league') leagueY = scrollY; scrollTo(0, t === 'league' && shown !== 'league' ? leagueY : t === 'league' ? scrollY : 0) }
+  if (nav === true) { if (shown === 'league' && t !== 'league') leagueY = scrollY; scrollTo(0, holdAt != null && t === 'op' ? $('pvt').offsetTop - holdAt   /* offsetTop: its entrance animation does not count */ : t === 'league' && shown !== 'league' ? leagueY : t === 'league' ? scrollY : 0); holdAt = null }
   shown = t;
   hideSplash();
 }

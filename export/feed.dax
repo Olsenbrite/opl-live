@@ -25,20 +25,20 @@ DEFINE
             VAR sh = CALCULATE( [Shift Rows], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = "Machine stopped (no shift ran)" )
             VAR run = CALCULATE( [Shift Rows], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = "Machine stopped (no shift ran)", KEEPFILTERS( 'Daily Machine Performance'[Normalized Counter Reading] > 0 ) )
             VAR r = CALCULATE( [OEE %Tgt], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() )
-            RETURN IF( NOT ISBLANK( sh ), FORMAT( sh, "0.#####", "en-US" ) & "," & FORMAT( COALESCE( run, 0 ), "0.#####", "en-US" ) & "," & FORMAT( r, "0.#####", "en-US" ) ),
+            RETURN IF( NOT ISBLANK( sh ), FORMAT( sh, "0.#####", "en-US" ) & "," & FORMAT( COALESCE( run, 0 ), "0.#####", "en-US" ) & "," & FORMAT( r, "0.####", "en-US" ) ),
             ";",
             [Value], ASC
         )
     // the app's date filter windows: 0 this month, 1 last 4 weeks, 2 this Sunday week (all to Anchor), 3 last full Sunday week, 4 last full month
     VAR PStart = { ( 0, DATE( YEAR( Anchor ), MONTH( Anchor ), 1 ), Anchor ), ( 1, Anchor - 27, Anchor ), ( 2, AnchorWk, Anchor ), ( 3, AnchorWk - 7, AnchorWk - 1 ), ( 4, EOMONTH( Anchor, -2 ) + 1, EOMONTH( Anchor, -1 ) ) }
-    // per window "pts,oee % of target,shifts" split by ";" (empty = not ranked in that window: too few shifts); the app ranks them, like a date slicer on the leaderboard
+    // per window "pts,oee % of target,shifts,OEE" split by ";" (empty = not ranked in that window: too few shifts); the app ranks them, like a date slicer on the leaderboard
     MEASURE _Measure[Period Pack] =
         CONCATENATEX(
             PStart,
             VAR s = [Value2]
             VAR e = [Value3]
             VAR ok = CALCULATE( NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e )
-            RETURN IF( ok, CALCULATE( FORMAT( [Points], "0.##", "en-US" ) & "," & FORMAT( [OEE %Tgt], "0.####", "en-US" ) & "," & FORMAT( [Scored Shifts], "0.#####", "en-US" ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ) ),
+            RETURN IF( ok, CALCULATE( FORMAT( ROUND( [Points], 1 ), "0.#", "en-US" ) & "," & FORMAT( [OEE %Tgt], "0.####", "en-US" ) & "," & FORMAT( [Scored Shifts], "0.#####", "en-US" ) & "," & FORMAT( [OEE], "0.####", "en-US" ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ) ),
             ";",
             [Value1], ASC
         )
@@ -94,7 +94,7 @@ DEFINE
                     "@line",
                     SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" )
                     & "|" & FORMAT( [League Position], "0.#####", "en-US" )
-                    & "|" & FORMAT( [Points], "0.#####", "en-US" )
+                    & "|" & FORMAT( ROUND( [Points], 1 ), "0.#", "en-US" )   // rounded here, like [Rank Value]: Python rounds halves to even
                     & "|" & FORMAT( [OEE], "0.#####", "en-US" )
                     & "|" & FORMAT( [OEE Target], "0.#####", "en-US" )
                     & "|" & FORMAT( [Average Uptime], "0.#####", "en-US" )

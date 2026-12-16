@@ -14,10 +14,10 @@ def week(s):                                              # "shifts,run,OEE % of
     sh, run, r = s.split(',')
     return [int(float(sh)), int(float(run)), num(r)]
 
-def window(x):                                            # "pts,oee,shifts" -> [94.1, 1.08, 12]; '' -> None (not ranked in that window)
+def window(x):                                            # "pts,OEE % of target,shifts,OEE" -> [94.1, 1.08, 12, 0.79]; '' -> None (not ranked in that window); older feeds end before the OEE
     if not x: return None
-    p, o, s = x.split(',')
-    return [num(p, 1), num(o), int(float(s))]
+    p, o, s, *a = x.split(',')
+    return [num(p, 1), num(o), int(float(s))] + [num(v) for v in a]
 
 def parse(text):
     rows = [l for l in text.replace('\r', '').split('\n') if l]
@@ -105,7 +105,7 @@ RULE = ('Ranked with rows >= min(minShifts, days in the range on which anybody h
 iso = datetime.date.fromisoformat
 
 def parse_days(text):
-    """Feed text -> (from, window start, window end, due, {name: [hits, season rows, days]}, teams); day indexes count from the season start."""
+    """Feed text -> (from, window start, window end, due, {name: [hits, season rows, days]}, teams, {name: {'line|shift': the same}}); day indexes count from the season start."""
     rows = [l for l in text.replace('\r', '').split('\n') if l]
     start, w0, w1, due = rows[0].split('|')
     n, off, y, m = (iso(w1) - iso(w0)).days + 1, (iso(w0) - iso(start)).days, int(start[:4]), int(start[5:7]) - 1
@@ -114,12 +114,13 @@ def parse_days(text):
         e = s.split(';')
         assert len(e) == n, 'daily feed line has the wrong number of days'
         return [(off + i, x.split(',')) for i, x in enumerate(e) if x]
-    ops, teams = {}, {'line': {}, 'shift': {}, 'all': {}}
+    ops, seats, teams = {}, {}, {'line': {}, 'shift': {}, 'all': {}}
     for l in rows[1:]:
         if l.startswith('#'):
             kind, name, s = l[1:].split('|')
             teams[kind.lower()][name] = [[i, int(r), int(o) / 1e4, int(t) / 1e4, int(a), int(p)] for i, (r, o, t, a, p) in days(s)]
             continue
+        seat, l = (l[1:].split('|')[1:3], '|'.join([l[1:].split('|')[0]] + l.split('|')[3:])) if l[0] == '@' else (None, l)   # one seat of somebody on several lines or shifts
         name, hits, total, usual, s = l.split('|')
         usual, _, rated = usual.partition(',')            # older feeds: no rated RPM
         out = []
@@ -127,12 +128,12 @@ def parse_days(text):
             assert len(f) in (4, 7, 8), 'daily feed entry has the wrong number of fields'
             o, u, sp, sc, t, r, sr, *rpm = f if len(f) > 4 else f + [usual, 1, 1 if f[2] else 0] + ([round(int(f[2] or 0) * int(rated) / 1000)] if rated else [])   # short form: one machine on the usual target and rating
             out.append([i, int(r), int(sc) * 10, int(o) / 1e4, int(t) / 1e4, int(u) / 100, int(sp or 0) / 1000, int(sr)] + [int(x or 0) for x in rpm])
-        ops[name] = [months(hits), int(total), out]
-    return start, w0, w1, months(due), ops, teams
+        (seats.setdefault(name, {}) if seat else ops)['|'.join(seat) if seat else name] = [months(hits), int(total), out]
+    return start, w0, w1, months(due), ops, teams, seats
 
 def merge_days(old, text):
     """The feed's window replaces everything from its first day on; earlier days stay. A new season start drops the days before it."""
-    start, w0, w1, due, ops, teams = parse_days(text)
+    start, w0, w1, due, ops, teams, seats = parse_days(text)
     assert len(ops) >= 50 and teams['all'].get('ALL'), f'only {len(ops)} operators or no plant total: wrong model or filter?'
     assert start <= w1 <= (datetime.date.today() + datetime.timedelta(days=1)).isoformat(), 'dates out of order'
     first = (iso(w0) - iso(start)).days
@@ -145,8 +146,12 @@ def merge_days(old, text):
     d = {'from': start, 'to': w1, 'minShifts': MIN_SHIFTS, 'rule': RULE, 'due': due,
          'ops': {n: {'d': keep(oldOps.get(n, {}).get('d', [])) + new(days), 'h': h} for n, (h, _, days) in ops.items()},
          'teams': {k: {n: rows for n in sorted({*oldTeams.get(k, {}), *t}) if (rows := keep(oldTeams.get(k, {}).get(n, [])) + new(t.get(n, [])))} for k, t in teams.items()}}
+    for n, S in seats.items():                            # 's' = the same history per 'line|shift' seat, for the app's line and shift filters
+        was = oldOps.get(n, {}).get('s', {})
+        d['ops'][n]['s'] = {k: {'d': keep(was.get(k, {}).get('d', [])) + new(days), 'h': h} for k, (h, _, days) in S.items()}
     # the season's row count per operator comes with every feed: a difference means a change older than the window
     off = sum(sum(r[1] for r in d['ops'][n]['d']) != total for n, (_, total, _) in ops.items())
+    off += sum(sum(r[1] for r in d['ops'][n]['s'][k]['d']) != total for n, S in seats.items() for k, (_, total, _) in S.items())
     return d, off
 
 def write_days(text, out, partial=False):

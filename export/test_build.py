@@ -10,6 +10,7 @@ head = '2026-01-02|2026-01-09|2026-01-01,2026-01-09|2025-12-13,2026-01-09'
 feed = lambda l: build.parse('\n'.join([head, l, '#ALL|ALL|0.6|0.5|20|1.2,0.6,0.5,20;1.2,0.6,0.5,20|10,12;10,12;10,12']))
 o = feed(old)['ops'][0]
 assert o['sbo'] == [3, 2, 1] and 'kz' not in o and o['per'] == [[90, 1.1, 5], None]
+assert feed(old.replace('90,1.1,5;', '90.1,1.1,5,0.79;'))['ops'][0]['per'] == [[90.1, 1.1, 5, .79], None]
 n = feed(old + '|4|1|1|0||')['ops'][0]
 assert n['kz'] == [4, 1, 1] and n['am'] == [0, None, None]       # AM not due
 assert {k: v for k, v in n.items() if k not in ('kz', 'am')} == o
@@ -26,6 +27,10 @@ assert d['ops']['A'] == {'d': [[0, 1, 100, .71, .7, 10.5, .9, 1], [2, 2, 120, .3
 assert d['due']['kz'] == [] and d['due']['am'] == ['2026-01'] and d['teams']['all']['ALL'] == [[0, 1, .7, .7, 10, 12]] and off == 0
 p = build.parse_days(text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;;3000,400,800,12,14000,2,1,200').replace('|7000|7100', '|7000,250|7100'))[4]['A'][2]
 assert [x[8] for x in p] == [225, 200]                            # RPM run: share of the usual rating, or sent with the day
+# somebody with two seats: the same days once more per seat, under ops[name].s; later windows merge the same way
+seat = lambda t: t.replace('\nf0|', '\n@A|LINE 1|X|1,0,0,0,0|2|7000|7100,1050,900,10;;\n@A|LINE 2|X|0,0,1,0,0|1|7000|;;3000,400,,3\nf0|')
+q, off = build.merge_days({}, seat(text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;;3000,400,,12,14000,2,0', rows=3)))
+assert off == 1 and q['ops']['A']['s']['LINE 2|X'] == {'d': [[2, 1, 30, .3, .7, 4, 0, 0]], 'h': {'sbo': [], 'qbo': [], 'tag': ['2026-01'], 'kz': [], 'am': []}} and len(q['ops']['A']['d']) == 2
 # the next window overwrites its days (day 2 corrected away), keeps the earlier ones, appends
 e, off = build.merge_days(d, text('2026-01-01', '2026-01-02', '2026-01-04', '6900,1000,900,9;;7200,1000,900,10', rows=3))
 assert [r[0] for r in e['ops']['A']['d']] == [0, 1, 3] and e['to'] == '2026-01-04' and off == 0

@@ -3,6 +3,7 @@
 // Line 1: season start (first of its month) | window start | window end | months due as bit masks "sbo,qbo,tag,kz,am" (bit 0 = the season's first month).
 // Operator lines: name | months hit, same masks | scored rows in the season | usual OEE target,usual rated RPM | one entry per day split by ";" (empty = no scored shift):
 //   OEE,uptime,speed,score or, when the day is not one machine on the usual target and rating, OEE,uptime,speed,score,target,rows,speed rows,RPM run. Sums over the day's rows.
+// Operators with seats on more than one line or shift also get one line per seat, "@name|line|shift|" and then the same fields: the app counts only these shifts when a line or shift is chosen, as the report does.
 // Team lines: #LINE / #SHIFT / #ALL | name | per day "rows,OEE,target,actual tonnes,planned tonnes".
 // Whole numbers keep it short and locale-proof: OEE and target x 10000, uptime x 100, speed (share of rated) x 1000, score / 10.
 DEFINE
@@ -47,21 +48,34 @@ DEFINE
             "@t", 'Daily Machine Performance'[Tonnage],
             "@p", VAR m = 'Daily Machine Performance'[MACHINE] RETURN MAXX( FILTER( Cap, 'Daily Machine Performance'[MACHINE] = m ), [@c] ) * 'Daily Machine Performance'[OEE Target]
         )
-    VAR Usual = GROUPBY( Shifts, [@o], "@u", MAXX( CURRENTGROUP(), [@tgt] ), "@ur", MAXX( CURRENTGROUP(), [@rt] ) )
+    VAR Seats = FILTER( SUMMARIZE( ManningJohn, ManningJohn[OPERATOR NAME], ManningJohn[LINE], ManningJohn[SHIFT COORDINATOR] ), NOT ManningJohn[OPERATOR NAME] IN { "", ".." } && NOT ISBLANK( [Scored Shifts] ) )
+    VAR Split = SELECTCOLUMNS( FILTER( GROUPBY( Seats, ManningJohn[OPERATOR NAME], "@c", SUMX( CURRENTGROUP(), 1 ) ), [@c] > 1 ), "@so", ManningJohn[OPERATOR NAME] )
+    // every shift under its operator's key, and once more under the seat's key for the operators with several seats
+    VAR Keyed =
+        UNION(
+            SELECTCOLUMNS( Shifts, "@k", SUBSTITUTE( [@o], "|", "/" ), "@d", [@d], "@oee", [@oee], "@tgt", [@tgt], "@up", [@up], "@sc", [@sc], "@spd", [@spd], "@rpm", [@rpm], "@rt", [@rt] ),
+            SELECTCOLUMNS( FILTER( Shifts, [@o] IN Split ), "@k", "@" & SUBSTITUTE( [@o], "|", "/" ) & "|" & [@l] & "|" & [@s], "@d", [@d], "@oee", [@oee], "@tgt", [@tgt], "@up", [@up], "@sc", [@sc], "@spd", [@spd], "@rpm", [@rpm], "@rt", [@rt] )
+        )
+    VAR Usual = GROUPBY( Keyed, [@k], "@u", MAXX( CURRENTGROUP(), [@tgt] ), "@ur", MAXX( CURRENTGROUP(), [@rt] ) )
     VAR OpDays =
-        GROUPBY( Shifts, [@o], [@d], "@r", SUMX( CURRENTGROUP(), 1 ), "@oee", SUMX( CURRENTGROUP(), [@oee] ), "@tgt", SUMX( CURRENTGROUP(), [@tgt] ), "@up", SUMX( CURRENTGROUP(), [@up] ),
+        GROUPBY( Keyed, [@k], [@d], "@r", SUMX( CURRENTGROUP(), 1 ), "@oee", SUMX( CURRENTGROUP(), [@oee] ), "@tgt", SUMX( CURRENTGROUP(), [@tgt] ), "@up", SUMX( CURRENTGROUP(), [@up] ),
             "@sc", SUMX( CURRENTGROUP(), [@sc] ), "@spd", SUMX( CURRENTGROUP(), [@spd] ), "@rpm", SUMX( CURRENTGROUP(), [@rpm] ), "@rt", MAXX( CURRENTGROUP(), [@rt] ), "@sr", SUMX( CURRENTGROUP(), IF( [@spd] > 0, 1, 0 ) ) )
     VAR Days = GENERATESERIES( 0, WinDays - 1 )
+    VAR Keys =
+        UNION(
+            SELECTCOLUMNS( FILTER( VALUES( ManningJohn[OPERATOR NAME] ), NOT ISBLANK( [Scored Shifts] ) && NOT ManningJohn[OPERATOR NAME] IN { "", ".." } ), "@k", SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" ), "@h", [Hit Masks], "@rows", [Scored Shifts] ),
+            SELECTCOLUMNS( FILTER( Seats, ManningJohn[OPERATOR NAME] IN Split ), "@k", "@" & SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" ) & "|" & ManningJohn[LINE] & "|" & ManningJohn[SHIFT COORDINATOR], "@h", [Hit Masks], "@rows", [Scored Shifts] )
+        )
     VAR Ops =
         ADDCOLUMNS(
-            FILTER( ADDCOLUMNS( VALUES( ManningJohn[OPERATOR NAME] ), "@rows", [Scored Shifts] ), [@rows] > 0 && NOT ManningJohn[OPERATOR NAME] IN { "", ".." } ),
+            Keys,
             "@line",
-            VAR o = ManningJohn[OPERATOR NAME]
-            VAR u = ROUND( MAXX( FILTER( Usual, [@o] = o ), [@u] ) * 10000, 0 )
-            VAR ur = ROUND( MAXX( FILTER( Usual, [@o] = o ), [@ur] ), 0 )
-            VAR mine = FILTER( OpDays, [@o] = o )
+            VAR k = [@k]
+            VAR u = ROUND( MAXX( FILTER( Usual, [@k] = k ), [@u] ) * 10000, 0 )
+            VAR ur = ROUND( MAXX( FILTER( Usual, [@k] = k ), [@ur] ), 0 )
+            VAR mine = FILTER( OpDays, [@k] = k )
             RETURN
-                SUBSTITUTE( o, "|", "/" ) & "|" & [Hit Masks] & "|" & [@rows] & "|" & u & "," & ur & "|"
+                k & "|" & [@h] & "|" & [@rows] & "|" & u & "," & ur & "|"
                     & CONCATENATEX(
                         Days,
                         VAR d = [Value]
@@ -89,6 +103,6 @@ EVALUATE
 ROW(
     "t",
     FORMAT( Season, "yyyy-MM-dd" ) & "|" & FORMAT( WinStart, "yyyy-MM-dd" ) & "|" & FORMAT( WinEnd, "yyyy-MM-dd" ) & "|" & [Due Masks]
-        & UNICHAR( 10 ) & CONCATENATEX( Ops, [@line], UNICHAR( 10 ), ManningJohn[OPERATOR NAME], ASC )
+        & UNICHAR( 10 ) & CONCATENATEX( Ops, [@line], UNICHAR( 10 ), [@k], ASC )
         & UNICHAR( 10 ) & CONCATENATEX( Teams, [@line], UNICHAR( 10 ), [@n], ASC )
 )
