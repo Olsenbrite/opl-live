@@ -107,7 +107,7 @@ iso = datetime.date.fromisoformat
 def parse_days(text):
     """Feed text -> (from, window start, window end, due, {name: [hits, season rows, days]}, teams, {name: {'line|shift': the same}}); day indexes count from the season start."""
     rows = [l for l in text.replace('\r', '').split('\n') if l]
-    start, w0, w1, due = rows[0].split('|')
+    start, w0, w1, due, *by = rows[0].split('|')          # by = what the scores are multiplied by; feeds before 17 Dec 2026 sent them divided by 10
     n, off, y, m = (iso(w1) - iso(w0)).days + 1, (iso(w0) - iso(start)).days, int(start[:4]), int(start[5:7]) - 1
     months = lambda masks: {k: [f'{y + (m + i) // 12}-{(m + i) % 12 + 1:02}' for i in range(int(v).bit_length()) if int(v) >> i & 1] for k, v in zip(METRICS, masks.split(','), strict=True)}
     def days(s):
@@ -127,7 +127,7 @@ def parse_days(text):
         for i, f in days(s):
             assert len(f) in (4, 7, 8), 'daily feed entry has the wrong number of fields'
             o, u, sp, sc, t, r, sr, *rpm = f if len(f) > 4 else f + [usual, 1, 1 if f[2] else 0] + ([round(int(f[2] or 0) * int(rated) / 1000)] if rated else [])   # short form: one machine on the usual target and rating
-            out.append([i, int(r), int(sc) * 10, int(o) / 1e4, int(t) / 1e4, int(u) / 100, int(sp or 0) / 1000, int(sr)] + [int(x or 0) for x in rpm])
+            out.append([i, int(r), int(sc) / int(by[0]) if by else int(sc) * 10, int(o) / 1e4, int(t) / 1e4, int(u) / 100, int(sp or 0) / 1000, int(sr)] + [int(x or 0) for x in rpm])
         (seats.setdefault(name, {}) if seat else ops)['|'.join(seat) if seat else name] = [months(hits), int(total), out]
     return start, w0, w1, months(due), ops, teams, seats
 

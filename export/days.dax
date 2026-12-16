@@ -1,11 +1,11 @@
 // OPL Live daily feed: the last WinDays days of scored shifts per operator and team as one text value, for site/days.json (custom date ranges in the app).
 // build.py replaces these days in the file, so late corrections inside the window overwrite. export.py --seed runs the same query window by window for the whole season.
-// Line 1: season start (first of its month) | window start | window end | months due as bit masks "sbo,qbo,tag,kz,am" (bit 0 = the season's first month).
+// Line 1: season start (first of its month) | window start | window end | months due as bit masks "sbo,qbo,tag,kz,am" (bit 0 = the season's first month) | what the scores are multiplied by.
 // Operator lines: name | months hit, same masks | scored rows in the season | usual OEE target,usual rated RPM | one entry per day split by ";" (empty = no scored shift):
 //   OEE,uptime,speed,score or, when the day is not one machine on the usual target and rating, OEE,uptime,speed,score,target,rows,speed rows,RPM run. Sums over the day's rows.
 // Operators with seats on more than one line or shift also get one line per seat, "@name|line|shift|" and then the same fields: the app counts only these shifts when a line or shift is chosen, as the report does.
 // Team lines: #LINE / #SHIFT / #ALL | name | per day "rows,OEE,target,actual tonnes,planned tonnes".
-// Whole numbers keep it short and locale-proof: OEE and target x 10000, uptime x 100, speed (share of rated) x 1000, score / 10.
+// Whole numbers keep it short and locale-proof: OEE and target x 10000, uptime x 100, speed (share of rated) x 1000, score x 100.
 DEFINE
     VAR WinDays = 28
     VAR Anchor = CALCULATE( MAX( 'Daily Machine Performance'[DATE] ), 'Daily Machine Performance'[Scored] = TRUE() )
@@ -81,7 +81,7 @@ DEFINE
                         VAR d = [Value]
                         RETURN CONCATENATEX( FILTER( mine, [@d] = d ),
                             VAR t = ROUND( [@tgt] * 10000, 0 )
-                            RETURN ROUND( [@oee] * 10000, 0 ) & "," & ROUND( [@up] * 100, 0 ) & "," & IF( [@sr] > 0, ROUND( [@spd] * 1000, 0 ) ) & "," & ROUND( [@sc] / 10, 0 )
+                            RETURN ROUND( [@oee] * 10000, 0 ) & "," & ROUND( [@up] * 100, 0 ) & "," & IF( [@sr] > 0, ROUND( [@spd] * 1000, 0 ) ) & "," & ROUND( [@sc] * 100, 0 )
                                 & IF( [@r] > 1 || t <> u || ROUND( [@rt], 0 ) <> ur, "," & t & "," & [@r] & "," & [@sr] & "," & ROUND( [@rpm], 0 ) ) ),
                         ";", [Value], ASC )
         )
@@ -102,7 +102,7 @@ DEFINE
 EVALUATE
 ROW(
     "t",
-    FORMAT( Season, "yyyy-MM-dd" ) & "|" & FORMAT( WinStart, "yyyy-MM-dd" ) & "|" & FORMAT( WinEnd, "yyyy-MM-dd" ) & "|" & [Due Masks]
+    FORMAT( Season, "yyyy-MM-dd" ) & "|" & FORMAT( WinStart, "yyyy-MM-dd" ) & "|" & FORMAT( WinEnd, "yyyy-MM-dd" ) & "|" & [Due Masks] & "|100"
         & UNICHAR( 10 ) & CONCATENATEX( Ops, [@line], UNICHAR( 10 ), [@k], ASC )
         & UNICHAR( 10 ) & CONCATENATEX( Teams, [@line], UNICHAR( 10 ), [@n], ASC )
 )

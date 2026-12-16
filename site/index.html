@@ -525,7 +525,7 @@ li.r1 .pin.go,li.r2 .pin.go,li.r3 .pin.go{background:rgba(224,176,74,.16);color:
       <div class="key">Last 5 shifts vs OEE target:
         <span class="form"><i class="W">W</i></span> met <span class="form"><i class="D">D</i></span> within 5% <span class="form"><i class="L">L</i></span> below</div>
       <div class="key"><i class="rz"></i> Relegation zone: the last 1% of the table shown, at least one operator</div>
-      <div>Points = 50% OEE vs target + 10% each SBO, QBO, Tag, Kaizen, AM.<br>Each shift scores on its OEE against target: above target 100, above 80% 90, above 60% 80, above 40% 60, above 20% 40, less 0.<br>SBO, QBO and Tag count when raised by the 15th. Kaizen and AM have no deadline: any day of the month counts.<br>A task not due in the period is left out and the others share its 10%.</div>
+      <div>Points = 50% OEE vs target + 10% each SBO, QBO, Tag, Kaizen, AM.<br>Each shift scores its OEE as % of target, at most 100.<br>SBO, QBO and Tag count when raised by the 15th. Kaizen and AM have no deadline: any day of the month counts.<br>A task not due in the period is left out and the others share its 10%.</div>
       <div id="gen"></div>
     </footer>
   </section>
@@ -571,9 +571,9 @@ function streak(f) { let k = 0; for (const c of [...(f || '')].reverse()) { if (
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, EASE = 'cubic-bezier(.22,1,.36,1)';   // EASE = --ease, for the animations started from here
 const T0 = Date.now();
 $('spt').insertAdjacentHTML('afterbegin', ['OPERATOR', 'PREMIER LEAGUE'].map((w, j) => [...w].map((c, i) => `<span style="animation-delay:${(j * 8 + i) * 35}ms">${c === ' ' ? '&nbsp;' : c}</span>`).join('')).join('<br>'));
-function hideSplash() {   // at least ~1.2 s so the intro reads, then fade away
-  const s = $('splash'); if (!s || s.classList.contains('out')) return;
-  setTimeout(() => { s.classList.add('out'); setTimeout(() => { s.remove(); if (!reveal()) toastStars() }, 600) }, still ? 0 : Math.max(0, 1200 - (Date.now() - T0)));
+function hideSplash() {   // the loading screen stays 3 s from the start, then fades away while the first screen makes its entrance; a failed load shows its message at once
+  const s = $('splash'); if (!s || s.dataset.t) return; s.dataset.t = 1;
+  setTimeout(() => { s.classList.add('out'); if (!still) route('draw'); setTimeout(() => { s.remove(); if (!reveal()) toastStars() }, 600) }, D ? Math.max(0, 3000 - (Date.now() - T0)) : 0);
 }
 const seen = still || !window.IntersectionObserver ? null : new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('hold'); seen.unobserve(e.target) } }));
 const gate = root => seen && root.querySelectorAll('.panel,.tm,.tile').forEach(e => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('hold'); seen.observe(e) } });
@@ -784,7 +784,7 @@ const mval = o => isDig(met) ? (due(o[met]) ? hit(o[met]) : null) : {oee: o.oeeP
 const order = (L, f) => L.sort((a, b) => (f ? f(b) - f(a) : b.pts - a.pts) || b.tie - a.tie || a.n.localeCompare(b.n)).map((o, i) => ({...o, pos: i + 1}));   // points as shown (1 dp) or the measure ranked by, then OEE, then name: the report's own order
 const ranked = ops => { const L = ops.filter(inView).map(o => figs(o)).filter(Boolean); return met === 'pts' ? order(L) : order(L.filter(o => mval(o) != null), mval) };
 const uniq = k => [...new Set(D.ops.flatMap(o => o[k].split('/')))].sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
-const STEPS = 'Each shift scores in steps: above target 100, above 80% of target 90, above 60% 80, above 40% 60, above 20% 40, less 0.';
+const STEPS = 'Each shift scores its OEE as % of target, at most 100.';
 const ops1 = n => `${n} operator${n === 1 ? '' : 's'}`;
 function filterBar() {   // period, line, shift and rank-by as one bar; a value that changed slides in
   const host = $('period'), was = [...host.querySelectorAll('b')].map(b => b.textContent), m = MET().find(x => x[0] === met)[1];

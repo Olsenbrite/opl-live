@@ -27,6 +27,8 @@ assert d['ops']['A'] == {'d': [[0, 1, 100, .71, .7, 10.5, .9, 1], [2, 2, 120, .3
 assert d['due']['kz'] == [] and d['due']['am'] == ['2026-01'] and d['teams']['all']['ALL'] == [[0, 1, .7, .7, 10, 12]] and off == 0
 p = build.parse_days(text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;;3000,400,800,12,14000,2,1,200').replace('|7000|7100', '|7000,250|7100'))[4]['A'][2]
 assert [x[8] for x in p] == [225, 200]                            # RPM run: share of the usual rating, or sent with the day
+p = build.parse_days(text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10000;;3000,400,800,12142,14000,2,1,200', due='1,1,1,0,1|100'))[4]['A'][2]
+assert [x[2] for x in p] == [100, 121.42]                         # the header says what the scores are multiplied by; without it they were divided by 10
 # somebody with two seats: the same days once more per seat, under ops[name].s; later windows merge the same way
 seat = lambda t: t.replace('\nf0|', '\n@A|LINE 1|X|1,0,0,0,0|2|7000|7100,1050,900,10;;\n@A|LINE 2|X|0,0,1,0,0|1|7000|;;3000,400,,3\nf0|')
 q, off = build.merge_days({}, seat(text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;;3000,400,,12,14000,2,0', rows=3)))
