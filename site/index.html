@@ -110,7 +110,7 @@ h1{margin-top:9px;font-family:var(--hud);font-weight:600;font-size:clamp(19px,6.
 .sheet .stabs{position:relative;margin:0;background:none}
 
 .title{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px}
-.title h2{font-family:var(--hud);font-weight:600;font-size:18px;letter-spacing:.06em}
+.title h2{margin-right:10px;font-family:var(--hud);font-weight:600;font-size:18px;letter-spacing:.06em}
 .title small{font-size:12px;color:var(--text2);text-align:right}
 
 ol{list-style:none;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
@@ -877,7 +877,7 @@ function render() {
   if (per >= 0 || picked() && D.ops.some(o => split(o) && inView(o))) needDays();   // a ready window shows at once from data.json; the rest of its figures follow
   const cut = league && rows.length >= 5 ? Math.floor(rows.length * .99) : Infinity;   // relegation zone: positions past the 99th percentile (the league only)
   const prevOk = D.prevRanks && D.prevAsOf && D.prevAsOf < D.asOf, since = prevOk ? ' since ' + day(D.prevAsOf) : '';   // prev must be older than asOf
-  $('view').textContent = (selName('line', 'LINES') || 'ALL LINES') + (SEL.shift.length ? ' · ' + selName('shift', 'SHIFTS') : '');
+  $('view').textContent = (selName('line', 'LINES') || 'ALL\u00a0LINES') + (SEL.shift.length ? ' · ' + selName('shift', 'SHIFTS') : '');
   $('count').textContent = wait ? '' : ops1(rows.length) + (seasonOnly() ? ' · season figures' : ' · ' + span(win())) + (per < 0 && league && prevOk ? ' · ▲▼' + since : '');
   const mv = o => { if (per >= 0 || !prevOk || !league) return ''; const p = D.prevRanks[o.n], d = p == null ? 0 : p - o.rank;   // season rank vs the previous shift-data day
     return p == null ? `<span class="mv new"><span aria-hidden="true">NEW</span><span class="sr">new${since}</span></span>`
