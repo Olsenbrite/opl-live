@@ -45,7 +45,10 @@ if __name__ == '__main__':
     a = a.parse_args()
     if a.flow:
         flow = json.loads(read(FLOW))
-        for action, f in QUERIES.items(): flow['actions'][action]['inputs']['parameters']['specification/query'] = flat(read(os.path.join(HERE, f)))
+        for action, f in QUERIES.items():
+            q = flat(read(os.path.join(HERE, f)))
+            assert '//' not in q, f + ': a comment after code would cut the one-line query short; put it on its own line'
+            flow['actions'][action]['inputs']['parameters']['specification/query'] = q
         json.dump(flow, open(FLOW, 'w', encoding='utf-8'), indent=2)
         sys.exit()
     feed, days = (read(os.path.join(HERE, f)).replace('DEFINE\n', 'DEFINE\n' + (read(a.defs) if a.defs else ''), 1) for f in QUERIES.values())

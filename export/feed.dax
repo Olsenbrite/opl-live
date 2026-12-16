@@ -94,7 +94,7 @@ DEFINE
                     "@line",
                     SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" )
                     & "|" & FORMAT( [League Position], "0.#####", "en-US" )
-                    & "|" & FORMAT( ROUND( [Points], 1 ), "0.#", "en-US" )   // rounded here, like [Rank Value]: Python rounds halves to even
+                    & "|" & FORMAT( ROUND( [Points], 1 ), "0.#", "en-US" )
                     & "|" & FORMAT( [OEE], "0.#####", "en-US" )
                     & "|" & FORMAT( [OEE Target], "0.#####", "en-US" )
                     & "|" & FORMAT( [Average Uptime], "0.#####", "en-US" )
