@@ -130,6 +130,8 @@ DEFINE
                     & "|" & FORMAT( [AM %Tgt], "0.#####", "en-US" )
                     & "|" & FORMAT( CALCULATE( AVERAGE( 'Daily Machine Performance'[Speed Reading] ), KEEPFILTERS( 'Daily Machine Performance'[Speed Reading] > 0 ) ), "0.#", "en-US" )
                     & "|" & FORMAT( CALCULATE( AVERAGE( 'Daily Machine Performance'[Rated RPM] ), KEEPFILTERS( 'Daily Machine Performance'[Speed Reading] > 0 ) ), "0.#", "en-US" )
+                    // CLIT tasks done of tasks due, whole months of the season (the am fields are its months passed)
+                    & "|" & FORMAT( [CLIT %], "0.#####", "en-US" )
                 ),
                 NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ) && ManningJohn[OPERATOR NAME] <> ".."
             ),

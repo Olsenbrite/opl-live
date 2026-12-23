@@ -7,6 +7,7 @@ FIELDS = 'n rank pts oee tgt up upT dig m line shift form shifts oeePct upPct sp
 EXTRA = 'per f20 rh ls'.split()                               # date-filter windows, last 20 shifts, weekly rank history, latest shift
 NEW = 'kzDone kzDue kzPct amDone amDue amPct'.split()         # Kaizen and AM (the 50/10/10/10/10/10 scoring); older feeds end before these
 RPM = 'rpm rated'.split()                                      # average speed run and rated speed, RPM
+CLIT = ['clit']                                                # CLIT tasks done of tasks due (am = its months passed); older feeds end before it
 num = lambda v, d=5: round(float(v), d) if v != '' else None
 
 def week(s):                                              # "shifts,run,OEE % of target" -> [5, 5, 1.151]; '' -> None (no shift that week)
@@ -26,8 +27,8 @@ def parse(text):
     ops = []
     for l in lines:
         f = l.split('|')
-        assert len(f) in (len(FIELDS), len(FIELDS) + 1, len(FIELDS + EXTRA), len(FIELDS + EXTRA + NEW), len(FIELDS + EXTRA + NEW + RPM)), 'feed line has the wrong number of fields'
-        r = dict(zip(FIELDS + EXTRA + NEW + RPM, f))
+        assert len(f) in (len(FIELDS), len(FIELDS) + 1, len(FIELDS + EXTRA), len(FIELDS + EXTRA + NEW), len(FIELDS + EXTRA + NEW + RPM), len(FIELDS + EXTRA + NEW + RPM + CLIT)), 'feed line has the wrong number of fields'
+        r = dict(zip(FIELDS + EXTRA + NEW + RPM + CLIT, f))
         o = {
             'n': r['n'], 'rank': int(float(r['rank'])), 'pts': num(r['pts'], 1), 'oee': num(r['oee']), 'tgt': num(r['tgt']), 'up': num(r['up'], 3), 'upT': num(r['upT'], 3),
             'dig': num(r['dig']), 'm': r['m'], 'line': r['line'], 'shift': r['shift'], 'form': r['form'], 'shifts': int(float(r['shifts'])),
@@ -45,6 +46,7 @@ def parse(text):
         for k in ('kz', 'am'):
             if k + 'Done' in r: o[k] = [num(r[k + 'Done'], 0), num(r[k + 'Due'], 0), num(r[k + 'Pct'])]   # due and pct None = not due this season
         if 'rpm' in r: o['rpm'], o['rated'] = num(r['rpm'], 1), num(r['rated'], 1)
+        if 'clit' in r: o['clit'] = num(r['clit'], 3)
         ops.append(o)
     e = datetime.date.fromisoformat(end)
     sun = e - datetime.timedelta(days=(e.weekday() + 1) % 7)   # Sunday weeks, like the report

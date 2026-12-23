@@ -12,11 +12,12 @@ o = feed(old)['ops'][0]
 assert o['sbo'] == [3, 2, 1] and 'kz' not in o and o['per'] == [[90, 1.1, 5], None]
 assert feed(old.replace('90,1.1,5;', '90.1,1.1,5,0.79;'))['ops'][0]['per'] == [[90.1, 1.1, 5, .79], None]
 n = feed(old + '|4|1|1|0||')['ops'][0]
-assert n['kz'] == [4, 1, 1] and n['am'] == [0, None, None]       # AM not due
+assert n['kz'] == [4, 1, 1] and n['am'] == [0, None, None]       # CLIT not due
 assert {k: v for k, v in n.items() if k not in ('kz', 'am')} == o
 
 r = feed((old + '|4|1|1|0|||237.5|250').replace('1.1,RCK 1|', '1.1,RCK 1,0.8,0.73|'))['ops'][0]
 assert r['rpm'] == 237.5 and r['rated'] == 250 and r['ls'] == ['2026-01-09', 1.1, 'RCK 1', .8, .73]
+assert 'clit' not in r and feed(old + '|4|1|1|0|||237.5|250|0.8125')['ops'][0]['clit'] == .812   # CLIT tasks done of due, from the newest feed
 assert build.parse('\n'.join([head, old, '#LINE|L|0.6|0.5|20|1.2,0.6,0.5,20;1.2,0.6,0.5,20|10,12;10,12;10,12|7']))['teams']['line'][0]['mc'] == 7
 
 # --- days: window of 3 days, 50 filler operators so the size check passes
