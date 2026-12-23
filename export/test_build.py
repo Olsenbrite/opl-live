@@ -46,6 +46,14 @@ except AssertionError: pass
 s, _ = build.merge_days(e, text('2026-01-04', '2026-01-05', '2026-01-07', '7000,1000,900,10;;', rows=2))
 assert s['from'] == '2026-01-04' and [r[0] for r in s['ops']['A']['d']] == [0, 1]
 assert build.parse_days(text('2025-11-01', '2026-01-01', '2026-01-03', ';;', due='5,0,0,0,0'))[3]['sbo'] == ['2025-11', '2026-01']
+# feeds from 23 Dec 2026: distinct shifts as the 9th field of a long day entry (kept only when not one per row) and CLIT done/due per month after the days
+p = build.parse_days(text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;3000,400,800,12,14000,2,1,200,1;3000,400,800,12,14000,2,1,200,2', due='1,1,1,0,7|100').replace(';3000,400,800,12,14000,2,1,200,2\n', ';3000,400,800,12,14000,2,1,200,2|13/16,,7/10\n', 1))[4]['A']
+assert [len(x) for x in p[2]] == [8, 10, 9] and p[2][1][8:] == [200, 1] and p[3] == {'2026-01': [13, 16], '2026-03': [7, 10]}
+n, _ = build.merge_days({}, text('2026-01-01', '2026-01-01', '2026-01-03', '7100,1050,900,10;3000,400,,12,14000,2,0,,1;', rows=3).replace(';\nf0|', ';|8/10\nf0|', 1))
+assert n['ops']['A']['d'][1] == [1, 2, 120, .3, 1.4, 4, 0, 0, 0, 1] and n['ops']['A']['c'] == {'2026-01': [8, 10]} and 'c' not in n['ops']['f0'] and 'c' not in d['ops']['A']
+q, _ = build.merge_days({}, seat(text('2026-01-01', '2026-01-01', '2026-01-03', ';;', rows=0)).replace('|;;3000,400,,3\n', '|;;3000,400,,3|,7/10\n'))
+assert q['ops']['A']['s']['LINE 2|X']['c'] == {'2026-02': [7, 10]} and 'c' not in q['ops']['A']['s']['LINE 1|X']
+assert build.merge_days(n, text('2026-01-01', '2026-01-02', '2026-01-04', '3000,400,,12,14000,2,0,,1;;', rows=3))[0]['ops']['A']['d'][1][9] == 1   # the next window carries it the same way
 
 # a damaged history file stops the run instead of being replaced
 with tempfile.TemporaryDirectory() as t:

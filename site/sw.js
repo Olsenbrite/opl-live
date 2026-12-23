@@ -1,5 +1,5 @@
 // Network first, cache as the offline fallback: phones always get the latest standings when online, the last seen ones when not.
-const CACHE = 'opl-live-2', SHELL = ['./', 'data.json', 'trophy.webp', 'trophy.svg', 'trophy3d.js', 'manifest.json', 'icon-192.png', 'badge-96.png'];   // days.json is cached when first used: it is large
+const CACHE = 'opl-live-3', SHELL = ['./', 'data.json', 'trophy.webp', 'trophy.svg', 'manifest.json', 'icon-192.png', 'badge-96.png'];   // days.json is cached when first used: it is large
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u))))) });   // one missing picture must not stop the update
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('opl-live-') && k !== CACHE) await caches.delete(k);   // opl-meta (the stars) stays

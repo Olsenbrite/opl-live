@@ -1,8 +1,10 @@
 // OPL Live daily feed: the last WinDays days of scored shifts per operator and team as one text value, for site/days.json (custom date ranges in the app).
 // build.py replaces these days in the file, so late corrections inside the window overwrite. export.py --seed runs the same query window by window for the whole season.
 // Line 1: season start (first of its month) | window start | window end | months due as bit masks "sbo,qbo,tag,kz,am" (bit 0 = the season's first month) | what the scores are multiplied by.
-// Operator lines: name | months hit, same masks | scored rows in the season | usual OEE target,usual rated RPM | one entry per day split by ";" (empty = no scored shift):
-//   OEE,uptime,speed,score or, when the day is not one machine on the usual target and rating, OEE,uptime,speed,score,target,rows,speed rows,RPM run. Sums over the day's rows.
+// Operator lines: name | months hit, same masks | scored rows in the season | usual OEE target,usual rated RPM | one entry per day split by ";" (empty = no scored shift)
+//   | CLIT tasks "done/due" per month from the season start, split by "," (empty = no CLIT task due that month).
+// Day entry: OEE,uptime,speed,score or, when the day is not one machine on the usual target and rating, OEE,uptime,speed,score,target,rows,speed rows,RPM run,shifts. Sums over the day's rows;
+//   shifts = distinct shifts that day (date, coordinator, shift hour): two machines in one shift are 2 rows but 1 shift. The short form is 1 row, so 1 shift.
 // Operators with seats on more than one line or shift also get one line per seat, "@name|line|shift|" and then the same fields: the app counts only these shifts when a line or shift is chosen, as the report does.
 // Team lines: #LINE / #SHIFT / #ALL | name | per day "rows,OEE,target,actual tonnes,planned tonnes".
 // Whole numbers keep it short and locale-proof: OEE and target x 10000, uptime x 100, speed (share of rated) x 1000, score x 100.
@@ -29,6 +31,11 @@ DEFINE
             & "," & SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [Tag Points], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
             & "," & SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [Kaizen Points], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
             & "," & SUMX( Months, VAR m = [@m] RETURN IF( CALCULATE( [AM Points], 'date_dim'[Month Start] = m ) > 0, [@bit] ) ) + 0
+    // CLIT tasks done/due month by month, so the app can draw 70-79% as D (80%+ is the hit in Hit Masks)
+    MEASURE _Measure[CLIT Rates] =
+        CONCATENATEX( Months, VAR m = [@m] VAR e = CALCULATE( [CLIT Expected], 'date_dim'[Month Start] = m ) RETURN IF( e > 0, COALESCE( CALCULATE( [AM Done], 'date_dim'[Month Start] = m ), 0 ) & "/" & e ), ",", [@m], ASC )
+    // scored machine rows, for build.py's check of the stored history (its day entries carry rows); [Scored Shifts] counts distinct shifts
+    MEASURE _Measure[Season Rows] = CALCULATE( COUNTROWS( 'Daily Machine Performance' ), KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) )
     // planned tonnes: as in feed.dax
     VAR Cap = CALCULATETABLE( ADDCOLUMNS( VALUES( 'Daily Machine Performance'[MACHINE] ), "@c", CALCULATE( AVERAGEX( FILTER( 'Daily Machine Performance', 'Daily Machine Performance'[MachineOEE] > 0 && 'Daily Machine Performance'[Tonnage] > 0 ), DIVIDE( 'Daily Machine Performance'[Tonnage], 'Daily Machine Performance'[MachineOEE] ) ) ) ), REMOVEFILTERS() )
     VAR Shifts =
@@ -38,6 +45,7 @@ DEFINE
             "@l", RELATED( ManningJohn[LINE] ),
             "@s", RELATED( ManningJohn[SHIFT COORDINATOR] ),
             "@d", INT( 'Daily Machine Performance'[DATE] - WinStart ),
+            "@sk", 'Daily Machine Performance'[COORDINATOR NAME] & "|" & 'Daily Machine Performance'[SHIFT HOUR RUN],
             "@oee", 'Daily Machine Performance'[MachineOEE],
             "@tgt", 'Daily Machine Performance'[OEE Target],
             "@up", 'Daily Machine Performance'[Normalized Counter Reading],
@@ -53,18 +61,20 @@ DEFINE
     // every shift under its operator's key, and once more under the seat's key for the operators with several seats
     VAR Keyed =
         UNION(
-            SELECTCOLUMNS( Shifts, "@k", SUBSTITUTE( [@o], "|", "/" ), "@d", [@d], "@oee", [@oee], "@tgt", [@tgt], "@up", [@up], "@sc", [@sc], "@spd", [@spd], "@rpm", [@rpm], "@rt", [@rt] ),
-            SELECTCOLUMNS( FILTER( Shifts, [@o] IN Split ), "@k", "@" & SUBSTITUTE( [@o], "|", "/" ) & "|" & [@l] & "|" & [@s], "@d", [@d], "@oee", [@oee], "@tgt", [@tgt], "@up", [@up], "@sc", [@sc], "@spd", [@spd], "@rpm", [@rpm], "@rt", [@rt] )
+            SELECTCOLUMNS( Shifts, "@k", SUBSTITUTE( [@o], "|", "/" ), "@d", [@d], "@sk", [@sk], "@oee", [@oee], "@tgt", [@tgt], "@up", [@up], "@sc", [@sc], "@spd", [@spd], "@rpm", [@rpm], "@rt", [@rt] ),
+            SELECTCOLUMNS( FILTER( Shifts, [@o] IN Split ), "@k", "@" & SUBSTITUTE( [@o], "|", "/" ) & "|" & [@l] & "|" & [@s], "@d", [@d], "@sk", [@sk], "@oee", [@oee], "@tgt", [@tgt], "@up", [@up], "@sc", [@sc], "@spd", [@spd], "@rpm", [@rpm], "@rt", [@rt] )
         )
     VAR Usual = GROUPBY( Keyed, [@k], "@u", MAXX( CURRENTGROUP(), [@tgt] ), "@ur", MAXX( CURRENTGROUP(), [@rt] ) )
     VAR OpDays =
         GROUPBY( Keyed, [@k], [@d], "@r", SUMX( CURRENTGROUP(), 1 ), "@oee", SUMX( CURRENTGROUP(), [@oee] ), "@tgt", SUMX( CURRENTGROUP(), [@tgt] ), "@up", SUMX( CURRENTGROUP(), [@up] ),
             "@sc", SUMX( CURRENTGROUP(), [@sc] ), "@spd", SUMX( CURRENTGROUP(), [@spd] ), "@rpm", SUMX( CURRENTGROUP(), [@rpm] ), "@rt", MAXX( CURRENTGROUP(), [@rt] ), "@sr", SUMX( CURRENTGROUP(), IF( [@spd] > 0, 1, 0 ) ) )
+    // one row per key, day and shift: counted per day as the day's distinct shifts
+    VAR ShiftDays = GROUPBY( Keyed, [@k], [@d], [@sk] )
     VAR Days = GENERATESERIES( 0, WinDays - 1 )
     VAR Keys =
         UNION(
-            SELECTCOLUMNS( FILTER( VALUES( ManningJohn[OPERATOR NAME] ), NOT ISBLANK( [Scored Shifts] ) && NOT ManningJohn[OPERATOR NAME] IN { "", ".." } ), "@k", SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" ), "@h", [Hit Masks], "@rows", [Scored Shifts] ),
-            SELECTCOLUMNS( FILTER( Seats, ManningJohn[OPERATOR NAME] IN Split ), "@k", "@" & SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" ) & "|" & ManningJohn[LINE] & "|" & ManningJohn[SHIFT COORDINATOR], "@h", [Hit Masks], "@rows", [Scored Shifts] )
+            SELECTCOLUMNS( FILTER( VALUES( ManningJohn[OPERATOR NAME] ), NOT ISBLANK( [Scored Shifts] ) && NOT ManningJohn[OPERATOR NAME] IN { "", ".." } ), "@k", SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" ), "@h", [Hit Masks], "@rows", [Season Rows], "@cl", [CLIT Rates] ),
+            SELECTCOLUMNS( FILTER( Seats, ManningJohn[OPERATOR NAME] IN Split ), "@k", "@" & SUBSTITUTE( ManningJohn[OPERATOR NAME], "|", "/" ) & "|" & ManningJohn[LINE] & "|" & ManningJohn[SHIFT COORDINATOR], "@h", [Hit Masks], "@rows", [Season Rows], "@cl", [CLIT Rates] )
         )
     VAR Ops =
         ADDCOLUMNS(
@@ -74,6 +84,7 @@ DEFINE
             VAR u = ROUND( MAXX( FILTER( Usual, [@k] = k ), [@u] ) * 10000, 0 )
             VAR ur = ROUND( MAXX( FILTER( Usual, [@k] = k ), [@ur] ), 0 )
             VAR mine = FILTER( OpDays, [@k] = k )
+            VAR mineS = FILTER( ShiftDays, [@k] = k )
             RETURN
                 k & "|" & [@h] & "|" & [@rows] & "|" & u & "," & ur & "|"
                     & CONCATENATEX(
@@ -82,8 +93,9 @@ DEFINE
                         RETURN CONCATENATEX( FILTER( mine, [@d] = d ),
                             VAR t = ROUND( [@tgt] * 10000, 0 )
                             RETURN ROUND( [@oee] * 10000, 0 ) & "," & ROUND( [@up] * 100, 0 ) & "," & IF( [@sr] > 0, ROUND( [@spd] * 1000, 0 ) ) & "," & ROUND( [@sc] * 100, 0 )
-                                & IF( [@r] > 1 || t <> u || ROUND( [@rt], 0 ) <> ur, "," & t & "," & [@r] & "," & [@sr] & "," & ROUND( [@rpm], 0 ) ) ),
+                                & IF( [@r] > 1 || t <> u || ROUND( [@rt], 0 ) <> ur, "," & t & "," & [@r] & "," & [@sr] & "," & ROUND( [@rpm], 0 ) & "," & COUNTROWS( FILTER( mineS, [@d] = d ) ) ) ),
                         ";", [Value], ASC )
+                    & "|" & [@cl]
         )
     VAR TeamRows =
         UNION(

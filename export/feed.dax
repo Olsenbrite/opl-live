@@ -18,12 +18,14 @@ DEFINE
             )
     // last 8 Sunday weeks, oldest first, "shifts,shifts run,OEE % of target" split by ";" (empty = no shift that week): the report's HUD Cycle Strip rules,
     // where a week whose shifts never ran counts as stopped, not as a bad week
+    // distinct shifts (date, coordinator, shift hour): two machines in one shift count once; [Shift Rows] counts machine rows
+    MEASURE _Measure[Shift Count] = COUNTROWS( SUMMARIZE( 'Daily Machine Performance', 'Daily Machine Performance'[DATE], 'Daily Machine Performance'[COORDINATOR NAME], 'Daily Machine Performance'[SHIFT HOUR RUN] ) )
     MEASURE _Measure[Week Strip] =
         CONCATENATEX(
             GENERATESERIES( 0, 7 ),
             VAR w = AnchorWk - 7 * ( 7 - [Value] )
-            VAR sh = CALCULATE( [Shift Rows], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = "Machine stopped (no shift ran)" )
-            VAR run = CALCULATE( [Shift Rows], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = "Machine stopped (no shift ran)", KEEPFILTERS( 'Daily Machine Performance'[Normalized Counter Reading] > 0 ) )
+            VAR sh = CALCULATE( [Shift Count], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = "Machine stopped (no shift ran)" )
+            VAR run = CALCULATE( [Shift Count], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() || 'Daily Machine Performance'[DQ Issue] = "Machine stopped (no shift ran)", KEEPFILTERS( 'Daily Machine Performance'[Normalized Counter Reading] > 0 ) )
             VAR r = CALCULATE( [OEE %Tgt], 'Daily Machine Performance'[Week Of] = w, 'Daily Machine Performance'[DATE] <= Anchor, 'Daily Machine Performance'[Scored] = TRUE() )
             RETURN IF( NOT ISBLANK( sh ), FORMAT( sh, "0.#####", "en-US" ) & "," & FORMAT( COALESCE( run, 0 ), "0.#####", "en-US" ) & "," & FORMAT( r, "0.####", "en-US" ) ),
             ";",
@@ -38,7 +40,7 @@ DEFINE
             VAR s = [Value2]
             VAR e = [Value3]
             VAR ok = CALCULATE( NOT ISBLANK( [Rank Value] ) && NOT ISBLANK( [Shift Rows] ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e )
-            RETURN IF( ok, CALCULATE( FORMAT( ROUND( [Points], 1 ), "0.#", "en-US" ) & "," & FORMAT( [OEE %Tgt], "0.####", "en-US" ) & "," & FORMAT( [Scored Shifts], "0.#####", "en-US" ) & "," & FORMAT( [OEE], "0.####", "en-US" ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ) ),
+            RETURN IF( ok, CALCULATE( FORMAT( ROUND( [Points], 1 ), "0.#", "en-US" ) & "," & FORMAT( [OEE %Tgt], "0.####", "en-US" ) & "," & FORMAT( CALCULATE( [Shift Count], KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) ), "0.#####", "en-US" ) & "," & FORMAT( [OEE], "0.####", "en-US" ), 'date_dim'[Date] >= s, 'date_dim'[Date] <= e ) ),
             ";",
             [Value1], ASC
         )
@@ -104,7 +106,7 @@ DEFINE
                     & "|" & CALCULATE( CONCATENATEX( VALUES( ManningJohn[LINE] ), ManningJohn[LINE], "/", ManningJohn[LINE], ASC ) )
                     & "|" & CALCULATE( CONCATENATEX( VALUES( ManningJohn[SHIFT COORDINATOR] ), ManningJohn[SHIFT COORDINATOR], "/", ManningJohn[SHIFT COORDINATOR], ASC ) )
                     & "|" & [Form Letters]
-                    & "|" & FORMAT( [Scored Shifts], "0.#####", "en-US" )
+                    & "|" & FORMAT( CALCULATE( [Shift Count], KEEPFILTERS( 'Daily Machine Performance'[Scored] = TRUE() ) ), "0.#####", "en-US" )
                     & "|" & FORMAT( [OEE %Tgt], "0.#####", "en-US" )
                     & "|" & FORMAT( [Uptime %Tgt], "0.#####", "en-US" )
                     & "|" & FORMAT( [Speed % of Rated], "0.#####", "en-US" )

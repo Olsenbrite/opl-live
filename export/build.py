@@ -102,16 +102,18 @@ def write(text, out):
 # ---- daily history (site/days.json) ----
 METRICS = 'sbo qbo tag kz am'.split()
 MIN_SHIFTS = 4                                            # the 4 in the model's [Rank Value]
-RULE = ('Ranked with rows >= min(minShifts, days in the range on which anybody has a scored shift = days of teams.all.ALL in the range). '
-        'rows counts machine-shifts: two machines on one day count as 2. Rank by points rounded to 1 decimal, then by oee.')
+RULE = ('Ranked with shifts >= min(minShifts, days in the range on which anybody has a scored shift = days of teams.all.ALL in the range). '
+        'A day entry is [day, rows, score, OEE, target, uptime, speed, speed rows, RPM run, shifts]; rows count machine rows (two machines in one shift = 2) and the averages are per row; '
+        'shifts = distinct shifts that day, sent only when it differs from rows (older entries: rows). c = CLIT tasks [done, due] per month. Rank by points rounded to 1 decimal, then by oee.')
 iso = datetime.date.fromisoformat
 
 def parse_days(text):
-    """Feed text -> (from, window start, window end, due, {name: [hits, season rows, days]}, teams, {name: {'line|shift': the same}}); day indexes count from the season start."""
+    """Feed text -> (from, window start, window end, due, {name: [hits, season rows, days, CLIT {month: [done, due]} or None]}, teams, {name: {'line|shift': the same}}); day indexes count from the season start."""
     rows = [l for l in text.replace('\r', '').split('\n') if l]
     start, w0, w1, due, *by = rows[0].split('|')          # by = what the scores are multiplied by; feeds before 17 Dec 2026 sent them divided by 10
     n, off, y, m = (iso(w1) - iso(w0)).days + 1, (iso(w0) - iso(start)).days, int(start[:4]), int(start[5:7]) - 1
-    months = lambda masks: {k: [f'{y + (m + i) // 12}-{(m + i) % 12 + 1:02}' for i in range(int(v).bit_length()) if int(v) >> i & 1] for k, v in zip(METRICS, masks.split(','), strict=True)}
+    mon = lambda i: f'{y + (m + i) // 12}-{(m + i) % 12 + 1:02}'
+    months = lambda masks: {k: [mon(i) for i in range(int(v).bit_length()) if int(v) >> i & 1] for k, v in zip(METRICS, masks.split(','), strict=True)}
     def days(s):
         e = s.split(';')
         assert len(e) == n, 'daily feed line has the wrong number of days'
@@ -123,14 +125,18 @@ def parse_days(text):
             teams[kind.lower()][name] = [[i, int(r), int(o) / 1e4, int(t) / 1e4, int(a), int(p)] for i, (r, o, t, a, p) in days(s)]
             continue
         seat, l = (l[1:].split('|')[1:3], '|'.join([l[1:].split('|')[0]] + l.split('|')[3:])) if l[0] == '@' else (None, l)   # one seat of somebody on several lines or shifts
-        name, hits, total, usual, s = l.split('|')
+        name, hits, total, usual, s, *cl = l.split('|')         # cl: CLIT done/due per month; older feeds end before it
         usual, _, rated = usual.partition(',')            # older feeds: no rated RPM
         out = []
         for i, f in days(s):
-            assert len(f) in (4, 7, 8), 'daily feed entry has the wrong number of fields'
+            assert len(f) in (4, 7, 8, 9), 'daily feed entry has the wrong number of fields'
             o, u, sp, sc, t, r, sr, *rpm = f if len(f) > 4 else f + [usual, 1, 1 if f[2] else 0] + ([round(int(f[2] or 0) * int(rated) / 1000)] if rated else [])   # short form: one machine on the usual target and rating
-            out.append([i, int(r), int(sc) / int(by[0]) if by else int(sc) * 10, int(o) / 1e4, int(t) / 1e4, int(u) / 100, int(sp or 0) / 1000, int(sr)] + [int(x or 0) for x in rpm])
-        (seats.setdefault(name, {}) if seat else ops)['|'.join(seat) if seat else name] = [months(hits), int(total), out]
+            rpm, sh = rpm[:1], rpm[1:]                    # sh: distinct shifts that day (feeds from 23 Dec 2026)
+            e = [i, int(r), int(sc) / int(by[0]) if by else int(sc) * 10, int(o) / 1e4, int(t) / 1e4, int(u) / 100, int(sp or 0) / 1000, int(sr)] + [int(x or 0) for x in rpm]
+            if sh and int(sh[0]) != int(r): e += [0] * (9 - len(e)) + [int(sh[0])]   # kept only when not one shift per row; the app reads a missing one as rows
+            out.append(e)
+        clit = {mon(i): [int(x) for x in v.split('/')] for i, v in enumerate(cl[0].split(',')) if v} if cl and cl[0] else None
+        (seats.setdefault(name, {}) if seat else ops)['|'.join(seat) if seat else name] = [months(hits), int(total), out, clit]
     return start, w0, w1, months(due), ops, teams, seats
 
 def merge_days(old, text):
@@ -144,16 +150,17 @@ def merge_days(old, text):
     keep = lambda rows: [[r[0] + shift] + r[1:] for r in rows if 0 <= r[0] + shift < first]
     new = lambda rows: [r for r in rows if r[0] >= 0]     # a window that opens before the season start
     oldOps, oldTeams = old.get('ops', {}), old.get('teams', {})
+    one = lambda was, h, days, c: {'d': keep(was.get('d', [])) + new(days), 'h': h, **({'c': c} if c else {})}   # c: CLIT [done, due] per month, from the feed alone like h
     # operators come from the feed (everybody with a scored shift this season), so renamed or removed people go
     d = {'from': start, 'to': w1, 'minShifts': MIN_SHIFTS, 'rule': RULE, 'due': due,
-         'ops': {n: {'d': keep(oldOps.get(n, {}).get('d', [])) + new(days), 'h': h} for n, (h, _, days) in ops.items()},
+         'ops': {n: one(oldOps.get(n, {}), h, days, c) for n, (h, _, days, c) in ops.items()},
          'teams': {k: {n: rows for n in sorted({*oldTeams.get(k, {}), *t}) if (rows := keep(oldTeams.get(k, {}).get(n, [])) + new(t.get(n, [])))} for k, t in teams.items()}}
     for n, S in seats.items():                            # 's' = the same history per 'line|shift' seat, for the app's line and shift filters
         was = oldOps.get(n, {}).get('s', {})
-        d['ops'][n]['s'] = {k: {'d': keep(was.get(k, {}).get('d', [])) + new(days), 'h': h} for k, (h, _, days) in S.items()}
+        d['ops'][n]['s'] = {k: one(was.get(k, {}), h, days, c) for k, (h, _, days, c) in S.items()}
     # the season's row count per operator comes with every feed: a difference means a change older than the window
-    off = sum(sum(r[1] for r in d['ops'][n]['d']) != total for n, (_, total, _) in ops.items())
-    off += sum(sum(r[1] for r in d['ops'][n]['s'][k]['d']) != total for n, S in seats.items() for k, (_, total, _) in S.items())
+    off = sum(sum(r[1] for r in d['ops'][n]['d']) != total for n, (_, total, *_) in ops.items())
+    off += sum(sum(r[1] for r in d['ops'][n]['s'][k]['d']) != total for n, S in seats.items() for k, (_, total, *_) in S.items())
     return d, off
 
 def write_days(text, out, partial=False):
